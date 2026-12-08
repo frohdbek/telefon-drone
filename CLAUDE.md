@@ -1,0 +1,53 @@
+# Proje özeti: ESP32 drone + eldiven kumanda
+
+Kullanıcı Türkçe konuşuyor, elektronikte acemi. Kısa, adım adım ve öğretici anlat. Kodu açıklarken "neden" kısmını da yaz.
+
+## Amaç
+Ucuz katlanır bir drone ("Tracker HD Camera") vardır. Gövde, kollar, motorlar, pervaneler, pil ve anahtar kalacak. Ana kart yerine kendi ESP32-C3 tabanlı kartı yapılacak. Kontrol, koldaki eldiven/telefon eğimiyle yapılacak. Hedef: CV için gösterilebilir proje (kamera ve makine öğrenmesi kapsam dışı).
+
+## Orijinal drone (bilinenler)
+- Ana kart: Panchip PAN159CY (2.4 GHz GFSK, Wi-Fi değil), IMU, barometre, 4 motor MOSFET'i, 2 adet 0.01 Ω şant.
+- Mavi kart: Marvell 88W8801 Wi-Fi + kamera. Ağ yayınlamıyor, düzeltmek gerekmiyor. Yeni tasarımda çıkarılacak (ağırlık kazancı).
+- Pil: 1S LiPo. Boşta 3.7 V, yük altında 3.35 V (voltaj çökmesi, yaşlı pil olabilir). VDD ölçümü 2.76 V.
+- Motor doğrudan pile bağlanınca dönüyor.
+
+## Karar verilen tasarım
+- Kontrolcü: ESP32-C3 SuperMini (drone) + bir tane daha (eldiven). Haberleşme: ESP-NOW.
+- Sensör: MPU6050 (GY-521), I2C 0x68. Yükseklik için ileride BMP280.
+- Motor sürücü (4 kanal): AO3400A logic-level N-MOSFET. Gate: GPIO -> 100 Ω -> gate, gate -> GND 100 kΩ. Motora paralel ters 1N5819 diyot (flyback). PWM 20 kHz (ESP32 LEDC).
+- Güç: pil -> motor (+); motor (-) -> MOSFET drain; source -> pil (-). Tüm GND ortak. ESP32'ye pil 3V3 pinine DEĞİL, 5V pinine (veya düşük dropout 3.3 V regülatör: ME6211/AP2112K) bağlanır. AMS1117 kullanma (dropout yüksek).
+- Şarj: korumalı (DW01+8205) TP4056 Type-C, drone üzerinde değil dışarıda. Rprog ile akım pil kapasitesinin yarısını geçmesin (2.4 kΩ ~500 mA, 4 kΩ ~300 mA). Pil B+/B- uçlarına bağlanır.
+- Önerilen pin planı (SuperMini pinoutunu doğrula): motor PWM GPIO 0,1,3,10. I2C SDA GPIO4, SCL GPIO5. Kaçın: GPIO 2,8,9 (strapping), 20,21 (UART).
+- Güvenlik: ARM düğmesi, ~300 ms paket gelmezse motorları kes (failsafe).
+- PID: önce tek eksenli düzenekte P, sonra D, en son küçük I. Döngü >= 500 Hz, MPU6050 DLPF açık. Hazır ESP-Drone yazılımının varsayılanları iyi başlangıç.
+
+## Ölçülmesi gerekenler (henüz yapılmadı)
+- Tek motorun tam gaz akımı (multimetre 10A girişi, seri, birkaç saniye, pervaneli/pervanesiz).
+- Toplam ağırlık (eski kartlar vs yeni parçalar) ve motor itkisi (itki/ağırlık oranı ~2:1 idi, ağırlık artmamalı).
+- Pil mAh ve konnektör tipi, motor boyutları (yedek almak için).
+
+## Alınacak parça listesi (özet)
+ESP32-C3 SuperMini x2, MPU6050 x3, AO3400A x6 + SOT-23 adaptör, 1N5819 x8, direnç/kondansatör setleri, TP4056 Type-C korumalı x2, pil konnektörü, yedek 1S LiPo, breadboard, delikli plaket, ince silikon kablo, header, lehim malzemesi, butonlar, 10 kΩ potansiyometre, yedek motor/pervane. Kargo masrafı için tek/iki sitede topla (Gorsu Elektronik, Motorobit, Robotistan, Direnc.net denendi; SuperMini ve AO3400 stoğu doğrulanmadı).
+
+## Yazılım planı (telefon -> PC prototipi, donanımsız)
+**Şu anki tek hedef:** telefonla sanal drone'u kontrol eden, kopmalara dayanıklı, stabil prototip. PID optimizasyonu ve parça listesi beklemede.
+
+1. TAMAM: `server.py` + `telefon.html`. HTTPS+WebSocket sunucusu, telefon eğimini PC'ye alır. Gerçek telefonla (Samsung S20 FE, Chrome) denendi.
+2. TAMAM: Açı sınırı (30°), yumuşatma (0,10 sn), ölü bölge (3°). Ayarlar `server.py` başında. Gerçek telefonla denendi.
+3. TAMAM: `drone.html` (Three.js, yerel `three.module.min.js`) sanal drone; telefonda ARM, gaz, yaw. ARM ve failsafe kararı sunucuda. Failsafe iki aşamalı: 300 ms veri yoksa düz dur (gaz aynı), 1 sn yoksa motorları kes (Wi-Fi'da 322 ms'lik takılma ölçüldü). Süreler Wi-Fi prototipi için, ESP-NOW'da yeniden ölçülecek. Gerçek telefonla Wi-Fi üzerinden denendi: 381 ms'lik takılmada uçuş sürdü, Wi-Fi kapanınca ve Chrome arka plana alınınca motorlar 1 sn'de kesildi. En uzun kesintisiz uçuş 87 sn; 100 ms üstü boşluk bu uçuşta 91 kez oldu (nedeni araştırılmadı). Gerçek uçuş fiziği yok, drone yatay gitmez.
+4. YAPILMADI (isteğe bağlı): Sanal kumanda (Windows: vJoy+pyvjoy) ile FPV simülatörünü uçurma, ya da komutu UDP ile ESP32'ye yollama.
+5. KOD HAZIR: `pid_sim.py`, tek eksenli PID simülasyonu (tkinter, ek paket yok). `PID` sınıfı ileride ESP32'ye taşınacak. `pid_ayarla.py` katsayıları otomatik arar (bulunan: P=2.1 I=2.6 D=0.36; sensör gecikmesi 20 ms ve motor 1.6-2 kat güçlü olunca sallandı). Katsayılar simülasyona özgü, gerçek drone'da yeniden ayarlanmalı.
+
+### Çalıştırma notları
+- `python` değil `py` kullan (`python` Microsoft Store kısayoluna gidiyor). Paketler: `py -m pip install aiohttp cryptography`.
+- Tercih edilen yol Wi-Fi: telefon ve PC aynı modemde olsun, telefonda `py server.py` açılınca yazan `https://<PC IP>:8443` adresi açılır (gerçek telefonla çalıştı). Telefon hotspot verirken PC'ye ulaşamadı.
+- Yedek yol USB. `py server.py` yeterli: sunucu `adb reverse` yönlendirmesini kendisi kurar ve kablo çıkıp takılınca yeniler. Yeniden bağlanma kodu `baglanti.js` içinde (iki sayfa ortak kullanır).
+- Telefonda Chrome kullan (Brave sensörü engelliyor), USB ile adres `https://localhost:8443`, PC'de `https://localhost:8443/drone`.
+
+## Sonraki donanım sırası
+Breadboard: ESP32 + MPU6050 okuma -> tek MOSFET+motor PWM -> 4 motor -> ESP-NOW eldiven -> plaket -> drone'a montaj -> bağlı/tezgâh testi -> serbest uçuş. KiCad ile şematik/PCB (ERC/DRC çalıştır, AI çıktısını elle doğrula). Gerçekçi süre: günde 1-2 saatle 1,5-3 ay; 1 haftada ancak tezgâh demosu ve KiCad şematiği.
+
+## Önemli kurallar
+- CV'ye sadece gerçekten yapılanı yaz.
+- Yüksek akımlı testlerde pili gözetimsiz bırakma, şişen/ısınan pili kullanma.
+- Multimetreyi akım konumunda doğrudan pil uçlarına dokundurma.

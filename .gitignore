@@ -1,0 +1,3 @@
+# Gizli anahtar ve sertifika: server.py gerekirse yeniden uretir
+*.pem
+__pycache__/

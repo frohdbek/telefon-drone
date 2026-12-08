@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanal Drone</title>
+<style>
+ body{margin:0;overflow:hidden;background:#16202c;color:#eee;font-family:sans-serif}
+ canvas{display:block}
+ #panel{position:fixed;top:16px;left:16px;background:#000a;padding:14px 18px;border-radius:12px;
+        line-height:1.7;font-size:16px;min-width:230px}
+ #arm{font-size:22px;font-weight:bold;color:#8a9}
+ #arm.acik{color:#f66}
+ #neden{color:#bbb;font-size:14px;margin-bottom:6px}
+ #panel span{float:right;font-variant-numeric:tabular-nums}
+</style></head><body>
+<div id="panel">
+  <div id="arm">KAPALI</div><div id="neden">Sunucu bekleniyor</div>
+  pitch <span id="p">0°</span><br>roll <span id="r">0°</span><br>
+  gaz <span id="g">0%</span><br>dönüş <span id="y">0°/sn</span><br>
+  yükseklik <span id="h">0.0 m</span>
+</div>
+<script src="baglanti.js"></script>
+<script type="module">
+import * as THREE from './three.module.min.js';
+const $ = id => document.getElementById(id);
+
+// --- Sunucudan gelen komut ---
+const KAPALI = {arm: false, pitch: 0, roll: 0, gaz: 0, yaw: 0};
+let komut = {...KAPALI, neden: 'Sunucu bekleniyor'}, sonMesaj = -1e9;
+surekliBaglan('/izle', k => { komut = k; sonMesaj = performance.now(); }, () => {});
+
+// --- Sahne ---
+const cizici = new THREE.WebGLRenderer({antialias: true});
+cizici.setPixelRatio(devicePixelRatio);
+cizici.shadowMap.enabled = true;
+document.body.appendChild(cizici.domElement);
+const sahne = new THREE.Scene();
+sahne.background = new THREE.Color(0x16202c);
+const kamera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+function boyut(){
+  cizici.setSize(innerWidth, innerHeight);
+  kamera.aspect = innerWidth / innerHeight;
+  kamera.updateProjectionMatrix();
+}
+addEventListener('resize', boyut); boyut();
+
+sahne.add(new THREE.HemisphereLight(0xcfe4ff, 0x334433, 1.6));
+const gunes = new THREE.DirectionalLight(0xffffff, 2.2);
+gunes.position.set(3, 10, 4);
+gunes.castShadow = true;
+sahne.add(gunes);
+const yer = new THREE.Mesh(new THREE.PlaneGeometry(40, 40),
+                           new THREE.MeshStandardMaterial({color: 0x2c3e4c}));
+yer.rotation.x = -Math.PI / 2;
+yer.receiveShadow = true;
+sahne.add(yer);
+const izgara = new THREE.GridHelper(40, 40, 0x6688aa, 0x40566a);
+izgara.position.y = 0.005;
+sahne.add(izgara);
+
+// --- Drone: burnu -Z yönüne (ekranın içine) bakar, kamera arkasında durur ---
+const drone = new THREE.Group();
+drone.rotation.order = 'YXZ';            // önce yön, sonra burun, sonra yatış
+sahne.add(drone);
+function parca(geo, renk, x, y, z){
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color: renk}));
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  drone.add(m);
+  return m;
+}
+parca(new THREE.BoxGeometry(0.5, 0.16, 0.8), 0xdddddd, 0, 0, 0);
+parca(new THREE.BoxGeometry(0.3, 0.1, 0.12), 0xff5533, 0, 0.02, -0.44);   // kırmızı burun
+const pervaneler = [];
+for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+  const kol = parca(new THREE.BoxGeometry(0.95, 0.06, 0.1), 0x555b66, x * 0.35, 0, z * 0.35);
+  kol.rotation.y = -x * z * Math.PI / 4;
+  parca(new THREE.CylinderGeometry(0.08, 0.08, 0.18), 0x222222, x * 0.65, 0.04, z * 0.65);
+  const pal = parca(new THREE.BoxGeometry(0.75, 0.015, 0.07), z < 0 ? 0xff8866 : 0x88bbff, x * 0.65, 0.15, z * 0.65);
+  pervaneler.push([pal, x * z]);          // komşu pervaneler ters yöne döner
+}
+
+// --- Basit hareket. Gerçek fizik değil: %50 gaz = havada asılı kal ---
+const YER = 0.13, TAVAN = 4, DERECE = Math.PI / 180;
+let yukseklik = 0, dikeyHiz = 0, yon = 0, onceki = performance.now();
+function kare(t){
+  requestAnimationFrame(kare);
+  const dt = Math.min(Math.max((t - onceki) / 1000, 0), 0.05);
+  onceki = t;
+  // Sunucudan da 300 ms haber yoksa burada da motoru kes.
+  const k = performance.now() - sonMesaj < 300 ? komut : {...KAPALI, neden: 'Sunucuyla bağlantı yok'};
+
+  // Motor kapalıyken düşer; açıkken gaza göre tırmanır ya da alçalır.
+  const hedefHiz = k.arm ? (k.gaz - 50) / 50 * 2 : -5;
+  dikeyHiz += (hedefHiz - dikeyHiz) * (1 - Math.exp(-dt / 0.25));
+  yukseklik += dikeyHiz * dt;
+  if (yukseklik <= 0) { yukseklik = 0; dikeyHiz = Math.max(0, dikeyHiz); }
+  if (yukseklik >= TAVAN) { yukseklik = TAVAN; dikeyHiz = Math.min(0, dikeyHiz); }
+
+  // Yerdeyken eğilip dönemez; ilk yarım metrede yavaş yavaş serbest kalır.
+  const serbest = k.arm ? Math.min(1, yukseklik / 0.5) : 0;
+  yon -= k.yaw * serbest * dt;
+  const yaklas = 1 - Math.exp(-dt / 0.05);
+  drone.rotation.y = yon * DERECE;
+  drone.rotation.x += (k.pitch * serbest * DERECE - drone.rotation.x) * yaklas;
+  drone.rotation.z += (-k.roll * serbest * DERECE - drone.rotation.z) * yaklas;
+  drone.position.y = YER + yukseklik;
+  for (const [pal, yonu] of pervaneler) if (k.arm) pal.rotation.y += yonu * (12 + k.gaz * 0.4) * dt;
+
+  kamera.position.set(0, 2.2 + yukseklik * 0.6, 5);
+  kamera.lookAt(0, 0.3 + yukseklik * 0.9, 0);
+
+  $('arm').textContent = k.arm ? 'ARM: MOTORLAR AÇIK' : 'KAPALI';
+  $('arm').className = k.arm ? 'acik' : '';
+  $('neden').textContent = k.neden;
+  $('p').textContent = k.pitch.toFixed(0) + '°';
+  $('r').textContent = k.roll.toFixed(0) + '°';
+  $('g').textContent = k.gaz.toFixed(0) + '%';
+  $('y').textContent = k.yaw.toFixed(0) + '°/sn';
+  $('h').textContent = yukseklik.toFixed(1) + ' m';
+  cizici.render(sahne, kamera);
+}
+requestAnimationFrame(kare);
+window.droneDurumu = () => ({yukseklik, yon, pitch: drone.rotation.x / DERECE, roll: -drone.rotation.z / DERECE});
+</script></body></html>
