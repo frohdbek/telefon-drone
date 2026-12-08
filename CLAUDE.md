@@ -34,11 +34,11 @@ ESP32-C3 SuperMini x2, MPU6050 x3, AO3400A x6 + SOT-23 adaptör, 1N5819 x8, dire
 
 **Şu anki hedef:** 4 kontrolün hepsi sadece telefon hareketiyle + tarayıcıda 3D pist. ARM ve failsafe kuralları aynen kalır, ekrandaki yedek düğmeler kalır. Her parça gerçek telefonla denenmeden sonrakine geçme. PID optimizasyonu ve parça listesi beklemede.
 - A. TAMAM (gerçek telefonla denendi, yön kayması yok denecek kadar az): yaw = telefonu yatayda çevirme, ARM anındaki yön sıfır. Sapma dönüş HIZI verir (10° ölü bölge, 45°'de 90°/sn), çünkü drone'u döndürmek için ekrana sırt dönmek gerekmesin.
-- B. Gaz: eli hızlı yukarı/aşağı çekince %5 kademe, değer yazılımda kilitli.
+- B. TAMAM (gerçek telefonla denendi, 10 cm hızlı hareket yetiyor): gaz = eli hızlı yukarı/aşağı çekince %5 kademe, değer kilitli kalır. Tanıma telefonda (`hareket.js`, eşikler başında), çünkü Wi-Fi takılınca sunucu hareketi kaçırırdı. Sunucu her hareketi kaydeder.
 - C. ARM: telefonu 2 sn düz tutma. Acil durdurma: sertçe sallama.
 - D. Pist 1: basit drone fiziği (eğim = hedef açı, drone yatay gider).
 - E. Pist 2: kapılar, geçiş sayacı, süre.
-- Kumanda mantığını değiştirince `py test_kumanda.py` çalıştır.
+- Kumanda mantığını değiştirince `py test_kumanda.py`, hareket tanımayı değiştirince `node test_hareket.js` çalıştır.
 
 1. TAMAM: `server.py` + `telefon.html`. HTTPS+WebSocket sunucusu, telefon eğimini PC'ye alır. Gerçek telefonla (Samsung S20 FE, Chrome) denendi.
 2. TAMAM: Açı sınırı (30°), yumuşatma (0,10 sn), ölü bölge (3°). Ayarlar `server.py` başında. Gerçek telefonla denendi.

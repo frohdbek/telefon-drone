@@ -340,6 +340,10 @@ async def ws_isle(request):
                 d = json.loads(msg.data)
                 tip = d.get("tip")
                 kabul = tip is None and KUMANDA.paket(ws, d, simdi)
+                if tip == "hareket":    # sadece kayit: esikleri ayarlamak icin
+                    ad = {1: "GAZ +", -1: "GAZ -"}.get(d["yon"], "sayilmadi")
+                    olay(f"EL HAREKETI: {ad} | tepe {float(d['tepe']):.1f} m/s2,"
+                         f" hiz {float(d['hiz']):.2f} m/s, gaz {float(d['gaz']):.0f}")
             except (ValueError, KeyError, TypeError, AttributeError):
                 continue                # bozuk paket: yok say, baglantiyi koparma
             if tip == "arm":
@@ -389,6 +393,7 @@ def main():
         web.get("/drone", sayfa("drone.html")), web.get("/izle", izle),
         web.get("/three.module.min.js", betik("three.module.min.js")),
         web.get("/baglanti.js", betik("baglanti.js")),
+        web.get("/hareket.js", betik("hareket.js")),
     ])
     print(f"Telefonda su adresi ac:  https://{ip}:{PORT}")
     print(f"Bilgisayarda sanal drone: https://localhost:{PORT}/drone")

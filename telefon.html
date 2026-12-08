@@ -39,13 +39,17 @@
 </div>
 <div id="d"></div>
 <script src="baglanti.js"></script>
+<script src="hareket.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const d = $('d'), gaz = $('gaz');
 d.textContent = 'Güvenli bağlantı: ' + window.isSecureContext;
+const KADEME = 5;                       // % gaz, her el hareketinde
+const gazHareketi = new GazHareketi();
 let gonder = () => false, egim = null, yaw = 0, armli = false;
 
 function armGoster(acik, neden){
+  if (acik && !armli) gazHareketi.sifirla();
   armli = acik;
   gaz.disabled = !acik;                 // motor kapalıyken gaz 0'da kilitli
   if (!acik) gaziAyarla(0);
@@ -74,6 +78,20 @@ function olc(e){
   if (e.beta === null || e.gamma === null) return;   // sensör yoksa boş gelir
   egim = {b: e.beta, g: e.gamma, a: e.alpha};
   $('v').textContent = 'pitch: ' + e.beta.toFixed(1) + '   roll: ' + e.gamma.toFixed(1);
+}
+
+// Eli hızlı yukarı/aşağı çekince gaz bir kademe değişir ve orada kalır.
+function hareketOlc(e){
+  const a = dikeyIvme(e.acceleration, e.accelerationIncludingGravity);
+  if (a === null || !armli) return;      // motor kapalıyken gaz hep 0
+  const h = gazHareketi.olc(a, performance.now());
+  if (!h) return;
+  if (h.yon) {
+    gaziAyarla(Math.max(0, Math.min(100, +gaz.value + h.yon * KADEME)));
+    // Ekrana bakmadan anlaşılsın: artış tek, azalış çift titreşim.
+    if (navigator.vibrate) navigator.vibrate(h.yon > 0 ? 40 : [30, 60, 30]);
+  }
+  gonder({tip: 'hareket', yon: h.yon, tepe: h.tepe, hiz: h.hiz, gaz: +gaz.value});
 }
 
 // Neden zamanlayıcı? Telefon hareketsizken tarayıcı yeni ölçüm bildirmeyebilir.
@@ -133,6 +151,7 @@ $('b').onclick = async () => {
   $('b').style.display = 'none';
   $('kumanda').style.display = 'block';
   window.addEventListener('deviceorientation', olc);
+  window.addEventListener('devicemotion', hareketOlc);
   baglan();
   setInterval(yolla, 20);               // saniyede en fazla 50 paket
   ekraniAcikTut();
