@@ -3,9 +3,12 @@
 
 const HAREKET = {
   BASLA: 3,          // m/s². Dikey ivme bunu geçince hareket başlamış sayılır.
-  HIZ: 0.9,          // m/s. El bu hıza ulaşırsa kademe atar. Büyürse daha sert çekmek gerekir.
+  HIZ: 0.7,          // m/s. El bu hıza ulaşırsa kademe atar. Büyürse daha sert çekmek gerekir.
   SAKIN: 2,          // m/s². Bunun altı "el duruyor" demektir.
-  SAKIN_SURE: 150,   // ms. Yeni hareketten önce el bu kadar durmalı.
+  SAKIN_SURE: 100,   // ms. Yeni hareketten önce el bu kadar durmalı.
+  SALLA_IVME: 15,    // m/s². Sallamada her darbe en az bu kadar sert olmalı.
+  SALLA_SAYI: 5,     // SALLA_SURE içinde bu kadar ters yönlü darbe = acil durdurma.
+  SALLA_SURE: 1000,  // ms
   TERS_BEKLE: 800,   // ms. Kademeden sonra ters yön bu süre sayılmaz (el geri dönüyor).
 };
 
@@ -65,4 +68,25 @@ class GazHareketi {
 }
 GazHareketi.prototype.ayar = HAREKET;
 
-if (typeof module !== 'undefined') module.exports = {HAREKET, dikeyIvme, GazHareketi};
+// Sertçe sallama: kısa sürede, her seferinde ters yöne, çok sayıda sert darbe.
+// Gaz hareketi de sert olabilir ama 1-3 darbede biter, o yüzden sayıyoruz.
+class Sallama {
+  constructor() { this.sifirla(); }
+  sifirla() { this.son = null; this.zamanlar = []; }
+
+  // ivme: yer çekimsiz ivme {x,y,z}, t: zaman (ms). Sallandıysa true döner.
+  olc(ivme, t) {
+    const {SALLA_IVME, SALLA_SAYI, SALLA_SURE} = HAREKET;
+    if (Math.hypot(ivme.x, ivme.y, ivme.z) < SALLA_IVME) return false;
+    this.zamanlar = this.zamanlar.filter(z => t - z <= SALLA_SURE);
+    const s = this.zamanlar.length ? this.son : null;
+    if (s && s.x * ivme.x + s.y * ivme.y + s.z * ivme.z >= 0) return false;   // aynı darbe
+    this.son = {x: ivme.x, y: ivme.y, z: ivme.z};
+    this.zamanlar.push(t);
+    if (this.zamanlar.length < SALLA_SAYI) return false;
+    this.sifirla();
+    return true;
+  }
+}
+
+if (typeof module !== 'undefined') module.exports = {HAREKET, dikeyIvme, GazHareketi, Sallama};

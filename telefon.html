@@ -15,6 +15,9 @@
  #durum{margin:12px 0;font-size:18px;min-height:24px}
  #v{font-size:18px;color:#aaa;margin:8px 0}
  #yon{font-size:18px;color:#aaa;margin:8px 0 20px;min-height:24px}
+ #yardim{font-size:14px;color:#aaa;margin-top:8px}
+ #harm{width:100%;font-size:16px;padding:12px;margin-top:8px;background:#444}
+ #harm.acik{background:#357}
  #gaz{width:100%;height:72px;margin:8px 0;touch-action:none;-webkit-appearance:none;appearance:none;
       background:#243240;border-radius:12px}
  #gaz::-webkit-slider-thumb{-webkit-appearance:none;width:64px;height:72px;border-radius:12px;background:#fb5}
@@ -35,6 +38,8 @@
   <div id="yon"></div>
   <div>Gaz: <b id="gazyazi">0</b>%</div>
   <input id="gaz" type="range" min="0" max="100" value="0" disabled>
+  <div id="yardim">ARM: telefonu eğ, sonra 2 sn düz tut &nbsp;•&nbsp; ACİL: sertçe salla</div>
+  <button id="harm"></button>
   <div class="yaw"><button id="sol">⟲ Sola dön</button><button id="sag">Sağa dön ⟳</button></div>
 </div>
 <div id="d"></div>
@@ -45,11 +50,15 @@ const $ = id => document.getElementById(id);
 const d = $('d'), gaz = $('gaz');
 d.textContent = 'Güvenli bağlantı: ' + window.isSecureContext;
 const KADEME = 5;                       // % gaz, her el hareketinde
-const gazHareketi = new GazHareketi();
-let gonder = () => false, egim = null, yaw = 0, armli = false;
+const gazHareketi = new GazHareketi(), sallama = new Sallama();
+let gonder = () => false, egim = null, yaw = 0, armli = false, durIstegi = null, hareketArm = false;
 
 function armGoster(acik, neden){
-  if (acik && !armli) gazHareketi.sifirla();
+  if (acik && !armli) {
+    gazHareketi.sifirla();
+    sallama.sifirla();
+    titret([100, 60, 100]);             // ekrana bakmadan da ARM olduğu anlaşılsın
+  }
   armli = acik;
   gaz.disabled = !acik;                 // motor kapalıyken gaz 0'da kilitli
   if (!acik) gaziAyarla(0);
@@ -59,6 +68,27 @@ function armGoster(acik, neden){
 }
 function gaziAyarla(x){ gaz.value = x; $('gazyazi').textContent = x; }
 
+function titret(sure){ if (navigator.vibrate) navigator.vibrate(sure); }
+
+// Durdurma isteği, sunucu "kapalı" diyene kadar tekrar tekrar yollanır:
+// Wi-Fi o an takılmışsa tek mesaj kaybolabilirdi.
+function durdurIste(ek, yazi){
+  durIstegi = {tip: 'dur', ...ek};
+  gonder(durIstegi);
+  armGoster(false, yazi);
+}
+function sunucudan(k){
+  if (durIstegi) {
+    if (k.arm) return;                   // istek henüz ulaşmadı, eski haber
+    durIstegi = null;
+  }
+  armGoster(k.arm, k.neden);
+  yonGoster(k);
+  hareketArm = k.hareket_arm;
+  $('harm').textContent = 'Hareketle ARM: ' + (hareketArm ? 'AÇIK' : 'KAPALI (açmak için dokun)');
+  $('harm').classList.toggle('acik', hareketArm);
+}
+
 function yonGoster(k){
   const s = Math.round(k.sapma);
   $('yon').textContent = !k.arm ? 'yön: ARM olunca sıfırlanır'
@@ -67,7 +97,7 @@ function yonGoster(k){
 
 function baglan(){
   // ARM durumunu sunucu söyler; telefon kendi kafasından "açık" göstermez.
-  gonder = surekliBaglan('/ws', k => { armGoster(k.arm, k.neden); yonGoster(k); }, var_mi => {
+  gonder = surekliBaglan('/ws', sunucudan, var_mi => {
     d.textContent = var_mi ? 'Bağlandı.' : 'Bağlantı koptu, yeniden deniyor...';
     d.className = var_mi ? 'var' : 'yok';
     if (!var_mi) armGoster(false, 'Bağlantı yok');
@@ -84,12 +114,18 @@ function olc(e){
 function hareketOlc(e){
   const a = dikeyIvme(e.acceleration, e.accelerationIncludingGravity);
   if (a === null || !armli) return;      // motor kapalıyken gaz hep 0
-  const h = gazHareketi.olc(a, performance.now());
+  const t = performance.now();
+  if (sallama.olc(e.acceleration, t)) {
+    durdurIste({salla: true}, 'ACİL DURDURMA');
+    titret(500);
+    return;
+  }
+  const h = gazHareketi.olc(a, t);
   if (!h) return;
   if (h.yon) {
     gaziAyarla(Math.max(0, Math.min(100, +gaz.value + h.yon * KADEME)));
     // Ekrana bakmadan anlaşılsın: artış tek, azalış çift titreşim.
-    if (navigator.vibrate) navigator.vibrate(h.yon > 0 ? 40 : [30, 60, 30]);
+    titret(h.yon > 0 ? 40 : [30, 60, 30]);
   }
   gonder({tip: 'hareket', yon: h.yon, tepe: h.tepe, hiz: h.hiz, gaz: +gaz.value});
 }
@@ -103,6 +139,7 @@ function yolla(){
   const simdi = performance.now();
   ara = Math.max(ara, simdi - sonTik);
   sonTik = simdi;
+  if (durIstegi) gonder(durIstegi);
   if (!egim || document.hidden) return;
   if (gonder({b: egim.b, g: egim.g, a: egim.a, gaz: +gaz.value, yaw, ara: Math.round(ara)})) ara = 0;
 }
@@ -112,9 +149,10 @@ function yolla(){
 let buDokunusDurdurdu = false;
 $('arm').onpointerdown = () => {
   buDokunusDurdurdu = armli;
-  if (armli) { gonder({tip: 'dur'}); armGoster(false, 'Durduruluyor...'); }
+  if (armli) durdurIste({}, 'Durduruluyor...');
 };
-$('arm').onclick = () => { if (!buDokunusDurdurdu) gonder({tip: 'arm'}); };
+$('arm').onclick = () => { if (!buDokunusDurdurdu && !durIstegi) gonder({tip: 'arm'}); };
+$('harm').onclick = () => gonder({tip: 'hareket_arm', acik: !hareketArm});
 // Motor durduğunda parmak hâlâ kaydırıcıda olabilir: gaz yine de 0 kalsın.
 gaz.oninput = () => gaziAyarla(armli ? gaz.value : 0);
 

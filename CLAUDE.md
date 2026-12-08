@@ -35,10 +35,9 @@ ESP32-C3 SuperMini x2, MPU6050 x3, AO3400A x6 + SOT-23 adaptör, 1N5819 x8, dire
 **Şu anki hedef:** 4 kontrolün hepsi sadece telefon hareketiyle + tarayıcıda 3D pist. ARM ve failsafe kuralları aynen kalır, ekrandaki yedek düğmeler kalır. Her parça gerçek telefonla denenmeden sonrakine geçme. PID optimizasyonu ve parça listesi beklemede.
 - A. TAMAM (gerçek telefonla denendi, yön kayması yok denecek kadar az): yaw = telefonu yatayda çevirme, ARM anındaki yön sıfır. Sapma dönüş HIZI verir (10° ölü bölge, 45°'de 90°/sn), çünkü drone'u döndürmek için ekrana sırt dönmek gerekmesin.
 - B. TAMAM (gerçek telefonla denendi, 10 cm hızlı hareket yetiyor): gaz = eli hızlı yukarı/aşağı çekince %5 kademe, değer kilitli kalır. Tanıma telefonda (`hareket.js`, eşikler başında), çünkü Wi-Fi takılınca sunucu hareketi kaçırırdı. Sunucu her hareketi kaydeder.
-- C. ARM: telefonu 2 sn düz tutma. Acil durdurma: sertçe sallama.
-- D. Pist 1: basit drone fiziği (eğim = hedef açı, drone yatay gider).
-- E. Pist 2: kapılar, geçiş sayacı, süre.
-- Kumanda mantığını değiştirince `py test_kumanda.py`, hareket tanımayı değiştirince `node test_hareket.js` çalıştır.
+- C. KISMEN: ARM = telefonu eğ, 2 sn düz tut (sunucuda; titremeyen yani masadaki telefon sayılmaz). Gerçek telefonda çalıştı ama durdurduktan sonra kendiliğinden yeniden ARM oluyordu; artık her durmada "Hareketle ARM" kapanıyor, telefondaki düğmeyle açılıyor (bu düzeltme telefonla denenmedi). Acil durdurma = sertçe sallama (`hareket.js`; 1 sn'de 5 ters yönlü 15 m/s² darbe), gerçek telefonda çalıştığı HENÜZ görülmedi.
+- D+E. TAMAM (gerçek telefonla sürüldü): `drone.html` artık pist (adres yine `/drone`). Fizik, 8 kapı, sayaç ve süre `ucus.js` içinde. Eğim = hedef açı; gaz = tırmanma hızı (%50 asılı kalır), gerçek itki değil. Her ARM turu baştan başlatır. Kapıya çarpma yok.
+- Kumanda mantığını değiştirince `py test_kumanda.py`, hareket tanımayı değiştirince `node test_hareket.js`, pisti değiştirince `node test_ucus.js` çalıştır.
 
 1. TAMAM: `server.py` + `telefon.html`. HTTPS+WebSocket sunucusu, telefon eğimini PC'ye alır. Gerçek telefonla (Samsung S20 FE, Chrome) denendi.
 2. TAMAM: Açı sınırı (30°), yumuşatma (0,10 sn), ölü bölge (3°). Ayarlar `server.py` başında. Gerçek telefonla denendi.

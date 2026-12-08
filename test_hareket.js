@@ -1,7 +1,7 @@
 // Hareket tanımanın testleri (telefon gerekmez).  Çalıştır:  node test_hareket.js
 const test = require('node:test');
 const assert = require('node:assert');
-const {dikeyIvme, GazHareketi} = require('./hareket.js');
+const {dikeyIvme, GazHareketi, Sallama} = require('./hareket.js');
 
 // Saniyede 60 ölçüm veren sahte el. Duran el bir mesafeyi T saniyede gidip durur.
 class El {
@@ -44,6 +44,32 @@ test('ekrana dokunma darbesi sayılmaz', () => {
   const el = new El();
   for (const a of [15, -12, 6, -4]) el.ver(a);
   assert.deepEqual(el.dur(1).yonler, []);
+});
+// Sallama: tepe m/s² sertliğinde, saniyede hz kez gidip gelme.
+function salla(tepe, hz, sn, s = new Sallama()) {
+  for (let i = 0; i < sn * 60; i++) {
+    const a = tepe * Math.sin(2 * Math.PI * hz * i / 60);
+    if (s.olc({x: a * 0.6, y: 0, z: a * 0.8}, i * 1000 / 60)) return i / 60;
+  }
+  return null;
+}
+test('sert sallama 1 saniyede yakalanır', () => {
+  assert.ok(salla(30, 4, 2) < 1);
+  assert.ok(salla(25, 3, 2) < 1);
+});
+test('hafif ya da yavaş sallama acil durdurmaz', () => {
+  assert.equal(salla(12, 4, 5), null);
+  assert.equal(salla(30, 1.5, 5), null);
+});
+test('arka arkaya sert gaz hareketleri acil durdurmaz', () => {
+  const s = new Sallama();
+  let t = 0;
+  const git = (metre, sn) => {
+    const n = Math.round(sn * 60), tepe = 2 * Math.PI * metre / sn ** 2;
+    for (let i = 0; i < n; i++, t += 1000 / 60)
+      assert.equal(s.olc({x: 0, y: 0, z: tepe * Math.sin(2 * Math.PI * (i + 0.5) / n)}, t), false);
+  };
+  for (let i = 0; i < 10; i++) { git(0.2, 0.22); git(0, 0.15); git(-0.2, 0.4); git(0, 0.25); }
 });
 test('dikey ivme telefon eğikken de doğru', () => {
   const egik = {x: 0, y: 9.81 * Math.sin(0.5), z: 9.81 * Math.cos(0.5)};

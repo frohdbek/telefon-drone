@@ -1,6 +1,6 @@
 """Adim 1: Telefon egim verisini bilgisayara al.
 Adim 2: Veriyi temizle (aci siniri, yumusatma, olu bolge).
-Adim 3: ARM, gaz, yaw ve bilgisayarda sanal drone.
+Adim 3: ARM, gaz, yaw ve bilgisayarda sanal pist.
 Calistir:  py server.py
 Telefonda ve bilgisayarda ekranda yazan https adreslerini ac.
 """
@@ -26,6 +26,13 @@ YAW_HIZI = 90.0    # derece/saniye. En yuksek donus hizi (dugme hep bunu kullani
 # --- Telefonu cevirerek donus: ARM anindaki yon sifirdir ---
 YON_OLU = 10.0     # derece. Bundan az cevirme donus sayilmaz.
 YON_MAKS = 45.0    # derece. Bu kadar cevirince donus en yuksek hiza ulasir.
+
+
+# --- Duz tutarak ARM ---
+DUZ_SURE = 2       # saniye. Telefon bu kadar duz tutulunca motorlar acilir.
+DUZ_ACI = 8.0      # derece. Bundan az egim "duz" sayilir.
+ONCE_EGIK = 15.0   # derece. Duz tutmadan once telefon bu kadar egilmis olmali.
+EL_TITREME = 0.2   # derece. Eldeki telefon her saniye en az bu kadar oynar, masadaki oynamaz.
 
 
 def olay(yazi):
@@ -105,6 +112,7 @@ class Kumanda:
         self.arm = False
         self.neden = "Telefon bekleniyor"
         self.kesildi = False            # veri kesildi, donmesi bekleniyor
+        self.hareket_arm = True         # duz tutarak ARM acik mi?
         self.olcum_sifirla(0.0)
         self.sifirla()
 
@@ -118,12 +126,17 @@ class Kumanda:
         self.pitch = self.roll = self.gaz = self.yaw = 0.0
         self.yon = None                 # telefonun son yonu
         self.sapma = 0.0                # ARM anindan beri ne kadar cevrildi (saga +)
+        self.egildi = False             # duz tutmadan once egildi mi?
+        self.duz = None                 # duz tutmanin basladigi zaman
 
     def durdur(self, neden):
         if self.arm:
             olay(f"MOTORLAR DURDU: {neden} | ARM suresi {self.son - self.arm_zamani:.1f} sn,"
                  f" en uzun bosluk {self.en_uzun * 1000:.0f} ms,"
                  f" 100 ms ustu {self.uzun_sayisi} kez")
+            # Neden kapatiyoruz: durdurduktan sonra telefonu elde evirip cevirmek
+            # motorlari yeniden aciyordu. Telefondaki dugmeyle geri acilir.
+            self.hareket_arm = False
         self.arm = False
         self.neden = neden
 
@@ -189,9 +202,36 @@ class Kumanda:
             self.yaw = max(-1.0, min(1.0, yaw)) * YAW_HIZI
         else:
             self.yaw = 0.0 if yon is None else yon_donus(self.sapma)
+        self.duz_tutma(kim, b, g, math.hypot(ham_pitch, ham_roll), bosluk, simdi)
         return True
 
-    def arm_iste(self, kim, simdi):
+    def duz_tutma(self, kim, b, g, egim, bosluk, simdi):
+        """Telefon 2 saniye duz tutulursa ARM ister. Yanlislikla acilmasin diye:
+        durunca kapanir, once egilmesini ister, masadaki telefonu saymaz."""
+        if self.arm or not self.hareket_arm:
+            self.duz, self.egildi = None, False
+            return
+        if egim > ONCE_EGIK:
+            self.egildi = True
+        if egim > DUZ_ACI or not self.egildi or bosluk > DUZLE:
+            self.duz = None
+            return
+        if self.duz is None:
+            self.duz, self.duz_saniye, self.duz_olcum = simdi, 0, []
+        self.duz_olcum.append((b, g))
+        if simdi - self.duz < self.duz_saniye + 1:
+            return
+        # Bir saniye daha doldu: bu saniyede telefon elde miydi?
+        oynama = max(max(x) - min(x) for x in zip(*self.duz_olcum))
+        self.duz_saniye += 1
+        self.duz_olcum = [(b, g)]
+        if oynama < EL_TITREME:
+            self.duz = None             # masada duruyor, bastan say
+        elif self.duz_saniye >= DUZ_SURE:
+            self.duz, self.egildi = None, False
+            self.arm_iste(kim, simdi, "duz tutma")
+
+    def arm_iste(self, kim, simdi, nasil="dugme"):
         self.kontrol(simdi)
         if kim is not self.sahip or not self.canli(simdi):
             if not self.arm:
@@ -203,7 +243,7 @@ class Kumanda:
             if not self.arm:
                 self.olcum_sifirla(simdi)
                 self.sapma = self.yaw = 0.0     # su anki yon artik sifir
-                olay("ARM: motorlar acik")
+                olay(f"ARM: motorlar acik ({nasil})")
             self.arm = True
             self.neden = "Motorlar açık"
 
@@ -211,8 +251,12 @@ class Kumanda:
         """Drone'a gidecek komut. ARM degilse gaz ve donus her zaman 0."""
         self.kontrol(simdi)
         duz = self.arm and self.kesildi     # 1. asama: veri yok, duz dur
-        return {"arm": self.arm,
-                "neden": "Sinyal yok, düz tutuluyor" if duz else self.neden,
+        neden = self.neden
+        if duz:
+            neden = "Sinyal yok, düz tutuluyor"
+        elif self.duz is not None and self.canli(simdi):
+            neden = f"ARM için düz tut: {max(0.0, DUZ_SURE - (simdi - self.duz)):.1f} sn"
+        return {"arm": self.arm, "neden": neden, "hareket_arm": self.hareket_arm,
                 "pitch": 0.0 if duz else round(self.pitch, 2),
                 "roll": 0.0 if duz else round(self.roll, 2),
                 "gaz": self.gaz if self.arm else 0.0,
@@ -348,8 +392,11 @@ async def ws_isle(request):
                 continue                # bozuk paket: yok say, baglantiyi koparma
             if tip == "arm":
                 KUMANDA.arm_iste(ws, simdi)
+            elif tip == "hareket_arm" and KUMANDA.sahip is ws:
+                KUMANDA.hareket_arm = d.get("acik") is True
             elif tip == "dur":
-                KUMANDA.durdur("Sayfa arka plana alındı" if d.get("arka")
+                KUMANDA.durdur("ACİL DURDURMA: telefon sallandı" if d.get("salla")
+                               else "Sayfa arka plana alındı" if d.get("arka")
                                else "Durduruldu, ARM bekleniyor")
             elif kabul:
                 k = KUMANDA.komut(simdi)
@@ -394,9 +441,10 @@ def main():
         web.get("/three.module.min.js", betik("three.module.min.js")),
         web.get("/baglanti.js", betik("baglanti.js")),
         web.get("/hareket.js", betik("hareket.js")),
+        web.get("/ucus.js", betik("ucus.js")),
     ])
     print(f"Telefonda su adresi ac:  https://{ip}:{PORT}")
-    print(f"Bilgisayarda sanal drone: https://localhost:{PORT}/drone")
+    print(f"Bilgisayarda sanal pist:  https://localhost:{PORT}/drone")
     print("(Sertifika uyarisi cikarsa: Gelismis -> Devam et)")
     web.run_app(app, host="0.0.0.0", port=PORT, ssl_context=ctx, print=None)
 

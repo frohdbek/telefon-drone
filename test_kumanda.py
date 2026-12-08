@@ -137,5 +137,76 @@ class TelefonuCevirerekDonus(unittest.TestCase):
         self.assertEqual(f.yolla()["yaw"], 0)
 
 
+class DuzTutarakArm(unittest.TestCase):
+    def tut(self, f, sure, b=0.0, titreme=0.3):
+        """Telefonu elde tutar: aci surekli biraz oynar."""
+        for i in range(round(sure / 0.02)):
+            k = f.yolla(0.02, b=b + titreme * (i // 10 % 2), g=0)
+        return k
+
+    def hazir(self):
+        f = Telefon()
+        self.tut(f, 0.5, b=40)
+        return f
+
+    def test_egip_iki_saniye_duz_tutunca_acilir(self):
+        f = self.hazir()
+        k = self.tut(f, 1.9)
+        self.assertFalse(k["arm"])
+        self.assertIn("düz tut", k["neden"])
+        k = self.tut(f, 0.2)
+        self.assertEqual((k["arm"], k["gaz"]), (True, 0))
+
+    def test_once_egilmediyse_acilmaz(self):
+        self.assertFalse(self.tut(Telefon(), 5)["arm"])
+
+    def test_masadaki_telefon_acilmaz(self):
+        f = self.hazir()
+        self.assertFalse(self.tut(f, 10, titreme=0.05)["arm"])
+        f.yolla(0.02, b=2)                                  # masaya bir kez carpildi
+        self.assertFalse(self.tut(f, 5, titreme=0.05)["arm"])
+
+    def test_arada_egilirse_bastan_sayar(self):
+        f = self.hazir()
+        self.tut(f, 1.5)
+        self.tut(f, 0.1, b=12)
+        self.assertFalse(self.tut(f, 1.5)["arm"])
+
+    def test_veri_kesilirse_bastan_sayar(self):
+        f = self.hazir()
+        self.tut(f, 1.5)
+        f.sus(0.6)
+        self.assertFalse(self.tut(f, 1.5)["arm"])
+
+    def test_gaz_varken_acilmaz(self):
+        f = self.hazir()
+        f.d["gaz"] = 10
+        self.assertFalse(self.tut(f, 5)["arm"])
+
+    def test_durunca_hareketle_arm_kapanir_dugmeyle_geri_acilir(self):
+        f = self.hazir()
+        self.assertTrue(self.tut(f, 2.1)["arm"])
+        f.K.durdur("deneme")
+        for _ in range(3):                                  # elde evirip cevirme
+            self.tut(f, 1, b=40)
+            k = self.tut(f, 4)
+            self.assertEqual((k["arm"], k["hareket_arm"]), (False, False))
+        f.K.hareket_arm = True
+        self.assertFalse(self.tut(f, 4)["arm"])             # once egilmeli
+        self.tut(f, 0.5, b=40)
+        self.assertTrue(self.tut(f, 2.1)["arm"])
+
+    def test_hareketle_arm_kapaliyken_dugme_calisir(self):
+        f = Telefon()
+        f.K.hareket_arm = False
+        self.assertTrue(f.arm())
+
+    def test_failsafe_sonrasi_kendiliginden_acilmaz(self):
+        f = self.hazir()
+        self.assertTrue(self.tut(f, 2.1)["arm"])
+        self.assertFalse(f.sus(1.1)["arm"])
+        self.assertFalse(self.tut(f, 10)["arm"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,41 +1,61 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sanal Drone</title>
+<title>Sanal Pist</title>
 <style>
  body{margin:0;overflow:hidden;background:#16202c;color:#eee;font-family:sans-serif}
  canvas{display:block}
- #panel{position:fixed;top:16px;left:16px;background:#000a;padding:14px 18px;border-radius:12px;
-        line-height:1.7;font-size:16px;min-width:230px}
+ .kutu{position:fixed;top:16px;background:#000a;padding:14px 18px;border-radius:12px;line-height:1.7;font-size:16px}
+ .kutu span{float:right;font-variant-numeric:tabular-nums;margin-left:24px}
+ #panel{left:16px;min-width:230px}
+ #yaris{right:16px;min-width:190px}
+ #kapi{font-size:26px;font-weight:bold}
+ #sure{font-size:26px;font-weight:bold;font-variant-numeric:tabular-nums}
  #arm{font-size:22px;font-weight:bold;color:#8a9}
  #arm.acik{color:#f66}
  #neden{color:#bbb;font-size:14px;margin-bottom:6px}
- #panel span{float:right;font-variant-numeric:tabular-nums}
+ #mesaj{position:fixed;left:0;right:0;top:20%;text-align:center;font-size:34px;font-weight:bold;
+        text-shadow:0 2px 8px #000;white-space:pre-line;pointer-events:none}
 </style></head><body>
-<div id="panel">
+<div id="panel" class="kutu">
   <div id="arm">KAPALI</div><div id="neden">Sunucu bekleniyor</div>
-  pitch <span id="p">0°</span><br>roll <span id="r">0°</span><br>
-  gaz <span id="g">0%</span><br>dönüş <span id="y">0°/sn</span><br>
-  yükseklik <span id="h">0.0 m</span>
+  gaz <span id="g">0%</span><br>yükseklik <span id="h">0.0 m</span><br>
+  hız <span id="v">0.0 m/sn</span><br>
+  pitch <span id="p">0°</span><br>roll <span id="r">0°</span><br>dönüş <span id="y">0°/sn</span>
 </div>
+<div id="yaris" class="kutu">
+  <div id="kapi"></div><div id="sure"></div>
+  en iyi <span id="eniyi">-</span>
+</div>
+<div id="mesaj"></div>
 <script src="baglanti.js"></script>
+<script src="ucus.js"></script>
 <script type="module">
 import * as THREE from './three.module.min.js';
 const $ = id => document.getElementById(id);
 
+const ucus = new Ucus(), yaris = new Yaris();
+let enIyi = null;
+try { enIyi = parseFloat(localStorage.getItem('enIyi')) || null; } catch {}
+
 // --- Sunucudan gelen komut ---
 const KAPALI = {arm: false, pitch: 0, roll: 0, gaz: 0, yaw: 0};
 let komut = {...KAPALI, neden: 'Sunucu bekleniyor'}, sonMesaj = -1e9;
-surekliBaglan('/izle', k => { komut = k; sonMesaj = performance.now(); }, () => {});
+surekliBaglan('/izle', k => {
+  if (k.arm && !komut.arm) bastan();     // her ARM yeni bir tur: klavyeye gerek yok
+  komut = k;
+  sonMesaj = performance.now();
+}, () => {});
 
 // --- Sahne ---
 const cizici = new THREE.WebGLRenderer({antialias: true});
-cizici.setPixelRatio(devicePixelRatio);
+cizici.setPixelRatio(Math.min(devicePixelRatio, 2));
 cizici.shadowMap.enabled = true;
 document.body.appendChild(cizici.domElement);
 const sahne = new THREE.Scene();
-sahne.background = new THREE.Color(0x16202c);
-const kamera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+sahne.background = new THREE.Color(0x8fb8d8);
+sahne.fog = new THREE.Fog(0x8fb8d8, 45, 130);
+const kamera = new THREE.PerspectiveCamera(60, 1, 0.1, 200);
 function boyut(){
   cizici.setSize(innerWidth, innerHeight);
   kamera.aspect = innerWidth / innerHeight;
@@ -43,21 +63,52 @@ function boyut(){
 }
 addEventListener('resize', boyut); boyut();
 
-sahne.add(new THREE.HemisphereLight(0xcfe4ff, 0x334433, 1.6));
-const gunes = new THREE.DirectionalLight(0xffffff, 2.2);
-gunes.position.set(3, 10, 4);
+sahne.add(new THREE.HemisphereLight(0xe6f2ff, 0x4a5a40, 1.8));
+// Güneş drone'un tam tepesinde: gölge, drone'un yerdeki konumunu gösterir.
+const gunes = new THREE.DirectionalLight(0xffffff, 2);
 gunes.castShadow = true;
-sahne.add(gunes);
-const yer = new THREE.Mesh(new THREE.PlaneGeometry(40, 40),
-                           new THREE.MeshStandardMaterial({color: 0x2c3e4c}));
+gunes.shadow.camera.far = 60;
+sahne.add(gunes, gunes.target);
+const yer = new THREE.Mesh(new THREE.PlaneGeometry(400, 400),
+                           new THREE.MeshStandardMaterial({color: 0x4f7a4a}));
 yer.rotation.x = -Math.PI / 2;
 yer.receiveShadow = true;
 sahne.add(yer);
-const izgara = new THREE.GridHelper(40, 40, 0x6688aa, 0x40566a);
-izgara.position.y = 0.005;
+const izgara = new THREE.GridHelper(2 * UCUS.SINIR, UCUS.SINIR, 0x3c6038, 0x44703f);
+izgara.position.y = 0.01;
 sahne.add(izgara);
+const kalkis = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 0.02, 40),
+                              new THREE.MeshStandardMaterial({color: 0xdddddd}));
+kalkis.position.y = 0.02;
+kalkis.receiveShadow = true;
+sahne.add(kalkis);
 
-// --- Drone: burnu -Z yönüne (ekranın içine) bakar, kamera arkasında durur ---
+// --- Kapılar: turuncu = sıradaki, yeşil = geçildi, gri = sonra ---
+const kapiRenk = KAPILAR.map(k => {
+  const grup = new THREE.Group(), malzeme = new THREE.MeshStandardMaterial();
+  grup.position.set(k.x, 0, k.z);
+  grup.rotation.y = -k.yon * RAD;
+  const ust = k.y + KAPI_BOY / 2, kenar = 0.24;
+  const cubuk = (en, boy, x, y) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(en, boy, kenar), malzeme);
+    m.position.set(x, y, 0);
+    grup.add(m);
+  };
+  for (const yan of [-1, 1]) cubuk(kenar, ust + kenar, yan * (KAPI_EN + kenar) / 2, (ust + kenar) / 2);
+  cubuk(KAPI_EN, kenar, 0, ust + kenar / 2);
+  cubuk(KAPI_EN, kenar, 0, k.y - KAPI_BOY / 2 - kenar / 2);
+  sahne.add(grup);
+  return malzeme;
+});
+function kapilariBoya(){
+  kapiRenk.forEach((m, i) => {
+    const renk = i < yaris.gecilen ? 0x33bb66 : i === yaris.gecilen ? 0xff7a1a : 0x8a94a0;
+    m.color.set(renk);
+    m.emissive.set(i === yaris.gecilen ? 0x993300 : 0x000000);
+  });
+}
+
+// --- Drone: burnu -Z yönüne bakar ---
 const drone = new THREE.Group();
 drone.rotation.order = 'YXZ';            // önce yön, sonra burun, sonra yatış
 sahne.add(drone);
@@ -68,7 +119,7 @@ function parca(geo, renk, x, y, z){
   drone.add(m);
   return m;
 }
-parca(new THREE.BoxGeometry(0.5, 0.16, 0.8), 0xdddddd, 0, 0, 0);
+parca(new THREE.BoxGeometry(0.5, 0.16, 0.8), 0xeeeeee, 0, 0, 0);
 parca(new THREE.BoxGeometry(0.3, 0.1, 0.12), 0xff5533, 0, 0.02, -0.44);   // kırmızı burun
 const pervaneler = [];
 for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
@@ -79,35 +130,71 @@ for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
   pervaneler.push([pal, x * z]);          // komşu pervaneler ters yöne döner
 }
 
-// --- Basit hareket. Gerçek fizik değil: %50 gaz = havada asılı kal ---
-const YER = 0.13, TAVAN = 4, DERECE = Math.PI / 180;
-let yukseklik = 0, dikeyHiz = 0, yon = 0, onceki = performance.now();
+// Drone'un üstündeki ok sıradaki kapıyı gösterir.
+const ok = new THREE.Group();
+const okUcu = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.55, 16), new THREE.MeshBasicMaterial({color: 0xff7a1a}));
+okUcu.rotation.x = Math.PI / 2;           // koninin ucu lookAt yönüne (+z) baksın
+ok.add(okUcu);
+sahne.add(ok);
+
+// --- Tur ---
+let mesajSonu = 0;
+function mesaj(yazi, sn){ $('mesaj').textContent = yazi; mesajSonu = performance.now() + sn * 1000; }
+function bastan(){
+  ucus.sifirla();
+  yaris.sifirla();
+  kameraYon = 0;
+  kapilariBoya();
+  mesaj('Gazı %50 üstüne çıkar, turuncu kapıdan geç', 4);
+}
+function kapiOlayi(olay){
+  kapilariBoya();
+  if (olay === 'kapi') return mesaj(yaris.gecilen === 1 ? 'Süre başladı!' : 'Kapı ' + yaris.gecilen, 1);
+  const rekor = enIyi === null || yaris.sure < enIyi;
+  if (rekor) {
+    enIyi = yaris.sure;
+    try { localStorage.setItem('enIyi', enIyi); } catch {}
+  }
+  mesaj(`BİTTİ: ${yaris.sure.toFixed(1)} sn${rekor ? '  (en iyi süre!)' : ''}\nYeni tur için durdur, sonra ARM yap`, 1e6);
+}
+
+// --- Her kare ---
+const YER = 0.13;
+let kameraYon = 0, onceki = performance.now();
 function kare(t){
   requestAnimationFrame(kare);
-  const dt = Math.min(Math.max((t - onceki) / 1000, 0), 0.05);
+  const gecen = Math.min(Math.max((t - onceki) / 1000, 0), 0.25);
   onceki = t;
   // Sunucudan da 300 ms haber yoksa burada da motoru kes.
   const k = performance.now() - sonMesaj < 300 ? komut : {...KAPALI, neden: 'Sunucuyla bağlantı yok'};
 
-  // Motor kapalıyken düşer; açıkken gaza göre tırmanır ya da alçalır.
-  const hedefHiz = k.arm ? (k.gaz - 50) / 50 * 2 : -5;
-  dikeyHiz += (hedefHiz - dikeyHiz) * (1 - Math.exp(-dt / 0.25));
-  yukseklik += dikeyHiz * dt;
-  if (yukseklik <= 0) { yukseklik = 0; dikeyHiz = Math.max(0, dikeyHiz); }
-  if (yukseklik >= TAVAN) { yukseklik = TAVAN; dikeyHiz = Math.min(0, dikeyHiz); }
+  // Yavaş bilgisayarda da fizik aynı çıksın diye uzun kareyi küçük adımlara böl.
+  const n = Math.ceil(gecen / 0.02);
+  for (let i = 0; i < n; i++) {
+    const once = {x: ucus.x, y: ucus.y + YER, z: ucus.z};
+    ucus.adim(k, gecen / n);
+    const olay = yaris.adim(once, {x: ucus.x, y: ucus.y + YER, z: ucus.z}, gecen / n);
+    if (olay) kapiOlayi(olay);
+  }
 
-  // Yerdeyken eğilip dönemez; ilk yarım metrede yavaş yavaş serbest kalır.
-  const serbest = k.arm ? Math.min(1, yukseklik / 0.5) : 0;
-  yon -= k.yaw * serbest * dt;
-  const yaklas = 1 - Math.exp(-dt / 0.05);
-  drone.rotation.y = yon * DERECE;
-  drone.rotation.x += (k.pitch * serbest * DERECE - drone.rotation.x) * yaklas;
-  drone.rotation.z += (-k.roll * serbest * DERECE - drone.rotation.z) * yaklas;
-  drone.position.y = YER + yukseklik;
-  for (const [pal, yonu] of pervaneler) if (k.arm) pal.rotation.y += yonu * (12 + k.gaz * 0.4) * dt;
+  drone.position.set(ucus.x, ucus.y + YER, ucus.z);
+  drone.rotation.set(ucus.pitch * RAD, -ucus.yon * RAD, -ucus.roll * RAD);
+  for (const [pal, yonu] of pervaneler) if (k.arm) pal.rotation.y += yonu * (12 + k.gaz * 0.4) * gecen;
+  gunes.position.set(ucus.x, ucus.y + 20, ucus.z + 0.01);
+  gunes.target.position.copy(drone.position);
 
-  kamera.position.set(0, 2.2 + yukseklik * 0.6, 5);
-  kamera.lookAt(0, 0.3 + yukseklik * 0.9, 0);
+  const sirada = KAPILAR[yaris.gecilen];
+  ok.visible = !!sirada;
+  if (sirada) {
+    ok.position.set(ucus.x, ucus.y + 1.1, ucus.z);
+    ok.lookAt(sirada.x, sirada.y, sirada.z);
+  }
+
+  // Kamera drone'un arkasında durur, dönüşü biraz geriden izler.
+  kameraYon += (ucus.yon - kameraYon) * (1 - Math.exp(-gecen / 0.25));
+  const s = Math.sin(kameraYon * RAD), c = Math.cos(kameraYon * RAD);
+  kamera.position.set(ucus.x - s * 4.5, ucus.y + 2, ucus.z + c * 4.5);
+  kamera.lookAt(ucus.x + s * 3, ucus.y + 0.6, ucus.z - c * 3);
 
   $('arm').textContent = k.arm ? 'ARM: MOTORLAR AÇIK' : 'KAPALI';
   $('arm').className = k.arm ? 'acik' : '';
@@ -116,9 +203,16 @@ function kare(t){
   $('r').textContent = k.roll.toFixed(0) + '°';
   $('g').textContent = k.gaz.toFixed(0) + '%';
   $('y').textContent = k.yaw.toFixed(0) + '°/sn';
-  $('h').textContent = yukseklik.toFixed(1) + ' m';
+  $('h').textContent = ucus.y.toFixed(1) + ' m';
+  $('v').textContent = ucus.hiz.toFixed(1) + ' m/sn';
+  $('kapi').textContent = `Kapı ${yaris.gecilen} / ${KAPILAR.length}`;
+  $('sure').textContent = yaris.sure.toFixed(1) + ' sn';
+  $('eniyi').textContent = enIyi === null ? '-' : enIyi.toFixed(1) + ' sn';
+  if (performance.now() > mesajSonu) $('mesaj').textContent = k.arm || yaris.gecilen ? '' : 'Başlamak için telefondan ARM yap';
   cizici.render(sahne, kamera);
 }
+kapilariBoya();
 requestAnimationFrame(kare);
-window.droneDurumu = () => ({yukseklik, yon, pitch: drone.rotation.x / DERECE, roll: -drone.rotation.z / DERECE});
+window.droneDurumu = () => ({x: ucus.x, y: ucus.y, z: ucus.z, yon: ucus.yon, hiz: ucus.hiz,
+                             gecilen: yaris.gecilen, sure: yaris.sure, bitti: yaris.bitti});
 </script></body></html>
