@@ -13,7 +13,8 @@
  #arm{width:100%;font-size:28px;padding:22px}
  #arm.acik{background:#c33}
  #durum{margin:12px 0;font-size:18px;min-height:24px}
- #v{font-size:18px;color:#aaa;margin:8px 0 20px}
+ #v{font-size:18px;color:#aaa;margin:8px 0}
+ #yon{font-size:18px;color:#aaa;margin:8px 0 20px;min-height:24px}
  #gaz{width:100%;height:72px;margin:8px 0;touch-action:none;-webkit-appearance:none;appearance:none;
       background:#243240;border-radius:12px}
  #gaz::-webkit-slider-thumb{-webkit-appearance:none;width:64px;height:72px;border-radius:12px;background:#fb5}
@@ -31,6 +32,7 @@
   <button id="arm">ARM</button>
   <div id="durum"></div>
   <div id="v">pitch: - &nbsp; roll: -</div>
+  <div id="yon"></div>
   <div>Gaz: <b id="gazyazi">0</b>%</div>
   <input id="gaz" type="range" min="0" max="100" value="0" disabled>
   <div class="yaw"><button id="sol">⟲ Sola dön</button><button id="sag">Sağa dön ⟳</button></div>
@@ -53,9 +55,15 @@ function armGoster(acik, neden){
 }
 function gaziAyarla(x){ gaz.value = x; $('gazyazi').textContent = x; }
 
+function yonGoster(k){
+  const s = Math.round(k.sapma);
+  $('yon').textContent = !k.arm ? 'yön: ARM olunca sıfırlanır'
+    : 'yön: ' + (s ? Math.abs(s) + '° ' + (s > 0 ? 'sağ' : 'sol') : '0°') + (k.yaw ? ' (dönüyor)' : '');
+}
+
 function baglan(){
   // ARM durumunu sunucu söyler; telefon kendi kafasından "açık" göstermez.
-  gonder = surekliBaglan('/ws', k => armGoster(k.arm, k.neden), var_mi => {
+  gonder = surekliBaglan('/ws', k => { armGoster(k.arm, k.neden); yonGoster(k); }, var_mi => {
     d.textContent = var_mi ? 'Bağlandı.' : 'Bağlantı koptu, yeniden deniyor...';
     d.className = var_mi ? 'var' : 'yok';
     if (!var_mi) armGoster(false, 'Bağlantı yok');
@@ -64,7 +72,7 @@ function baglan(){
 
 function olc(e){
   if (e.beta === null || e.gamma === null) return;   // sensör yoksa boş gelir
-  egim = {b: e.beta, g: e.gamma};
+  egim = {b: e.beta, g: e.gamma, a: e.alpha};
   $('v').textContent = 'pitch: ' + e.beta.toFixed(1) + '   roll: ' + e.gamma.toFixed(1);
 }
 
@@ -78,7 +86,7 @@ function yolla(){
   ara = Math.max(ara, simdi - sonTik);
   sonTik = simdi;
   if (!egim || document.hidden) return;
-  if (gonder({b: egim.b, g: egim.g, gaz: +gaz.value, yaw, ara: Math.round(ara)})) ara = 0;
+  if (gonder({b: egim.b, g: egim.g, a: egim.a, gaz: +gaz.value, yaw, ara: Math.round(ara)})) ara = 0;
 }
 
 // DURDUR parmak değdiği anda çalışır: başka parmak ekrandayken "click" oluşmuyor.

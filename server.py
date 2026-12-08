@@ -21,7 +21,11 @@ YUMUSATMA = 0.10   # saniye. Buyurse daha sakin ama daha gecikmeli olur.
 # ama gercek kopmada motorlar yine dursun.
 DUZLE = 0.3        # saniye. Bu kadar veri gelmezse drone duz durur, gaz ayni kalir.
 KES = 1.0          # saniye. Bu kadar veri gelmezse motorlar kesilir.
-YAW_HIZI = 90.0    # derece/saniye. Donus dugmesine basiliyken donus hizi.
+YAW_HIZI = 90.0    # derece/saniye. En yuksek donus hizi (dugme hep bunu kullanir).
+
+# --- Telefonu cevirerek donus: ARM anindaki yon sifirdir ---
+YON_OLU = 10.0     # derece. Bundan az cevirme donus sayilmaz.
+YON_MAKS = 45.0    # derece. Bu kadar cevirince donus en yuksek hiza ulasir.
 
 
 def olay(yazi):
@@ -40,6 +44,21 @@ def egim_coz(b, g):
         return 0.0, 0.0
     toplam = math.degrees(math.atan2(yatay, yukari))    # duzden toplam sapma
     return toplam * one / yatay, toplam * saga / yatay
+
+
+def yon_coz(a, b):
+    """Telefonun ust kenarinin baktigi yon (derece, sola donunce artar).
+    Telefon neredeyse dikse yon belirsizdir, None doner."""
+    a, kb = math.radians(a), math.cos(math.radians(b))
+    if abs(kb) < 0.3:
+        return None
+    return math.degrees(math.atan2(math.sin(a) * kb, math.cos(a) * kb))
+
+
+def yon_donus(sapma):
+    """Sifir yonunden sapmayi donus hizina cevirir (saga +)."""
+    oran = (abs(sapma) - YON_OLU) / (YON_MAKS - YON_OLU)
+    return math.copysign(max(0.0, min(1.0, oran)) * YAW_HIZI, sapma)
 
 
 def sinirla(aci):
@@ -97,6 +116,8 @@ class Kumanda:
     def sifirla(self):
         self.eksen_p, self.eksen_r = Eksen(), Eksen()
         self.pitch = self.roll = self.gaz = self.yaw = 0.0
+        self.yon = None                 # telefonun son yonu
+        self.sapma = 0.0                # ARM anindan beri ne kadar cevrildi (saga +)
 
     def durdur(self, neden):
         if self.arm:
@@ -126,6 +147,11 @@ class Kumanda:
         b, g, gaz, yaw = (float(d[ad]) for ad in ("b", "g", "gaz", "yaw"))
         if not all(map(math.isfinite, (b, g, gaz, yaw))):
             raise ValueError("sayi degil")
+        a = d.get("a")                  # yon sensoru yoksa bos gelir
+        if a is not None:
+            a = float(a)
+            if not math.isfinite(a):
+                raise ValueError("sayi degil")
         ara = float(d.get("ara", -1))   # telefonun kendi olctugu duraklama (ms)
         self.kontrol(simdi)             # once bak: bu paket cok mu gec geldi?
         if kim is not self.sahip:
@@ -152,7 +178,17 @@ class Kumanda:
         self.pitch = self.eksen_p.guncelle(ham_pitch, simdi)
         self.roll = self.eksen_r.guncelle(ham_roll, simdi)
         self.gaz = max(0.0, min(100.0, gaz))
-        self.yaw = max(-1.0, min(1.0, yaw)) * YAW_HIZI
+        yon = None if a is None else yon_coz(a, b)
+        if yon is not None:
+            if self.yon is not None:
+                # Farklari topluyoruz: 359'dan 0'a gecis ya da yarim turdan
+                # fazla cevirme donusu aniden ters yone atlatmasin.
+                self.sapma -= (yon - self.yon + 180) % 360 - 180
+            self.yon = yon
+        if yaw:                         # yedek dugme basiliysa o gecerli
+            self.yaw = max(-1.0, min(1.0, yaw)) * YAW_HIZI
+        else:
+            self.yaw = 0.0 if yon is None else yon_donus(self.sapma)
         return True
 
     def arm_iste(self, kim, simdi):
@@ -166,6 +202,7 @@ class Kumanda:
         else:
             if not self.arm:
                 self.olcum_sifirla(simdi)
+                self.sapma = self.yaw = 0.0     # su anki yon artik sifir
                 olay("ARM: motorlar acik")
             self.arm = True
             self.neden = "Motorlar açık"
@@ -179,7 +216,8 @@ class Kumanda:
                 "pitch": 0.0 if duz else round(self.pitch, 2),
                 "roll": 0.0 if duz else round(self.roll, 2),
                 "gaz": self.gaz if self.arm else 0.0,
-                "yaw": self.yaw if self.arm and not duz else 0.0}
+                "yaw": round(self.yaw, 1) if self.arm and not duz else 0.0,
+                "sapma": round(self.sapma, 1) if self.arm else 0.0}
 
 
 KUMANDA = Kumanda()
@@ -314,7 +352,7 @@ async def ws_isle(request):
                 print(f"\r{'ARM' if k['arm'] else '---'}"
                       f" HAM p={d['b']:6.1f} r={d['g']:6.1f}"
                       f" | KOMUT p={k['pitch']:5.1f} r={k['roll']:5.1f}"
-                      f" gaz={k['gaz']:3.0f} yaw={k['yaw']:4.0f} ",
+                      f" gaz={k['gaz']:3.0f} yaw={k['yaw']:4.0f} sapma={k['sapma']:5.0f} ",
                       end="", flush=True)
     finally:
         gorev.cancel()
