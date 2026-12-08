@@ -1,7 +1,7 @@
 // Hareket tanımanın testleri (telefon gerekmez).  Çalıştır:  node test_hareket.js
 const test = require('node:test');
 const assert = require('node:assert');
-const {dikeyIvme, GazHareketi, Sallama} = require('./hareket.js');
+const {dikeyIvme, GazHareketi, YukseklikGazi, Sallama} = require('./hareket.js');
 
 // Saniyede 60 ölçüm veren sahte el. Duran el bir mesafeyi T saniyede gidip durur.
 class El {
@@ -45,6 +45,59 @@ test('ekrana dokunma darbesi sayılmaz', () => {
   for (const a of [15, -12, 6, -4]) el.ver(a);
   assert.deepEqual(el.dur(1).yonler, []);
 });
+// Yükseklik: saniyede 30 kare veren sahte kamera, elde 5 mm titreme.
+class Kamera {
+  constructor(y = 1) { this.g = new YukseklikGazi(); this.t = 0; this.y = y; this.kayma = 0; this.bekle(0.2); }
+  kare(y) { this.t += 33; return this.g.olc(y, this.t); }
+  bekle(sn) {
+    let gaz;
+    for (let i = 0; i < sn * 30; i++) gaz = this.kare(this.y + this.kayma + 0.005 * Math.sin(i));
+    return gaz;
+  }
+  git(metre, sn = 0.6) {
+    const bas = this.y, n = Math.round(sn * 30);
+    for (let i = 1; i <= n; i++) { this.y = bas + metre * i / n; this.kare(this.y + this.kayma); }
+    return this.bekle(0.3);
+  }
+}
+test('yükseklik: ARM yüksekliği %0, 30 cm %50, 60 cm ve üstü %100', () => {
+  const k = new Kamera();
+  assert.equal(k.bekle(1), 0);
+  assert.equal(k.git(0.3), 50);
+  assert.equal(k.git(0.3), 100);
+  assert.equal(k.git(0.2), 100);
+  assert.equal(k.git(-0.5), 50);
+  assert.equal(k.git(-0.6), 0);
+  assert.equal(k.git(0.6), 50);             // sınırdan taşmak sıfırı kaydırmaz
+});
+test('yükseklik: yavaş hareket de izlenir', () => assert.equal(new Kamera().git(0.3, 10), 50));
+test('yükseklik: 50 kez inip çıkınca aynı gaza döner', () => {
+  const k = new Kamera();
+  k.git(0.3);
+  for (let i = 0; i < 50; i++) { k.git(-0.2); assert.equal(k.git(0.2), 50); }
+});
+test('yükseklik: izleme kesilince gaz sabit, dönünce kaldığı yerden sürer', () => {
+  const k = new Kamera();
+  k.git(0.3);
+  for (let i = 0; i < 30; i++) assert.equal(k.kare(null), 50);
+  k.kayma = 0.8;                             // kamera dönünce başka bir yükseklik söylüyor
+  assert.equal(k.bekle(1), 50);
+  assert.equal(k.git(0.15), 75);
+});
+test('yükseklik: kamera yerini düzeltince gaz zıplamaz', () => {
+  const k = new Kamera();
+  k.git(0.3);
+  k.kayma = -0.25;
+  assert.equal(k.bekle(1), 50);
+});
+test('yükseklik: kaydırıcıdan sonra oradan devam eder', () => {
+  const k = new Kamera();
+  k.git(0.3);
+  k.g.ayarla(70);
+  assert.equal(k.bekle(1), 70);
+  assert.equal(k.git(-0.12), 50);
+});
+
 // Sallama: tepe m/s² sertliğinde, saniyede hz kez gidip gelme.
 function salla(tepe, hz, sn, s = new Sallama()) {
   for (let i = 0; i < sn * 60; i++) {

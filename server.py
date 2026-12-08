@@ -384,6 +384,8 @@ async def ws_isle(request):
                 d = json.loads(msg.data)
                 tip = d.get("tip")
                 kabul = tip is None and KUMANDA.paket(ws, d, simdi)
+                if tip == "kamera":     # sadece kayit
+                    olay("KAMERA: " + ascii(str(d["yazi"])[:200]))
                 if tip == "hareket":    # sadece kayit: esikleri ayarlamak icin
                     ad = {1: "GAZ +", -1: "GAZ -"}.get(d["yon"], "sayilmadi")
                     olay(f"EL HAREKETI: {ad} | tepe {float(d['tepe']):.1f} m/s2,"
@@ -400,10 +402,12 @@ async def ws_isle(request):
                                else "Durduruldu, ARM bekleniyor")
             elif kabul:
                 k = KUMANDA.komut(simdi)
+                h = d.get("h")          # kameranin olctugu yukseklik (cm)
+                h = f"{h:.0f}" if isinstance(h, (int, float)) else "-"
                 print(f"\r{'ARM' if k['arm'] else '---'}"
                       f" HAM p={d['b']:6.1f} r={d['g']:6.1f}"
                       f" | KOMUT p={k['pitch']:5.1f} r={k['roll']:5.1f}"
-                      f" gaz={k['gaz']:3.0f} yaw={k['yaw']:4.0f} sapma={k['sapma']:5.0f} ",
+                      f" gaz={k['gaz']:3.0f} yaw={k['yaw']:4.0f} sapma={k['sapma']:5.0f} h={h:>4} ",
                       end="", flush=True)
     finally:
         gorev.cancel()

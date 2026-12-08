@@ -16,8 +16,11 @@
  #v{font-size:18px;color:#aaa;margin:8px 0}
  #yon{font-size:18px;color:#aaa;margin:8px 0 20px;min-height:24px}
  #yardim{font-size:14px;color:#aaa;margin-top:8px}
- #harm{width:100%;font-size:16px;padding:12px;margin-top:8px;background:#444}
- #harm.acik{background:#357}
+ /* AR açıkken arkada kamera görüntüsü olur, yazılar okunsun. */
+ :xr-overlay #kumanda{background:#111c;border-radius:12px;padding:8px}
+ #kameradurum{font-size:14px;color:#fb5;min-height:18px}
+ #harm,#mod{width:100%;font-size:16px;padding:12px;margin-top:8px;background:#444}
+ #harm.acik,#mod.acik{background:#357}
  #gaz{width:100%;height:72px;margin:8px 0;touch-action:none;-webkit-appearance:none;appearance:none;
       background:#243240;border-radius:12px}
  #gaz::-webkit-slider-thumb{-webkit-appearance:none;width:64px;height:72px;border-radius:12px;background:#fb5}
@@ -40,6 +43,8 @@
   <input id="gaz" type="range" min="0" max="100" value="0" disabled>
   <div id="yardim">ARM: telefonu eğ, sonra 2 sn düz tut &nbsp;•&nbsp; ACİL: sertçe salla</div>
   <button id="harm"></button>
+  <button id="mod"></button>
+  <div id="kameradurum"></div>
   <div class="yaw"><button id="sol">⟲ Sola dön</button><button id="sag">Sağa dön ⟳</button></div>
 </div>
 <div id="d"></div>
@@ -50,12 +55,14 @@ const $ = id => document.getElementById(id);
 const d = $('d'), gaz = $('gaz');
 d.textContent = 'Güvenli bağlantı: ' + window.isSecureContext;
 const KADEME = 5;                       // % gaz, her el hareketinde
-const gazHareketi = new GazHareketi(), sallama = new Sallama();
+const gazHareketi = new GazHareketi(), sallama = new Sallama(), yukseklik = new YukseklikGazi();
+let ar = null, arGoruyor = false;       // ar: açık kamera oturumu. Yoksa gaz hızlı çekişle
 let gonder = () => false, egim = null, yaw = 0, armli = false, durIstegi = null, hareketArm = false;
 
 function armGoster(acik, neden){
   if (acik && !armli) {
     gazHareketi.sifirla();
+    yukseklik.ayarla(0);                // telefonun şu anki yüksekliği = gaz 0
     sallama.sifirla();
     titret([100, 60, 100]);             // ekrana bakmadan da ARM olduğu anlaşılsın
   }
@@ -110,6 +117,67 @@ function olc(e){
   $('v').textContent = 'pitch: ' + e.beta.toFixed(1) + '   roll: ' + e.gamma.toFixed(1);
 }
 
+// --- Gaz = telefonun yüksekliği. Konumu Chrome'un AR özelliği kamerayla bulur. ---
+function kameraYaz(yazi){
+  $('kameradurum').textContent = yazi;
+  gonder({tip: 'kamera', yazi});         // sunucu kaydında da görünsün
+}
+function modGoster(){
+  $('mod').textContent = 'Gaz: ' + (ar ? 'TELEFON YÜKSEKLİĞİ (kamera)' : 'HIZLI ÇEKİŞ %5 (kamera için dokun)');
+  $('mod').classList.toggle('acik', !!ar);
+}
+modGoster();
+
+async function kamerayiAc(){
+  if (!navigator.xr || !await navigator.xr.isSessionSupported('immersive-ar'))
+    throw new Error('Bu tarayıcıda AR yok');
+  if (document.fullscreenElement) await document.exitFullscreen();   // AR kendi tam ekranını açar
+  const oturum = await navigator.xr.requestSession('immersive-ar', {
+    requiredFeatures: ['local', 'dom-overlay'], domOverlay: {root: document.body}});
+  oturum.onend = () => {
+    ar = null;
+    arGoruyor = false;
+    modGoster();
+    kameraYaz('Kamera kapandı, gaz sabit kaldı');
+  };
+  try {
+    const gl = document.createElement('canvas').getContext('webgl', {xrCompatible: true});
+    await oturum.updateRenderState({baseLayer: new XRWebGLLayer(oturum, gl)});
+    const uzay = await oturum.requestReferenceSpace('local');
+    const kare = (t, k) => {
+      oturum.requestAnimationFrame(kare);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, oturum.renderState.baseLayer.framebuffer);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      const p = k.getViewerPose(uzay);
+      yukseklikOlc(p && !p.emulatedPosition ? p.transform.position.y : null, t);
+    };
+    oturum.requestAnimationFrame(kare);
+  } catch (e) { oturum.end(); throw e; }
+  ar = oturum;
+  arGoruyor = false;
+  modGoster();
+  kameraYaz('Kamera zemini arıyor, telefonu yavaşça gezdir');
+}
+
+function yukseklikOlc(y, t){
+  if ((y !== null) !== arGoruyor) {
+    arGoruyor = y !== null;
+    kameraYaz(arGoruyor ? 'Kamera izliyor' : 'Kamera göremiyor, gaz sabit');
+  }
+  if (!armli) return;                    // motor kapalıyken gaz hep 0
+  const yeni = yukseklik.olc(y, t);
+  if (yeni === +gaz.value) return;
+  gaziAyarla(yeni);
+  if (yeni === 50) titret(30);           // ekrana bakmadan "asılı kal" noktası
+}
+
+// Uçarken mod değişmesin: gaz aniden başka bir kurala geçerdi.
+$('mod').onclick = () => {
+  if (armli) return;
+  if (ar) ar.end();
+  else kamerayiAc().catch(e => kameraYaz('Kamera açılamadı: ' + e.name + ' ' + e.message));
+};
+
 // Eli hızlı yukarı/aşağı çekince gaz bir kademe değişir ve orada kalır.
 function hareketOlc(e){
   const a = dikeyIvme(e.acceleration, e.accelerationIncludingGravity);
@@ -120,6 +188,7 @@ function hareketOlc(e){
     titret(500);
     return;
   }
+  if (ar) return;                        // gaz kameradan geliyor
   const h = gazHareketi.olc(a, t);
   if (!h) return;
   if (h.yon) {
@@ -141,7 +210,8 @@ function yolla(){
   sonTik = simdi;
   if (durIstegi) gonder(durIstegi);
   if (!egim || document.hidden) return;
-  if (gonder({b: egim.b, g: egim.g, a: egim.a, gaz: +gaz.value, yaw, ara: Math.round(ara)})) ara = 0;
+  if (gonder({b: egim.b, g: egim.g, a: egim.a, gaz: +gaz.value, yaw, ara: Math.round(ara),
+              h: ar && arGoruyor && armli ? Math.round(yukseklik.h * 100) : null})) ara = 0;
 }
 
 // DURDUR parmak değdiği anda çalışır: başka parmak ekrandayken "click" oluşmuyor.
@@ -154,7 +224,10 @@ $('arm').onpointerdown = () => {
 $('arm').onclick = () => { if (!buDokunusDurdurdu && !durIstegi) gonder({tip: 'arm'}); };
 $('harm').onclick = () => gonder({tip: 'hareket_arm', acik: !hareketArm});
 // Motor durduğunda parmak hâlâ kaydırıcıda olabilir: gaz yine de 0 kalsın.
-gaz.oninput = () => gaziAyarla(armli ? gaz.value : 0);
+gaz.oninput = () => {
+  gaziAyarla(armli ? gaz.value : 0);
+  yukseklik.ayarla(+gaz.value);          // yükseklik de buradan devam etsin
+};
 
 // Dönüş yalnızca düğme basılıyken sürer.
 for (const [id, yon] of [['sol', -1], ['sag', 1]]) {

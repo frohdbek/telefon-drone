@@ -68,6 +68,41 @@ class GazHareketi {
 }
 GazHareketi.prototype.ayar = HAREKET;
 
+// Gaz = telefonun ARM anına göre yüksekliği. Yüksekliği kamera ölçer (AR).
+// Neden ivme değil: ivmeden yol hesabı denendi, hata birikip 1,5 saniyede
+// onlarca santim kaydı. Kamera zemine baktığı için hata birikmez.
+const YUKSEKLIK = {
+  TAM: 0.60,           // m. Bu kadar kaldırınca gaz %100.
+  OYNAMA: 3.5,         // %. Gaz, bundan küçük el oynamasında değişmez.
+  OYNAMA_50: 6,        // %. Asılı kalma noktasında (%50) daha geniş: orada durmak kolay olsun.
+  SICRAMA: 3,          // m/s. Bundan hızlı değişim el değil, kameranın yerini düzeltmesidir.
+};
+class YukseklikGazi {
+  constructor() { this.ayarla(0); }
+
+  // Şu anki yükseklik bu gaza karşılık gelsin (ARM anında 0, kaydırıcıda onun değeri).
+  ayarla(gaz) {
+    this.gaz = gaz;
+    this.h = gaz / 100 * YUKSEKLIK.TAM;
+    this.y = null;
+  }
+
+  // y: kameranın ölçtüğü yükseklik (m), izleme yoksa null. t: ms. Gazı (%) döndürür.
+  olc(y, t) {
+    if (y === null) { this.y = null; return this.gaz; }      // göremiyor: gaz sabit
+    // İzleme yeni geldiyse ya da sıçradıysa kaldığımız yükseklikten devam et.
+    const sicradi = this.y !== null && Math.abs(y - this.y) > YUKSEKLIK.SICRAMA * Math.max(t - this.t, 16) / 1000;
+    if (this.y === null || sicradi) this.taban = y - this.h;
+    this.y = y;
+    this.t = t;
+    this.h = y - this.taban;
+    const ham = Math.max(0, Math.min(100, this.h / YUKSEKLIK.TAM * 100));
+    if (Math.abs(ham - this.gaz) > (this.gaz === 50 ? YUKSEKLIK.OYNAMA_50 : YUKSEKLIK.OYNAMA))
+      this.gaz = Math.round(ham / 5) * 5;
+    return this.gaz;
+  }
+}
+
 // Sertçe sallama: kısa sürede, her seferinde ters yöne, çok sayıda sert darbe.
 // Gaz hareketi de sert olabilir ama 1-3 darbede biter, o yüzden sayıyoruz.
 class Sallama {
@@ -89,4 +124,4 @@ class Sallama {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = {HAREKET, dikeyIvme, GazHareketi, Sallama};
+if (typeof module !== 'undefined') module.exports = {HAREKET, YUKSEKLIK, dikeyIvme, GazHareketi, YukseklikGazi, Sallama};
