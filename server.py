@@ -279,10 +279,27 @@ def yerel_ip():
         s.close()
 
 
+def sertifika_gecerli(cert_yol, ip):
+    """Sertifika bu IP icin mi uretilmis ve suresi dolmamis mi?
+    Neden: baska bir agda (ornegin telefonun hotspot'u) uretilen sertifika
+    eski IP'yi tasir; Chrome uyarisi o zaman gereksiz yere ag degisince de cikar."""
+    from cryptography import x509
+    try:
+        cert = x509.load_pem_x509_certificate(cert_yol.read_bytes())
+        adresler = cert.extensions.get_extension_for_class(x509.SubjectAlternativeName).value
+        ipler = adresler.get_values_for_type(x509.IPAddress)
+        bitis = cert.not_valid_after_utc
+    except (ValueError, x509.ExtensionNotFound):
+        return False                    # bozuk ya da eksik: yenisini uret
+    return (ipaddress.ip_address(ip) in ipler
+            and bitis > datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=7))
+
+
 def sertifika_uret(ip):
     cert_yol, key_yol = HERE / "cert.pem", HERE / "key.pem"
-    if cert_yol.exists() and key_yol.exists():
+    if cert_yol.exists() and key_yol.exists() and sertifika_gecerli(cert_yol, ip):
         return cert_yol, key_yol
+    print(f"Sertifika {ip} icin yeniden uretiliyor (telefonda bir kez yine 'Devam et' demen gerekebilir).")
     from cryptography import x509
     from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.asymmetric import rsa
