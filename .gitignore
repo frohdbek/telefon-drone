@@ -1,3 +1,17 @@
 # Gizli anahtar ve sertifika: server.py gerekirse yeniden uretir
 *.pem
+# Gizli ayarlar ve kisisel veriler
+.env
+.env.*
+# Claude Code'un kisisel (yerel) ayarlari
+.claude/settings.local.json
+# Python
 __pycache__/
+*.pyc
+# KiCad yedekleri ve gecici dosyalari
+*-backups/
+*.bak
+*.lck
+fp-info-cache
+_autosave-*
+\#auto_saved_files#
