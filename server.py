@@ -476,6 +476,7 @@ def main():
     print(f"Telefonda su adresi ac:  https://{ip}:{PORT}")
     print(f"Bilgisayarda sanal pist:  https://localhost:{PORT}/drone")
     print(f"Tek cihaz modu (telefonda):  https://{ip}:{PORT}/app/")
+    print(f"Iki cihaz modu (bilgisayarda, QR'i telefonla okut):  https://{ip}:{PORT}/app/ekran.html")
     print("(Sertifika uyarisi cikarsa: Gelismis -> Devam et)")
     web.run_app(app, host="0.0.0.0", port=PORT, ssl_context=ctx, print=None)
 

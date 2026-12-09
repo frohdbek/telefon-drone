@@ -16,6 +16,7 @@
  #giris p{color:#bbc;line-height:1.5;margin:8px 0}
  #giris ul{text-align:left;color:#ccd;line-height:1.6;padding-left:22px}
  #basla{width:100%;font-size:26px;padding:20px;margin:16px 0 8px;background:#2a7}
+ #basla:disabled{background:#455}
  #girisDurum{min-height:24px;color:#fb5;line-height:1.5}
  /* --- Oyun ekranı --- */
  #oyun{position:fixed;inset:0;display:none}
@@ -47,6 +48,21 @@
  #gaz:disabled{opacity:.35}
  #harm{width:100%;margin-top:8px;padding:10px;font-size:15px;background:#444}
  #harm.acik{background:#357}
+ /* --- İki cihaz modu --- */
+ #ikinci{margin-top:20px;padding:16px;border-radius:14px;background:#1d2a38;text-align:left}
+ #ikinci h2{margin:0 0 6px;font-size:19px}
+ #ikinci p{margin:6px 0;font-size:14px}
+ #kodSira{display:flex;gap:8px;margin-top:8px}
+ #kodGir{flex:1;min-width:0;font-size:24px;padding:10px;border-radius:10px;border:2px solid #456;background:#0e151d;
+         color:#fff;text-transform:uppercase;letter-spacing:4px;font-family:ui-monospace,monospace}
+ #kodBagla{background:#357;padding:0 16px;font-size:18px}
+ #eslesBilgi{background:#1d3a2c;border-radius:12px;padding:12px;margin:12px 0;font-size:18px}
+ #uzak{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+       text-align:center;padding:90px 16px 220px;box-sizing:border-box;gap:10px}
+ #uzakBaglanti{font-size:18px;color:#fb5}
+ #uzakBaglanti.var{color:#8c9}
+ #uzakGaz{font-size:64px;font-weight:bold;font-variant-numeric:tabular-nums}
+ #uzakEgim{font-size:18px;color:#ccc;font-variant-numeric:tabular-nums}
 </style></head><body>
 
 <div id="giris">
@@ -59,13 +75,28 @@
     <li><b>ARM (motorları aç):</b> telefonu eğ, sonra 2 sn düz tut. Ya da ARM düğmesi.</li>
     <li><b>Acil durdurma:</b> telefonu sertçe salla ya da DURDUR düğmesi.</li>
   </ul>
-  <button id="basla">Başlat</button>
+  <div id="eslesBilgi" hidden>Bilgisayar ekranına bağlanılacak: <b id="eslesKod"></b></div>
+  <button id="basla" disabled>Yükleniyor...</button>
   <div id="girisDurum" role="status" aria-live="polite"></div>
   <p style="font-size:13px">Chrome ya da Safari önerilir. Brave hareket sensörünü engelleyebilir.</p>
+  <div id="ikinci">
+    <h2>Bilgisayar ekranında oyna</h2>
+    <p>Bilgisayarda <b id="ekranAdresi"></b> adresini aç. Çıkan QR kodu telefonla okut ya da kodu buraya yaz:</p>
+    <div id="kodSira">
+      <input id="kodGir" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"
+             aria-label="Bilgisayardaki eşleşme kodu" placeholder="KOD">
+      <button id="kodBagla">Bağlan</button>
+    </div>
+  </div>
 </div>
 
 <div id="oyun">
   <div id="sahne"></div>
+  <div id="uzak">
+    <div id="uzakBaglanti" role="status" aria-live="polite"></div>
+    <div>Gaz</div><div id="uzakGaz">0%</div>
+    <div id="uzakEgim"></div>
+  </div>
   <div id="ust">
     <div class="kutu"><div id="armYazi">KAPALI</div><div id="neden" role="status" aria-live="polite"></div></div>
     <div class="kutu" style="text-align:right">
@@ -91,6 +122,8 @@
 <script src="hareket.js"></script>
 <script src="ucus.js"></script>
 <script src="kumanda.js"></script>
+<script src="kutuphane/peerjs.min.js"></script>
+<script src="esles.js"></script>
 <script type="module">
 import {pistKur} from './pist.js';
 const $ = id => document.getElementById(id);
@@ -100,6 +133,36 @@ const KADEME = 5;                        // % gaz, her el hareketinde
 const kumanda = new Kumanda(yazi => console.log('[kumanda]', yazi));
 const gazHareketi = new GazHareketi(), sallama = new Sallama();
 let pist = null, egim = null, gaz = 0, yaw = 0, armli = false;
+
+// --- İki cihaz modu: adreste ?ekran=KOD varsa pist bilgisayarda, telefon yalnızca kumanda ---
+const ekranKodu = kodTemizle(new URLSearchParams(location.search).get('ekran'));
+let gonder = null, bagli = false, sira = 0, sonEkran = -Infinity, uzakYaris = null;
+if (ekranKodu) {
+  $('eslesBilgi').hidden = false;
+  $('eslesKod').textContent = ekranKodu;
+  $('ikinci').hidden = true;
+  // Bilgisayara bağlı değilken motor açılmasın: drone'u gören ekran orada.
+  kumanda.armEngeli = () => bagli ? null : 'bilgisayara bağlı değil';
+}
+$('ekranAdresi').textContent = new URL('ekran.html', location.href.split('?')[0]).href;
+$('kodBagla').onclick = () => {
+  const kod = kodTemizle($('kodGir').value);
+  if (!kod) { $('girisDurum').textContent = 'Kod 6 karakter olmalı (bilgisayar ekranındaki gibi).'; return; }
+  location.search = '?ekran=' + kod;
+};
+$('kodGir').onkeydown = e => { if (e.key === 'Enter') $('kodBagla').click(); };
+
+function ekranMesaji(d){
+  if (!d || d.tip !== 'ekran') return;
+  sonEkran = saniye();
+  const once = yaris();
+  uzakYaris = d;
+  if (d.bitti && !once.bitti) titret([60, 40, 60, 40, 200]);
+  else if (d.gecilen > once.gecilen) titret(40);
+  // Bilgisayar bağlantı kopması yüzünden motoru kestiyse burada da durdur:
+  // yoksa telefon ARM sanıp durur, ekran ise kapalı gösterirdi.
+  if (d.kilit && kumanda.arm) kumanda.durdur('Bağlantı koptuğu için bilgisayar motorları kesti');
+}
 
 const saniye = () => performance.now() / 1000;
 function titret(sure){ if (navigator.vibrate) navigator.vibrate(sure); }
@@ -137,7 +200,13 @@ function hareketOlc(e){
 // Bu zamanlayıcı durursa (sayfa dondu) kumanda 0,3 sn'de düzler, 1 sn'de keser.
 function olcumVer(){
   if (!egim || document.hidden) return;
-  kumanda.paket({...egim, gaz, yaw}, saniye());
+  const simdi = saniye();
+  kumanda.paket({...egim, gaz, yaw}, simdi);
+  if (!gonder) return;
+  // Bilgisayardan 1 sn haber yoksa burada da motoru kes (bilgisayar zaten kesti).
+  if (kumanda.arm && simdi - sonEkran > ESLES.KES) kumanda.durdur('Bilgisayarla bağlantı koptu (failsafe)');
+  // s: sıra numarası. Bağlantı sırasız teslim eder, bilgisayar eski komutu atar.
+  gonder({tip: 'komut', s: sira++, ...kumanda.komut(simdi)});
 }
 
 // --- Her kare ---
@@ -146,7 +215,7 @@ function kare(t){
   requestAnimationFrame(kare);
   const k = kumanda.komut(saniye());
   if (k.arm !== armli) armDegisti(k.arm);
-  pist.kare(k, (t - onceki) / 1000);
+  if (pist) pist.kare(k, (t - onceki) / 1000);
   onceki = t;
   ekranYaz(k);
 }
@@ -157,12 +226,12 @@ function armDegisti(acik){
   if (acik) {
     gazHareketi.sifirla();
     sallama.sifirla();
-    pist.bastan();                       // her ARM yeni bir tur
+    if (pist) pist.bastan();             // her ARM yeni bir tur (iki cihazda bilgisayar başlatır)
     titret([100, 60, 100]);              // ekrana bakmadan da ARM olduğu anlaşılsın
     mesaj('Eli hızlıca yukarı çekerek gazı %50 üstüne çıkar,\nturuncu kapıdan geç', 4);
   } else {
     gaziAyarla(0);
-    if (!pist.yaris.bitti) mesajSonu = 0;  // eski "gazı çıkar" yazısı kalmasın (bitiş yazısı kalsın)
+    if (!yaris().bitti) mesajSonu = 0;  // eski "gazı çıkar" yazısı kalmasın (bitiş yazısı kalsın)
     titret(200);
   }
 }
@@ -173,16 +242,31 @@ function ekranYaz(k){
   $('neden').textContent = k.neden;
   $('arm').textContent = k.arm ? 'DURDUR' : 'ARM';
   $('arm').classList.toggle('acik', k.arm);
-  const {ucus, yaris} = pist;
-  $('kapi').textContent = `Kapı ${yaris.gecilen}/${KAPILAR.length}`;
-  $('sure').textContent = yaris.sure.toFixed(1) + ' sn';
-  $('eniyi').textContent = pist.enIyi === null ? '-' : pist.enIyi.toFixed(1) + ' sn';
-  $('bilgi').textContent = `yükseklik ${ucus.y.toFixed(1)} m · hız ${ucus.hiz.toFixed(1)} m/sn · ` +
-    `pitch ${k.pitch.toFixed(0)}° · roll ${k.roll.toFixed(0)}° · dönüş ${k.yaw.toFixed(0)}°/sn`;
+  const y = yaris();
+  $('kapi').textContent = `Kapı ${y.gecilen}/${y.toplam}`;
+  $('sure').textContent = y.sure.toFixed(1) + ' sn';
+  $('eniyi').textContent = y.enIyi === null ? '-' : y.enIyi.toFixed(1) + ' sn';
+  const egimYazi = `pitch ${k.pitch.toFixed(0)}° · roll ${k.roll.toFixed(0)}° · dönüş ${k.yaw.toFixed(0)}°/sn`;
+  if (pist) {
+    $('bilgi').textContent = `yükseklik ${pist.ucus.y.toFixed(1)} m · hız ${pist.ucus.hiz.toFixed(1)} m/sn · ` + egimYazi;
+  } else {
+    $('bilgi').textContent = '';
+    $('uzakGaz').textContent = k.gaz.toFixed(0) + '%';
+    $('uzakEgim').textContent = egimYazi;
+  }
   $('harm').textContent = 'Hareketle ARM: ' + (k.hareketArm ? 'AÇIK' : 'KAPALI (açmak için dokun)');
   $('harm').classList.toggle('acik', k.hareketArm);
   if (performance.now() > mesajSonu)
-    $('mesaj').textContent = k.arm || pist.yaris.gecilen ? '' : 'ARM için telefonu eğ, sonra 2 sn düz tut';
+    $('mesaj').textContent = k.arm || y.gecilen || (gonder && !bagli) ? '' : 'ARM için telefonu eğ, sonra 2 sn düz tut';
+}
+
+// Yarış bilgisi: tek cihazda kendi pistimizden, iki cihazda bilgisayardan.
+function yaris(){
+  if (pist) return {gecilen: pist.yaris.gecilen, toplam: KAPILAR.length, sure: pist.yaris.sure,
+                    bitti: pist.yaris.bitti, enIyi: pist.enIyi};
+  const d = uzakYaris || {};
+  return {gecilen: d.gecilen || 0, toplam: d.toplam || KAPILAR.length, sure: d.sure || 0,
+          bitti: !!d.bitti, enIyi: typeof d.enIyi === 'number' ? d.enIyi : null};
 }
 
 function kapiOlayi(tur, b){
@@ -258,7 +342,19 @@ $('basla').onclick = async () => {
   dikeyKilitle();                        // dokunuş varken iste: tam ekran da dokunuş ister
   $('giris').style.display = 'none';
   $('oyun').style.display = 'block';
-  pist = pistKur({kap: $('sahne'), olay: kapiOlayi, pikselSiniri: 1.5});
+  if (ekranKodu) {
+    // Pist bilgisayarda: telefonda çizmeyiz (pil ve ısı).
+    $('sahne').style.display = 'none';
+    $('uzak').style.display = 'flex';
+    gonder = kumandaBagla({kod: ekranKodu, mesaj: ekranMesaji, durum: (yazi, var_mi) => {
+      if (var_mi && !bagli) sonEkran = saniye();   // ilk "buradayım" gelene kadar süre tanı
+      bagli = var_mi;
+      $('uzakBaglanti').textContent = yazi;
+      $('uzakBaglanti').className = var_mi ? 'var' : '';
+    }});
+  } else {
+    pist = pistKur({kap: $('sahne'), olay: kapiOlayi, pikselSiniri: 1.5});
+  }
   addEventListener('deviceorientation', olc);
   addEventListener('devicemotion', hareketOlc);
   setInterval(olcumVer, 20);             // saniyede 50 ölçüm
@@ -269,7 +365,11 @@ $('basla').onclick = async () => {
   }, 2000);
 };
 
+// Kod yüklenmeden basılan düğme hiçbir şey yapmazdı: hazır olunca aç.
+$('basla').disabled = false;
+$('basla').textContent = 'Başlat';
+
 // Testler ve hata ayıklama için: sayfanın dışından durum okunabilsin.
-window.durum = () => ({kumanda: kumanda.komut(saniye()), gaz, egim,
-                       ucus: pist && {...pist.ucus}, gecilen: pist?.yaris.gecilen});
+window.durum = () => ({kumanda: kumanda.komut(saniye()), gaz, egim, bagli, uzakYaris,
+                       ucus: pist && {...pist.ucus}, gecilen: yaris().gecilen});
 </script></body></html>

@@ -163,3 +163,12 @@ test('failsafe sonrası kendiliğinden açılmaz', () => {
   assert.ok(!f.sus(1.1).arm);
   assert.ok(!tut(f, 10).arm);
 });
+test('dış engel varken ARM olmaz, kalkınca olur', () => {
+  const f = new Telefon();
+  let engel = 'bilgisayara bağlı değil';
+  f.K.armEngeli = () => engel;
+  assert.ok(!f.arm());
+  assert.match(f.K.komut(f.t).neden, /bilgisayara bağlı değil/);
+  engel = null;
+  assert.ok(f.arm());
+});

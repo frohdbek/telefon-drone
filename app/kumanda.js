@@ -93,6 +93,9 @@ class Kumanda {
     this.neden = 'Sensör bekleniyor';
     this.kesildi = false;            // veri kesildi, dönmesi bekleniyor
     this.hareketArm = true;          // düz tutarak ARM açık mı?
+    // ARM'ı engelleyen dış bir durum varsa nedenini döndürür (iki cihaz modunda:
+    // bilgisayara bağlı değilken motor açılmasın). Yoksa null.
+    this.armEngeli = () => null;
     this.olcumSifirla(0);
     this.sifirla();
   }
@@ -201,8 +204,11 @@ class Kumanda {
 
   armIste(simdi, nasil = 'düğme') {
     this.kontrol(simdi);
+    const engel = this.arm ? null : this.armEngeli();
     if (!this.canli(simdi)) {
       if (!this.arm) this.neden = 'ARM olmadı: sensör verisi gelmiyor';
+    } else if (engel) {
+      this.neden = 'ARM olmadı: ' + engel;
     } else if (this.gaz > 0) {
       if (!this.arm) this.neden = 'ARM olmadı: önce gazı 0 yap';
     } else {
