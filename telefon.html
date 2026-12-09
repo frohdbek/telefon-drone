@@ -149,7 +149,7 @@ async function kamerayiAc(){
       gl.bindFramebuffer(gl.FRAMEBUFFER, oturum.renderState.baseLayer.framebuffer);
       gl.clear(gl.COLOR_BUFFER_BIT);
       const p = k.getViewerPose(uzay);
-      yukseklikOlc(p && !p.emulatedPosition ? p.transform.position.y : null, t);
+      yukseklikOlc(p && !p.emulatedPosition && egim ? elYuksekligi(p.transform.position.y, egim.b, egim.g) : null, t);
     };
     oturum.requestAnimationFrame(kare);
   } catch (e) { oturum.end(); throw e; }

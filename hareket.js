@@ -75,8 +75,20 @@ const YUKSEKLIK = {
   TAM: 0.60,           // m. Bu kadar kaldırınca gaz %100.
   OYNAMA: 3.5,         // %. Gaz, bundan küçük el oynamasında değişmez.
   OYNAMA_50: 6,        // %. Asılı kalma noktasında (%50) daha geniş: orada durmak kolay olsun.
+  KAMERA_UST: 0.075,   // m. Kamera, telefonu tutan elden bu kadar üst kenara yakın (iki sürüşün kaydından: 10 ve 5 cm).
+  KAMERA_SAG: 0.025,   // m. Ve bu kadar sağda.
   SICRAMA: 3,          // m/s. Bundan hızlı değişim el değil, kameranın yerini düzeltmesidir.
 };
+
+// Kamera telefonun üst ucunda: öne eğince el yerinde dursa da kamera alçalır ve
+// gaz düşerdi. Eğimi bildiğimiz için kameranın değil elin yüksekliğini buluruz.
+//   y: kameranın yüksekliği (m)     b, g: telefonun eğimi (beta, gamma, derece)
+function elYuksekligi(y, b, g) {
+  const R = Math.PI / 180;
+  const ust = Math.sin(b * R), sag = -Math.cos(b * R) * Math.sin(g * R);   // kenarlar ne kadar yukarı bakıyor
+  return y - YUKSEKLIK.KAMERA_UST * ust - YUKSEKLIK.KAMERA_SAG * sag;
+}
+
 class YukseklikGazi {
   constructor() { this.ayarla(0); }
 
@@ -124,4 +136,4 @@ class Sallama {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = {HAREKET, YUKSEKLIK, dikeyIvme, GazHareketi, YukseklikGazi, Sallama};
+if (typeof module !== 'undefined') module.exports = {HAREKET, YUKSEKLIK, dikeyIvme, elYuksekligi, GazHareketi, YukseklikGazi, Sallama};

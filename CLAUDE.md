@@ -37,7 +37,7 @@ ESP32-C3 SuperMini x2, MPU6050 x3, AO3400A x6 + SOT-23 adaptör, 1N5819 x8, dire
 - B. TAMAM (gerçek telefonla denendi, 10 cm hızlı hareket yetiyor): gaz = eli hızlı yukarı/aşağı çekince %5 kademe, değer kilitli kalır. Tanıma telefonda (`hareket.js`, eşikler başında), çünkü Wi-Fi takılınca sunucu hareketi kaçırırdı. Sunucu her hareketi kaydeder.
 - C. KISMEN: ARM = telefonu eğ, 2 sn düz tut (sunucuda; titremeyen yani masadaki telefon sayılmaz). Gerçek telefonda çalıştı ama durdurduktan sonra kendiliğinden yeniden ARM oluyordu; artık her durmada "Hareketle ARM" kapanıyor, telefondaki düğmeyle açılıyor (bu düzeltme telefonla denenmedi). Acil durdurma = sertçe sallama (`hareket.js`; 1 sn'de 5 ters yönlü 15 m/s² darbe), gerçek telefonda çalıştığı HENÜZ görülmedi.
 - D+E. TAMAM (gerçek telefonla sürüldü): `drone.html` artık pist (adres yine `/drone`). Fizik, 8 kapı, sayaç ve süre `ucus.js` içinde. Eğim = hedef açı; gaz = tırmanma hızı (%50 asılı kalır), gerçek itki değil. Her ARM turu baştan başlatır. Kapıya çarpma yok.
-- F. TAMAM (gerçek telefonla sürüldü, kamera izlemesi çalıştı): ikinci gaz modu, telefonun yüksekliği (ARM anı = %0, 60 cm yukarı = %100). Konum Chrome WebXR/ARCore ile kameradan gelir (`telefon.html` `kamerayiAc`, `hareket.js` `YukseklikGazi`). Önce ivmeden hesap denendi ve bırakıldı: gerçek telefonda 1,5 sn'lik hareketi 94 cm ölçtü. Kamera göremezse gaz sabit kalır.
+- F. TAMAM (gerçek telefonla sürüldü, kamera izlemesi çalıştı; öne eğince gaz düşüyordu, `elYuksekligi` düzeltmesi telefonla henüz denenmedi): ikinci gaz modu, telefonun yüksekliği (ARM anı = %0, 60 cm yukarı = %100). Konum Chrome WebXR/ARCore ile kameradan gelir (`telefon.html` `kamerayiAc`, `hareket.js` `YukseklikGazi`). Önce ivmeden hesap denendi ve bırakıldı: gerçek telefonda 1,5 sn'lik hareketi 94 cm ölçtü. Kamera göremezse gaz sabit kalır.
 - Kumanda mantığını değiştirince `py test_kumanda.py`, hareket tanımayı değiştirince `node test_hareket.js`, pisti değiştirince `node test_ucus.js` çalıştır.
 
 1. TAMAM: `server.py` + `telefon.html`. HTTPS+WebSocket sunucusu, telefon eğimini PC'ye alır. Gerçek telefonla (Samsung S20 FE, Chrome) denendi.
@@ -53,7 +53,7 @@ ESP32-C3 SuperMini x2, MPU6050 x3, AO3400A x6 + SOT-23 adaptör, 1N5819 x8, dire
 - Telefonda Chrome kullan (Brave sensörü engelliyor), USB ile adres `https://localhost:8443`, PC'de `https://localhost:8443/drone`.
 
 ## Sonraki donanım sırası
-Breadboard: ESP32 + MPU6050 okuma -> tek MOSFET+motor PWM -> 4 motor -> ESP-NOW eldiven -> plaket -> drone'a montaj -> bağlı/tezgâh testi -> serbest uçuş. KiCad ile şematik/PCB (ERC/DRC çalıştır, AI çıktısını elle doğrula). Gerçekçi süre: günde 1-2 saatle 1,5-3 ay; 1 haftada ancak tezgâh demosu ve KiCad şematiği.
+Breadboard: ESP32 + MPU6050 okuma -> tek MOSFET+motor PWM -> 4 motor -> ESP-NOW eldiven -> plaket -> drone'a montaj -> bağlı/tezgâh testi -> serbest uçuş. KiCad ile şematik/PCB (ERC/DRC çalıştır, AI çıktısını elle doğrula). KiCad 10 kurulu (`C:\Program Files\KiCad\10.0\bin\kicad-cli.exe`). Şemalar Claude tarafından üretildi (ERC 0 hata, netlist kontrol edildi, kullanıcı henüz elle doğrulamadı): `Desktop\drone_semalari\drone_karti` ve `...\eldiven` (her birinde PDF var). ESP32-C3 SuperMini ve GY-521 sembolleri projeye özel (`telefon_drone.kicad_sym`). PCB henüz yok. Gerçekçi süre: günde 1-2 saatle 1,5-3 ay; 1 haftada ancak tezgâh demosu ve KiCad şematiği.
 
 ## Önemli kurallar
 - CV'ye sadece gerçekten yapılanı yaz.

@@ -1,7 +1,7 @@
 // Hareket tanımanın testleri (telefon gerekmez).  Çalıştır:  node test_hareket.js
 const test = require('node:test');
 const assert = require('node:assert');
-const {dikeyIvme, GazHareketi, YukseklikGazi, Sallama} = require('./hareket.js');
+const {YUKSEKLIK, dikeyIvme, elYuksekligi, GazHareketi, YukseklikGazi, Sallama} = require('./hareket.js');
 
 // Saniyede 60 ölçüm veren sahte el. Duran el bir mesafeyi T saniyede gidip durur.
 class El {
@@ -69,6 +69,26 @@ test('yükseklik: ARM yüksekliği %0, 30 cm %50, 60 cm ve üstü %100', () => {
   assert.equal(k.git(-0.5), 50);
   assert.equal(k.git(-0.6), 0);
   assert.equal(k.git(0.6), 50);             // sınırdan taşmak sıfırı kaydırmaz
+});
+// El h yüksekliğindeyken ve telefon (b, g) eğikken kameranın göreceği yükseklik.
+function kameraY(h, b, g) {
+  const R = Math.PI / 180;
+  return h + YUKSEKLIK.KAMERA_UST * Math.sin(b * R) - YUKSEKLIK.KAMERA_SAG * Math.cos(b * R) * Math.sin(g * R);
+}
+test('yükseklik: el sabitken eğmek gazı değiştirmez', () => {
+  const gaz = new YukseklikGazi();
+  let t = 0;
+  const kare = (h, b, g) => gaz.olc(elYuksekligi(kameraY(h, b, g), b, g), t += 33);
+  kare(1, 10, 0);
+  for (let i = 1; i <= 30; i++) kare(1 + 0.01 * i, 10, 0);
+  assert.equal(gaz.gaz, 50);
+  for (let i = 0; i <= 50; i++) assert.equal(kare(1.3, 10 - i, i / 2), 50);
+});
+test('yükseklik: öne eğerken kaldırmak yalnızca kaldırma kadar artırır', () => {
+  const gaz = new YukseklikGazi();
+  let t = 0;
+  for (let i = 0; i <= 30; i++) gaz.olc(elYuksekligi(kameraY(1 + 0.01 * i, -i, 0), -i, 0), t += 33);
+  assert.equal(gaz.gaz, 50);
 });
 test('yükseklik: yavaş hareket de izlenir', () => assert.equal(new Kamera().git(0.3, 10), 50));
 test('yükseklik: 50 kez inip çıkınca aynı gaza döner', () => {
