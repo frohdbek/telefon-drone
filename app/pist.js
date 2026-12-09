@@ -21,7 +21,10 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2}
   sahne.fog = new THREE.Fog(0x8fb8d8, 45, 130);
   const kamera = new THREE.PerspectiveCamera(60, 1, 0.1, 200);
   function boyut(){
-    const en = kap.clientWidth || innerWidth, boy = kap.clientHeight || innerHeight;
+    // Sayfanın kendisine çiziyorsak pencere boyutunu kullan: body'nin yüksekliği
+    // içeriği kadardır (çizimin kendisi kadar), pencereye göre büyümezdi.
+    const tum = kap === document.body;
+    const en = tum ? innerWidth : kap.clientWidth, boy = tum ? innerHeight : kap.clientHeight;
     cizici.setSize(en, boy);
     kamera.aspect = en / boy;
     // Dik telefonda ekran dar: görüş açısını büyüt ki kapılar yine görünsün.
