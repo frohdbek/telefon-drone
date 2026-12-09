@@ -1,7 +1,7 @@
 // Hareket tanımanın testleri (telefon gerekmez).  Çalıştır:  node test_hareket.js
 const test = require('node:test');
 const assert = require('node:assert');
-const {YUKSEKLIK, dikeyIvme, elYuksekligi, GazHareketi, YukseklikGazi, Sallama} = require('./hareket.js');
+const {YUKSEKLIK, dikeyIvme, elYuksekligi, GazHareketi, YukseklikGazi, Sallama} = require('./app/hareket.js');
 
 // Saniyede 60 ölçüm veren sahte el. Duran el bir mesafeyi T saniyede gidip durur.
 class El {

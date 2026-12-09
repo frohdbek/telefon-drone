@@ -38,7 +38,13 @@ ESP32-C3 SuperMini x2, MPU6050 x3, AO3400A x6 + SOT-23 adaptör, 1N5819 x8, dire
 - C. KISMEN: ARM = telefonu eğ, 2 sn düz tut (sunucuda; titremeyen yani masadaki telefon sayılmaz). Gerçek telefonda çalıştı ama durdurduktan sonra kendiliğinden yeniden ARM oluyordu; artık her durmada "Hareketle ARM" kapanıyor, telefondaki düğmeyle açılıyor (bu düzeltme telefonla denenmedi). Acil durdurma = sertçe sallama (`hareket.js`; 1 sn'de 5 ters yönlü 15 m/s² darbe), gerçek telefonda çalıştığı HENÜZ görülmedi.
 - D+E. TAMAM (gerçek telefonla sürüldü): `drone.html` artık pist (adres yine `/drone`). Fizik, 8 kapı, sayaç ve süre `ucus.js` içinde. Eğim = hedef açı; gaz = tırmanma hızı (%50 asılı kalır), gerçek itki değil. Her ARM turu baştan başlatır. Kapıya çarpma yok.
 - F. TAMAM (gerçek telefonla sürüldü, kamera izlemesi çalıştı; öne eğince gaz düşüyordu, `elYuksekligi` düzeltmesi telefonla henüz denenmedi): ikinci gaz modu, telefonun yüksekliği (ARM anı = %0, 60 cm yukarı = %100). Konum Chrome WebXR/ARCore ile kameradan gelir (`telefon.html` `kamerayiAc`, `hareket.js` `YukseklikGazi`). Önce ivmeden hesap denendi ve bırakıldı: gerçek telefonda 1,5 sn'lik hareketi 94 cm ölçtü. Kamera göremezse gaz sabit kalır.
-- Kumanda mantığını değiştirince `py test_kumanda.py`, hareket tanımayı değiştirince `node test_hareket.js`, pisti değiştirince `node test_ucus.js` çalıştır.
+- Kumanda mantığını değiştirince `py test_kumanda.py` ve `node test_kumanda.js` (iki sürüm aynı kalmalı: `server.py` ve `app/kumanda.js`), hareket tanımayı değiştirince `node test_hareket.js`, pisti değiştirince `node test_ucus.js` çalıştır.
+
+### Canlı uygulama (PROJE_GOREVLERI.md aşama 2)
+- `app/` statik site, sunucusuz çalışır (GitHub Pages için). Ortak kodlar burada: `hareket.js`, `ucus.js`, `kumanda.js` (server.py Kumanda'nın JS kopyası), `pist.js` (3D sahne, `drone.html` de kullanır), `three.module.min.js`.
+- `app/index.html` tek cihaz modu: telefon hem kumanda hem ekran. ARM/failsafe telefonda; failsafe ölçüm zamanlayıcısı durursa (sayfa donması) çalışır, sayfa arka plana gidince motor kesilir. Kamera (WebXR) gaz modu bu modda yok, gaz hızlı çekiş + kaydırıcı.
+- Durum: görünmez Edge ile sahte sensörle sınandı (ARM, uçuş, yaw, failsafe, düğmeler). Gerçek telefonla HENÜZ denenmedi. iPhone izin akışı hiç denenmedi.
+- Geliştirme: `py server.py` sonra telefonda `https://<PC IP>:8443/app/`.
 
 1. TAMAM: `server.py` + `telefon.html`. HTTPS+WebSocket sunucusu, telefon eğimini PC'ye alır. Gerçek telefonla (Samsung S20 FE, Chrome) denendi.
 2. TAMAM: Açı sınırı (30°), yumuşatma (0,10 sn), ölü bölge (3°). Ayarlar `server.py` başında. Gerçek telefonla denendi.

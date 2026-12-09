@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#16202c">
+<title>Telefon Drone</title>
+<link rel="icon" href="data:,">  <!-- simge yok: tarayıcı boşuna favicon.ico istemesin -->
+
+<style>
+ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#16202c;color:#eee;
+           font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+ button{font:inherit;color:#fff;border:0;border-radius:12px}
+ /* --- Giriş ekranı --- */
+ #giris{position:fixed;inset:0;overflow:auto;padding:24px 20px;box-sizing:border-box;text-align:center;
+        max-width:560px;margin:0 auto}
+ #giris h1{margin:8px 0 4px;font-size:30px}
+ #giris p{color:#bbc;line-height:1.5;margin:8px 0}
+ #giris ul{text-align:left;color:#ccd;line-height:1.6;padding-left:22px}
+ #basla{width:100%;font-size:26px;padding:20px;margin:16px 0 8px;background:#2a7}
+ #girisDurum{min-height:24px;color:#fb5;line-height:1.5}
+ /* --- Oyun ekranı --- */
+ #oyun{position:fixed;inset:0;display:none}
+ #sahne{position:absolute;inset:0}
+ .kutu{position:absolute;background:#000b;padding:8px 12px;border-radius:10px;font-size:15px;line-height:1.5}
+ .kutu span{font-variant-numeric:tabular-nums}
+ #ust{position:absolute;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between;gap:8px;
+      background:none;padding:0}
+ #ust .kutu{position:static}
+ #armYazi{font-weight:bold;font-size:18px;color:#8c9}
+ #armYazi.acik{color:#f77}
+ #neden{color:#ccc;font-size:13px;max-width:52vw}
+ #kapi,#sure{font-size:20px;font-weight:bold}
+ #mesaj{position:absolute;left:0;right:0;top:30%;text-align:center;font-size:26px;font-weight:bold;padding:0 12px;
+        text-shadow:0 2px 8px #000;white-space:pre-line;pointer-events:none}
+ #alt{position:absolute;left:0;right:0;bottom:0;padding:8px 8px max(8px,env(safe-area-inset-bottom));
+      background:linear-gradient(#0000,#000c 30%)}
+ #bilgi{text-align:center;font-size:14px;color:#ccc;margin-bottom:6px;font-variant-numeric:tabular-nums}
+ .sira{display:flex;gap:8px;align-items:stretch}
+ #arm{flex:1.4;font-size:24px;font-weight:bold;padding:18px 0;background:#2a7}
+ #arm.acik{background:#c33}
+ .yaw{flex:1;background:#357;font-size:30px;touch-action:none}
+ .yaw.basili{background:#59c}
+ #gazSira{margin-top:8px;align-items:center}
+ #gazSira label{font-size:16px;min-width:76px}
+ #gaz{flex:1;height:52px;margin:0;touch-action:none;-webkit-appearance:none;appearance:none;background:#243240;border-radius:12px}
+ #gaz::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:52px;border-radius:12px;background:#fb5}
+ #gaz::-moz-range-thumb{width:52px;height:52px;border-radius:12px;background:#fb5;border:0}
+ #gaz:disabled{opacity:.35}
+ #harm{width:100%;margin-top:8px;padding:10px;font-size:15px;background:#444}
+ #harm.acik{background:#357}
+</style></head><body>
+
+<div id="giris">
+  <h1>Telefon Drone</h1>
+  <p>Telefonu eğerek sanal drone'u uçur. Kurulum yok, hesap yok. Sensör verisi telefonundan dışarı çıkmaz.</p>
+  <ul>
+    <li><b>Eğ:</b> drone o yöne gider (en fazla 30°).</li>
+    <li><b>Telefonu yatayda çevir:</b> drone döner (başladığın yön sıfırdır).</li>
+    <li><b>Eli hızlıca yukarı/aşağı çek:</b> gaz %5 artar/azalır. %50'de drone havada asılı kalır.</li>
+    <li><b>ARM (motorları aç):</b> telefonu eğ, sonra 2 sn düz tut. Ya da ARM düğmesi.</li>
+    <li><b>Acil durdurma:</b> telefonu sertçe salla ya da DURDUR düğmesi.</li>
+  </ul>
+  <button id="basla">Başlat</button>
+  <div id="girisDurum" role="status" aria-live="polite"></div>
+  <p style="font-size:13px">Chrome ya da Safari önerilir. Brave hareket sensörünü engelleyebilir.</p>
+</div>
+
+<div id="oyun">
+  <div id="sahne"></div>
+  <div id="ust">
+    <div class="kutu"><div id="armYazi">KAPALI</div><div id="neden" role="status" aria-live="polite"></div></div>
+    <div class="kutu" style="text-align:right">
+      <div id="kapi"></div><div id="sure"></div><div>en iyi <span id="eniyi">-</span></div>
+    </div>
+  </div>
+  <div id="mesaj" aria-live="polite"></div>
+  <div id="alt">
+    <div id="bilgi"></div>
+    <div class="sira">
+      <button class="yaw" id="sol" aria-label="Sola dön">⟲</button>
+      <button id="arm">ARM</button>
+      <button class="yaw" id="sag" aria-label="Sağa dön">⟳</button>
+    </div>
+    <div class="sira" id="gazSira">
+      <label for="gaz">Gaz <b id="gazYazi">0</b>%</label>
+      <input id="gaz" type="range" min="0" max="100" step="5" value="0" disabled>
+    </div>
+    <button id="harm"></button>
+  </div>
+</div>
+
+<script src="hareket.js"></script>
+<script src="ucus.js"></script>
+<script src="kumanda.js"></script>
+<script type="module">
+import {pistKur} from './pist.js';
+const $ = id => document.getElementById(id);
+const KADEME = 5;                        // % gaz, her el hareketinde
+
+// Kumanda kuralları (ARM, failsafe) server.py ile aynı, ama burada telefonda çalışır.
+const kumanda = new Kumanda(yazi => console.log('[kumanda]', yazi));
+const gazHareketi = new GazHareketi(), sallama = new Sallama();
+let pist = null, egim = null, gaz = 0, yaw = 0, armli = false;
+
+const saniye = () => performance.now() / 1000;
+function titret(sure){ if (navigator.vibrate) navigator.vibrate(sure); }
+function gaziAyarla(x){ gaz = x; $('gaz').value = x; $('gazYazi').textContent = x; }
+
+let mesajSonu = 0;
+function mesaj(yazi, sn){ $('mesaj').textContent = yazi; mesajSonu = performance.now() + sn * 1000; }
+
+// --- Sensörler ---
+function olc(e){
+  if (e.beta === null || e.gamma === null) return;   // sensör yoksa boş gelir
+  egim = {b: e.beta, g: e.gamma, a: e.alpha};
+}
+
+// Eli hızlı yukarı/aşağı çekince gaz bir kademe değişir ve orada kalır.
+function hareketOlc(e){
+  if (!armli || !e.acceleration) return;   // motor kapalıyken gaz hep 0
+  const t = performance.now();
+  if (e.acceleration.x !== null && sallama.olc(e.acceleration, t)) {
+    kumanda.durdur('ACİL DURDURMA: telefon sallandı');
+    titret(500);
+    return;
+  }
+  const a = dikeyIvme(e.acceleration, e.accelerationIncludingGravity);
+  if (a === null) return;
+  const h = gazHareketi.olc(a, t);
+  if (!h || !h.yon) return;
+  gaziAyarla(Math.max(0, Math.min(100, gaz + h.yon * KADEME)));
+  // Ekrana bakmadan anlaşılsın: artış tek, azalış çift titreşim.
+  titret(h.yon > 0 ? 40 : [30, 60, 30]);
+}
+
+// Neden zamanlayıcı? Telefon hareketsizken tarayıcı yeni ölçüm bildirmeyebilir.
+// Sadece ölçüm gelince kumandaya verseydik, bunu kopma sanıp motoru keserdi.
+// Bu zamanlayıcı durursa (sayfa dondu) kumanda 0,3 sn'de düzler, 1 sn'de keser.
+function olcumVer(){
+  if (!egim || document.hidden) return;
+  kumanda.paket({...egim, gaz, yaw}, saniye());
+}
+
+// --- Her kare ---
+let onceki = performance.now();
+function kare(t){
+  requestAnimationFrame(kare);
+  const k = kumanda.komut(saniye());
+  if (k.arm !== armli) armDegisti(k.arm);
+  pist.kare(k, (t - onceki) / 1000);
+  onceki = t;
+  ekranYaz(k);
+}
+
+function armDegisti(acik){
+  armli = acik;
+  $('gaz').disabled = !acik;             // motor kapalıyken gaz 0'da kilitli
+  if (acik) {
+    gazHareketi.sifirla();
+    sallama.sifirla();
+    pist.bastan();                       // her ARM yeni bir tur
+    titret([100, 60, 100]);              // ekrana bakmadan da ARM olduğu anlaşılsın
+    mesaj('Eli hızlıca yukarı çekerek gazı %50 üstüne çıkar,\nturuncu kapıdan geç', 4);
+  } else {
+    gaziAyarla(0);
+    if (!pist.yaris.bitti) mesajSonu = 0;  // eski "gazı çıkar" yazısı kalmasın (bitiş yazısı kalsın)
+    titret(200);
+  }
+}
+
+function ekranYaz(k){
+  $('armYazi').textContent = k.arm ? 'MOTORLAR AÇIK' : 'KAPALI';
+  $('armYazi').classList.toggle('acik', k.arm);
+  $('neden').textContent = k.neden;
+  $('arm').textContent = k.arm ? 'DURDUR' : 'ARM';
+  $('arm').classList.toggle('acik', k.arm);
+  const {ucus, yaris} = pist;
+  $('kapi').textContent = `Kapı ${yaris.gecilen}/${KAPILAR.length}`;
+  $('sure').textContent = yaris.sure.toFixed(1) + ' sn';
+  $('eniyi').textContent = pist.enIyi === null ? '-' : pist.enIyi.toFixed(1) + ' sn';
+  $('bilgi').textContent = `yükseklik ${ucus.y.toFixed(1)} m · hız ${ucus.hiz.toFixed(1)} m/sn · ` +
+    `pitch ${k.pitch.toFixed(0)}° · roll ${k.roll.toFixed(0)}° · dönüş ${k.yaw.toFixed(0)}°/sn`;
+  $('harm').textContent = 'Hareketle ARM: ' + (k.hareketArm ? 'AÇIK' : 'KAPALI (açmak için dokun)');
+  $('harm').classList.toggle('acik', k.hareketArm);
+  if (performance.now() > mesajSonu)
+    $('mesaj').textContent = k.arm || pist.yaris.gecilen ? '' : 'ARM için telefonu eğ, sonra 2 sn düz tut';
+}
+
+function kapiOlayi(tur, b){
+  if (tur === 'kapi') return mesaj(b.gecilen === 1 ? 'Süre başladı!' : 'Kapı ' + b.gecilen, 1);
+  titret([60, 40, 60, 40, 200]);
+  mesaj(`BİTTİ: ${b.sure.toFixed(1)} sn${b.rekor ? '\nEn iyi süre!' : ''}\nYeni tur için DURDUR, sonra ARM`, 1e6);
+}
+
+// --- Düğmeler (yedek kumanda) ---
+// DURDUR parmak değdiği anda çalışır: başka parmak ekrandayken "click" oluşmuyor.
+// ARM ise tam bir dokunuş ister ki yanlışlıkla açılmasın.
+let buDokunusDurdurdu = false;
+$('arm').onpointerdown = () => {
+  buDokunusDurdurdu = armli;
+  if (armli) kumanda.durdur('Durduruldu, ARM bekleniyor');
+};
+$('arm').onclick = () => { if (!buDokunusDurdurdu) kumanda.armIste(saniye()); };
+$('harm').onclick = () => { kumanda.hareketArm = !kumanda.hareketArm; };
+// Motor durduğunda parmak hâlâ kaydırıcıda olabilir: gaz yine de 0 kalsın.
+$('gaz').oninput = () => gaziAyarla(armli ? +$('gaz').value : 0);
+
+// Dönüş yalnızca düğme basılıyken sürer.
+for (const [id, yon] of [['sol', -1], ['sag', 1]]) {
+  const b = $(id);
+  const birak = () => { b.classList.remove('basili'); if (yaw === yon) yaw = 0; };
+  b.onpointerdown = e => { b.setPointerCapture(e.pointerId); b.classList.add('basili'); yaw = yon; };
+  b.onpointerup = b.onpointercancel = b.onlostpointercapture = birak;
+  b.oncontextmenu = e => e.preventDefault();
+}
+
+// --- Ekran ve sayfa ---
+// Ekran kapanmasın: kapanırsa ölçüm kesilir ve motorlar durur.
+async function ekraniAcikTut(){ try { await navigator.wakeLock.request('screen'); } catch {} }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) kumanda.durdur('Sayfa arka plana alındı');
+  else if (egim) ekraniAcikTut();
+});
+
+// Telefonu yatırınca sayfa yan dönmesin. Kilit yalnızca tam ekranda çalışır.
+async function dikeyKilitle(){
+  try {
+    await document.documentElement.requestFullscreen();
+    await screen.orientation.lock('portrait');
+  } catch {}                             // desteklenmiyorsa (ör. iPhone) yine çalışır
+}
+
+// iPhone'da sensör izni bir dokunuşla istenmeli. İkisini aynı anda isteriz:
+// araya bekleme girerse Safari ikinciyi "dokunuşsuz" sayıp reddedebilir.
+async function sensorIzni(){
+  const istek = [DeviceOrientationEvent, typeof DeviceMotionEvent !== 'undefined' ? DeviceMotionEvent : null]
+    .filter(s => s && typeof s.requestPermission === 'function')
+    .map(s => s.requestPermission());
+  return (await Promise.all(istek)).every(r => r === 'granted');
+}
+
+$('basla').onclick = async () => {
+  const durum = $('girisDurum');
+  if (!window.isSecureContext) {
+    durum.textContent = 'Sayfa güvenli (https) açılmadı, telefon sensörleri çalışmaz.';
+    return;
+  }
+  if (typeof DeviceOrientationEvent === 'undefined') {
+    durum.textContent = 'Bu tarayıcıda hareket sensörü yok. Telefonda Chrome ya da Safari ile aç.';
+    return;
+  }
+  let izin;
+  try { izin = await sensorIzni(); } catch { izin = false; }
+  if (!izin) {
+    durum.innerHTML = 'Hareket sensörü izni verilmedi.<br>iPhone: sayfayı yenile, Başlat\'a bas ve ' +
+      'çıkan soruda <b>İzin Ver</b> de. Soru çıkmıyorsa Safari\'yi tamamen kapatıp yeniden aç.';
+    return;
+  }
+  dikeyKilitle();                        // dokunuş varken iste: tam ekran da dokunuş ister
+  $('giris').style.display = 'none';
+  $('oyun').style.display = 'block';
+  pist = pistKur({kap: $('sahne'), olay: kapiOlayi, pikselSiniri: 1.5});
+  addEventListener('deviceorientation', olc);
+  addEventListener('devicemotion', hareketOlc);
+  setInterval(olcumVer, 20);             // saniyede 50 ölçüm
+  ekraniAcikTut();
+  requestAnimationFrame(kare);
+  setTimeout(() => {
+    if (!egim) mesaj('Sensör verisi gelmiyor.\nBu cihazda hareket sensörü olmayabilir.', 1e6);
+  }, 2000);
+};
+
+// Testler ve hata ayıklama için: sayfanın dışından durum okunabilsin.
+window.durum = () => ({kumanda: kumanda.komut(saniye()), gaz, egim,
+                       ucus: pist && {...pist.ucus}, gecilen: pist?.yaris.gecilen});
+</script></body></html>

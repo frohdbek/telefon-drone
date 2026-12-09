@@ -1,7 +1,7 @@
 // Pist fiziği ve kapı sayacının testleri.  Çalıştır:  node test_ucus.js
 const test = require('node:test');
 const assert = require('node:assert');
-const {UCUS, KAPILAR, KAPI_EN, Ucus, Yaris, kapidanGecti} = require('./ucus.js');
+const {UCUS, KAPILAR, KAPI_EN, Ucus, Yaris, kapidanGecti} = require('./app/ucus.js');
 
 const DT = 1 / 60;
 const K = ek => ({arm: true, pitch: 0, roll: 0, gaz: 50, yaw: 0, ...ek});

@@ -10,6 +10,7 @@ from aiohttp import web, WSMsgType
 
 PORT = 8443
 HERE = Path(__file__).parent
+UYGULAMA = HERE / "app"
 
 # --- Adim 2 ayarlari: bunlarla oynayip farki gorebilirsin ---
 MAKS_ACI = 30.0    # derece. Komut bunu asla gecmez.
@@ -319,9 +320,13 @@ def sayfa(dosya):
     return ver
 
 
+async def uygulamaya_git(request):
+    raise web.HTTPFound("/app/")       # sondaki / olmazsa sayfadaki goreli yollar bozulur
+
+
 def betik(dosya):
     async def ver(request):
-        return web.FileResponse(HERE / dosya, headers={
+        return web.FileResponse(dosya, headers={
             "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-cache"})
     return ver
 
@@ -442,13 +447,18 @@ def main():
     app.add_routes([
         web.get("/", sayfa("telefon.html")), web.get("/ws", ws_isle),
         web.get("/drone", sayfa("drone.html")), web.get("/izle", izle),
-        web.get("/three.module.min.js", betik("three.module.min.js")),
-        web.get("/baglanti.js", betik("baglanti.js")),
-        web.get("/hareket.js", betik("hareket.js")),
-        web.get("/ucus.js", betik("ucus.js")),
+        web.get("/baglanti.js", betik(HERE / "baglanti.js")),
+        # Ortak kodlar app/ klasorunde: tek cihaz uygulamasi da bunlari kullanir.
+        *(web.get(f"/{ad}", betik(UYGULAMA / ad)) for ad in
+          ("three.module.min.js", "hareket.js", "ucus.js", "pist.js", "kumanda.js")),
+        # Tek cihaz uygulamasi (sunucusuz da calisir): https://<IP>:8443/app/
+        web.get("/app", uygulamaya_git),
+        web.get("/app/", sayfa(UYGULAMA / "index.html")),
+        web.static("/app", UYGULAMA),
     ])
     print(f"Telefonda su adresi ac:  https://{ip}:{PORT}")
     print(f"Bilgisayarda sanal pist:  https://localhost:{PORT}/drone")
+    print(f"Tek cihaz modu (telefonda):  https://{ip}:{PORT}/app/")
     print("(Sertifika uyarisi cikarsa: Gelismis -> Devam et)")
     web.run_app(app, host="0.0.0.0", port=PORT, ssl_context=ctx, print=None)
 
