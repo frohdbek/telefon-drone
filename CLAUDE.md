@@ -17,7 +17,7 @@ Ucuz katlanır bir drone ("Tracker HD Camera") vardır. Gövde, kollar, motorlar
 - Motor sürücü (4 kanal): AO3400A logic-level N-MOSFET. Gate: GPIO -> 100 Ω -> gate, gate -> GND 100 kΩ. Motora paralel ters 1N5819 diyot (flyback). PWM 20 kHz (ESP32 LEDC).
 - Güç: pil -> motor (+); motor (-) -> MOSFET drain; source -> pil (-). Tüm GND ortak. ESP32'ye pil 3V3 pinine DEĞİL, 5V pinine (veya düşük dropout 3.3 V regülatör: ME6211/AP2112K) bağlanır. AMS1117 kullanma (dropout yüksek).
 - Şarj: korumalı (DW01+8205) TP4056 Type-C, drone üzerinde değil dışarıda. Rprog ile akım pil kapasitesinin yarısını geçmesin (2.4 kΩ ~500 mA, 4 kΩ ~300 mA). Pil B+/B- uçlarına bağlanır.
-- Önerilen pin planı (SuperMini pinoutunu doğrula): motor PWM GPIO 0,1,3,10. I2C SDA GPIO4, SCL GPIO5. Kaçın: GPIO 2,8,9 (strapping), 20,21 (UART).
+- Pin planı (SuperMini pinoutunu doğrula): motor PWM GPIO 0,6,3,10 (M1-M4). Pil ölçümü GPIO1 (100k/100k bölücü, ADC; okunan x2). ARM jumper GPIO7 (takılı=LOW, yoksa motor yok). I2C SDA GPIO4, SCL GPIO5. Kaçın: GPIO 2,8,9 (strapping), 20,21 (UART). Eldiven: ARM GPIO3, DURDUR GPIO7, gaz potu GPIO1, OLED SSD1306 0x3C aynı I2C hattında.
 - Güvenlik: ARM düğmesi, ~300 ms paket gelmezse motorları kes (failsafe).
 - PID: önce tek eksenli düzenekte P, sonra D, en son küçük I. Döngü >= 500 Hz, MPU6050 DLPF açık. Hazır ESP-Drone yazılımının varsayılanları iyi başlangıç.
 
@@ -62,7 +62,7 @@ ESP32-C3 SuperMini x2, MPU6050 x3, AO3400A x6 + SOT-23 adaptör, 1N5819 x8, dire
 - Telefonda Chrome kullan (Brave sensörü engelliyor), USB ile adres `https://localhost:8443`, PC'de `https://localhost:8443/drone`.
 
 ## Sonraki donanım sırası
-Breadboard: ESP32 + MPU6050 okuma -> tek MOSFET+motor PWM -> 4 motor -> ESP-NOW eldiven -> plaket -> drone'a montaj -> bağlı/tezgâh testi -> serbest uçuş. KiCad ile şematik/PCB (ERC/DRC çalıştır, AI çıktısını elle doğrula). KiCad 10 kurulu (`C:\Program Files\KiCad\10.0\bin\kicad-cli.exe`). Şemalar Claude tarafından üretildi (ERC 0 hata, netlist kontrol edildi, kullanıcı henüz elle doğrulamadı): `Desktop\drone_semalari\drone_karti` ve `...\eldiven` (her birinde PDF var). ESP32-C3 SuperMini ve GY-521 sembolleri projeye özel (`telefon_drone.kicad_sym`). PCB henüz yok. Gerçekçi süre: günde 1-2 saatle 1,5-3 ay; 1 haftada ancak tezgâh demosu ve KiCad şematiği.
+Breadboard: ESP32 + MPU6050 okuma -> tek MOSFET+motor PWM -> 4 motor -> ESP-NOW eldiven -> plaket -> drone'a montaj -> bağlı/tezgâh testi -> serbest uçuş. KiCad ile şematik/PCB (ERC/DRC çalıştır, AI çıktısını elle doğrula). KiCad 10 kurulu (`C:\Program Files\KiCad\10.0\bin\kicad-cli.exe`). Şemalar `hardware/drone_karti` ve `hardware/eldiven` içinde, `py hardware/sema_uret.py` ile üretilir (elle düzenleme yerine betiği değiştir, sonra ERC + PDF). ERC 0 hata, netlist pin pin kontrol edildi, kullanıcı henüz elle doğrulamadı. Tüm parçalara footprint atandı (drone'da 0805 SMD). SuperMini footprint'i projeye özel (`telefon_drone.pretty`): sıralar arası 15,24 mm ve kart 22,5x18 mm bir satıcı bilgisi, kumpasla doğrulanacak. Pil konnektörü JST-PH 2.0 varsayıldı (ölçülecek). OLED pin sırası (GND-VCC) modülde doğrulanacak. PCB henüz yok. Masaüstündeki eski `drone_semalari` kopyası artık eski. Gerçekçi süre: günde 1-2 saatle 1,5-3 ay; 1 haftada ancak tezgâh demosu ve KiCad şematiği.
 
 ## Önemli kurallar
 - CV'ye sadece gerçekten yapılanı yaz.
