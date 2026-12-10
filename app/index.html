@@ -63,6 +63,12 @@
  #uzakBaglanti.var{color:#8c9}
  #uzakGaz{font-size:64px;font-weight:bold;font-variant-numeric:tabular-nums}
  #uzakEgim{font-size:18px;color:#ccc;font-variant-numeric:tabular-nums}
+ #kameraMod{font-size:16px;padding:12px 16px;background:#444;margin-top:6px}
+ #kameraMod.acik{background:#357}
+ #kameraDurum{font-size:14px;color:#fb5;min-height:18px}
+ /* AR açıkken arkada kamera görüntüsü olur: yazılar okunsun. */
+ :xr-overlay #uzak{background:#111c}
+ :xr-overlay #alt{background:#111e}
 </style></head><body>
 
 <div id="giris">
@@ -96,6 +102,8 @@
     <div id="uzakBaglanti" role="status" aria-live="polite"></div>
     <div>Gaz</div><div id="uzakGaz">0%</div>
     <div id="uzakEgim"></div>
+    <button id="kameraMod" hidden></button>
+    <div id="kameraDurum" role="status" aria-live="polite"></div>
   </div>
   <div id="ust">
     <div class="kutu"><div id="armYazi">KAPALI</div><div id="neden" role="status" aria-live="polite"></div></div>
@@ -120,6 +128,7 @@
 </div>
 
 <script src="hareket.js"></script>
+<script src="pid.js"></script>
 <script src="ucus.js"></script>
 <script src="kumanda.js"></script>
 <script src="kutuphane/peerjs.min.js"></script>
@@ -151,6 +160,66 @@ $('kodBagla').onclick = () => {
   location.search = '?ekran=' + kod;
 };
 $('kodGir').onkeydown = e => { if (e.key === 'Enter') $('kodBagla').click(); };
+
+// --- Gaz = telefonun yüksekliği (yalnızca iki cihaz modunda) ---
+// Konumu Chrome'un AR özelliği kamerayla bulur. AR oturumu ekranı kamera görüntüsüne
+// verdiği için tek cihaz modunda (pist telefonda çizilirken) kullanılamaz.
+const yukseklik = new YukseklikGazi();
+let ar = null, arGoruyor = false;
+function kameraYaz(yazi){ $('kameraDurum').textContent = yazi; }
+function modGoster(){
+  $('kameraMod').textContent = 'Gaz: ' + (ar ? 'TELEFON YÜKSEKLİĞİ (kamera)' : 'HIZLI ÇEKİŞ %5 (kamera için dokun)');
+  $('kameraMod').classList.toggle('acik', !!ar);
+}
+async function kamerayiAc(){
+  if (!navigator.xr || !await navigator.xr.isSessionSupported('immersive-ar'))
+    throw new Error('Bu tarayıcıda AR yok');
+  if (document.fullscreenElement) await document.exitFullscreen();   // AR kendi tam ekranını açar
+  const oturum = await navigator.xr.requestSession('immersive-ar', {
+    requiredFeatures: ['local', 'dom-overlay'], domOverlay: {root: document.body}});
+  oturum.onend = () => { ar = null; arGoruyor = false; modGoster(); kameraYaz('Kamera kapandı, gaz sabit kaldı'); };
+  try {
+    const gl = document.createElement('canvas').getContext('webgl', {xrCompatible: true});
+    await oturum.updateRenderState({baseLayer: new XRWebGLLayer(oturum, gl)});
+    const uzay = await oturum.requestReferenceSpace('local');
+    const kare = (t, k) => {
+      oturum.requestAnimationFrame(kare);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, oturum.renderState.baseLayer.framebuffer);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      const p = k.getViewerPose(uzay);
+      yukseklikOlc(p && !p.emulatedPosition && egim ? elYuksekligi(p.transform.position.y, egim.b, egim.g) : null, t);
+    };
+    oturum.requestAnimationFrame(kare);
+  } catch (e) { oturum.end(); throw e; }
+  ar = oturum;
+  arGoruyor = false;
+  modGoster();
+  kameraYaz('Kamera zemini arıyor, telefonu yavaşça gezdir');
+}
+function yukseklikOlc(y, t){
+  if ((y !== null) !== arGoruyor) {
+    arGoruyor = y !== null;
+    kameraYaz(arGoruyor ? 'Kamera izliyor' : 'Kamera göremiyor, gaz sabit');
+  }
+  if (!armli) return;                    // motor kapalıyken gaz hep 0
+  const yeni = yukseklik.olc(y, t);
+  if (yeni === gaz) return;
+  gaziAyarla(yeni);
+  if (yeni === 50) titret(30);           // ekrana bakmadan "asılı kal" noktası
+}
+// Uçarken mod değişmesin: gaz aniden başka bir kurala geçerdi.
+$('kameraMod').onclick = () => {
+  if (armli) { kameraYaz('Modu değiştirmek için önce DURDUR'); return; }
+  if (ar) ar.end();
+  else kamerayiAc().catch(e => kameraYaz('Kamera açılamadı: ' + e.message));
+};
+if (ekranKodu && navigator.xr) {
+  navigator.xr.isSessionSupported('immersive-ar').then(var_mi => {
+    if (!var_mi) return;
+    $('kameraMod').hidden = false;
+    modGoster();
+  }).catch(() => {});
+}
 
 function ekranMesaji(d){
   if (!d || d.tip !== 'ekran') return;
@@ -186,6 +255,7 @@ function hareketOlc(e){
     titret(500);
     return;
   }
+  if (ar) return;                         // gaz kameradan geliyor
   const a = dikeyIvme(e.acceleration, e.accelerationIncludingGravity);
   if (a === null) return;
   const h = gazHareketi.olc(a, t);
@@ -226,6 +296,7 @@ function armDegisti(acik){
   if (acik) {
     gazHareketi.sifirla();
     sallama.sifirla();
+    yukseklik.ayarla(0);                 // telefonun şu anki yüksekliği = gaz 0
     if (pist) pist.bastan();             // her ARM yeni bir tur (iki cihazda bilgisayar başlatır)
     titret([100, 60, 100]);              // ekrana bakmadan da ARM olduğu anlaşılsın
     mesaj('Eli hızlıca yukarı çekerek gazı %50 üstüne çıkar,\nturuncu kapıdan geç', 4);
@@ -286,7 +357,10 @@ $('arm').onpointerdown = () => {
 $('arm').onclick = () => { if (!buDokunusDurdurdu) kumanda.armIste(saniye()); };
 $('harm').onclick = () => { kumanda.hareketArm = !kumanda.hareketArm; };
 // Motor durduğunda parmak hâlâ kaydırıcıda olabilir: gaz yine de 0 kalsın.
-$('gaz').oninput = () => gaziAyarla(armli ? +$('gaz').value : 0);
+$('gaz').oninput = () => {
+  gaziAyarla(armli ? +$('gaz').value : 0);
+  yukseklik.ayarla(gaz);                 // kamera modunda yükseklik buradan devam etsin
+};
 
 // Dönüş yalnızca düğme basılıyken sürer.
 for (const [id, yon] of [['sol', -1], ['sag', 1]]) {

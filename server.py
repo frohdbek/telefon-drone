@@ -467,7 +467,7 @@ def main():
         web.get("/baglanti.js", betik(HERE / "baglanti.js")),
         # Ortak kodlar app/ klasorunde: tek cihaz uygulamasi da bunlari kullanir.
         *(web.get(f"/{ad}", betik(UYGULAMA / ad)) for ad in
-          ("three.module.min.js", "hareket.js", "ucus.js", "pist.js", "kumanda.js")),
+          ("three.module.min.js", "hareket.js", "pid.js", "ucus.js", "pist.js", "kumanda.js")),
         # Tek cihaz uygulamasi (sunucusuz da calisir): https://<IP>:8443/app/
         web.get("/app", uygulamaya_git),
         web.get("/app/", sayfa(UYGULAMA / "index.html")),

@@ -47,7 +47,7 @@ ESP32-C3 SuperMini x2, MPU6050 x3, AO3400A x6 + SOT-23 adaptör, 1N5819 x8, dire
 - Geliştirme: `py server.py` sonra telefonda `https://<PC IP>:8443/app/`.
 - İki cihaz modu (aşama 3): bilgisayarda `app/ekran.html` QR + 6 harfli kod gösterir, telefon `app/?ekran=KOD` ile bağlanır (ya da girişte kodu yazar). PeerJS 1.5.5 genel eşleşme sunucusu (`0.peerjs.com`), yalnızca STUN, TURN kapalı (gizlilik: veri sunucudan geçmesin; bazı ağlarda bağlanamayabilir). Kütüphaneler `app/kutuphane/` (kaynak ve lisans `KAYNAKLAR.md`).
 - İki cihazda ARM telefonda (`Kumanda.armEngeli`: bilgisayara bağlı değilken ARM yok). Bilgisayar `Alici` (`app/esles.js`) aynı iki aşamalı failsafe'i uygular; kestiyse telefon "kapalı" diyene kadar yeniden açmaz ve telefona `kilit` yollar. Telefon da bilgisayardan 1 sn haber alamazsa durdurur. Komutlarda sıra numarası var (kanal sırasız). Test: `node test_esles.js`.
-- Durum: görünmez Edge'de iki pencereyle gerçek PeerJS sunucusu üzerinden uçtan uca sınandı (eşleşme, ARM, uçuş, donma failsafe'i, telefon gidince kesme, yanlış kod). Gerçek telefon + bilgisayarla HENÜZ denenmedi.
+- Durum: görünmez Edge'de iki pencereyle gerçek PeerJS sunucusu üzerinden uçtan uca sınandı (eşleşme, ARM, uçuş, donma failsafe'i, telefon gidince kesme, yanlış kod). Gerçek telefonla denendi: telefon bilgisayardan farklı bir internete bağlıyken de (TURN olmadan) sorunsuz çalıştı.
 
 1. TAMAM: `server.py` + `telefon.html`. HTTPS+WebSocket sunucusu, telefon eğimini PC'ye alır. Gerçek telefonla (Samsung S20 FE, Chrome) denendi.
 2. TAMAM: Açı sınırı (30°), yumuşatma (0,10 sn), ölü bölge (3°). Ayarlar `server.py` başında. Gerçek telefonla denendi.
