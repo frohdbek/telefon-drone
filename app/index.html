@@ -532,10 +532,12 @@ function pistOlayi(tur, b){
 // --- Düğmeler (yedek kumanda) ---
 // DURDUR parmak değdiği anda çalışır: başka parmak ekrandayken "click" oluşmuyor.
 // ARM ise tam bir dokunuş ister ki yanlışlıkla açılmasın.
+// armli değil kumanda.arm: armli her karede güncellenir, kare gecikirse (zayıf telefon,
+// takılma) eski kalır ve DURDUR boşa giderdi. Asıl bilgi kumandada.
 let buDokunusDurdurdu = false;
 $('arm').onpointerdown = () => {
-  buDokunusDurdurdu = armli;
-  if (armli) kumanda.durdur('Durduruldu, ARM bekleniyor');
+  buDokunusDurdurdu = kumanda.arm;
+  if (kumanda.arm) kumanda.durdur('Durduruldu, ARM bekleniyor');
 };
 $('arm').onclick = () => { if (!buDokunusDurdurdu) kumanda.armIste(saniye()); };
 $('harm').onclick = () => { kumanda.hareketArm = !kumanda.hareketArm; };
