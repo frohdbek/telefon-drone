@@ -2,7 +2,7 @@
 	(version 20260306)
 	(generator "eeschema")
 	(generator_version "10.0")
-	(uuid 324c50b4-a558-4320-9599-2f6e5a7e62ab)
+	(uuid ec0d16ca-0bf1-4174-8890-c5d575777d06)
 	(paper "A3")
 	(title_block
 		(title "Drone kartı: ESP32-C3 + MPU6050 + 4 motor sürücü")
@@ -2684,7 +2684,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "db04a613-a1ce-4922-9732-06e1211ae90c")
+		(uuid "865e3304-f5aa-48ee-8e7d-eec8ad136fbe")
 	)
 	(symbol
 		(lib_id "Device:Battery_Cell")
@@ -2694,7 +2694,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a54088b5-833b-4485-aac7-fe8723cf8eb6")
+		(uuid "1a0c82e5-0e6b-461f-ad69-24e25597a447")
 		(property "Reference" "BT1"
 			(at 45.72 62.23 0)
 			(effects
@@ -2713,7 +2713,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"
+		(property "Footprint" "Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm"
 			(at 40.64 63.5 0)
 			(hide yes)
 			(effects
@@ -2741,14 +2741,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "dd169289-ea49-4a76-a579-2df6205bf24e")
+			(uuid "fa9c458e-bc05-4065-a6d5-f357e17e732e")
 		)
 		(pin "2"
-			(uuid "8db12d67-3b72-4fe3-b23f-63749d248dc1")
+			(uuid "43f6ce74-eb8b-4ce4-bc83-dbe97c9b612a")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "BT1")
 					(unit 1)
 				)
@@ -2764,7 +2764,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "e191d446-276f-48b1-a7fb-cf5b2ef95220")
+		(uuid "25abc032-57e6-4cb1-aae0-21799982b6b6")
 	)
 	(label "VBAT_HAM"
 		(at 40.64 55.88 90)
@@ -2774,7 +2774,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "d12945bd-3871-445f-9def-617a1bdef185")
+		(uuid "cb066f30-2ed0-439f-9015-0dcdd991cee1")
 	)
 	(wire
 		(pts
@@ -2785,7 +2785,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "dfc82057-5cdc-4b5f-98c5-c8d324adbeac")
+		(uuid "b2b9c230-d77b-486a-9d88-dd51187fed6e")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -2795,7 +2795,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "c17153b7-1e57-4f0a-8606-9a40bf774699")
+		(uuid "5e376bb7-a32b-43a4-a367-68dfaf7399e2")
 		(property "Reference" "#PWR01"
 			(at 40.64 68.58 0)
 			(hide yes)
@@ -2841,11 +2841,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "8237e568-a278-42f2-ae17-908609649bf7")
+			(uuid "6b080d87-7a45-4b9e-9210-7cee150cc6a2")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR01")
 					(unit 1)
 				)
@@ -2860,7 +2860,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "92e84748-f77a-4f41-ac0f-1090ea7a99e7")
+		(uuid "019dec2e-85ff-4dbc-b498-6e19435fae8f")
 		(property "Reference" "SW1"
 			(at 62.230000000000004 44.45 0)
 			(effects
@@ -2907,14 +2907,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "929ee254-37b9-4baa-b807-016472194902")
+			(uuid "a7d1f333-6cfe-4585-a668-eb55baa37ab2")
 		)
 		(pin "2"
-			(uuid "8a41cc4c-10f6-420e-aba4-b53768ccf19b")
+			(uuid "4646c4aa-cd7b-4bfc-91f5-e8ebef7b421d")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "SW1")
 					(unit 1)
 				)
@@ -2930,7 +2930,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "cc5bb582-dca4-4403-a684-af9725abfa0d")
+		(uuid "0034dcbf-dafc-48c9-9691-e228daba34f6")
 	)
 	(label "VBAT_HAM"
 		(at 58.42 53.34 180)
@@ -2940,7 +2940,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "e1aee6c2-1261-4c05-b801-b0429734dc01")
+		(uuid "6418cf4c-40d3-4a95-8c77-ef95b93d44c0")
 	)
 	(wire
 		(pts
@@ -2951,7 +2951,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "e8365f8d-e77d-4fc2-94ed-88a3c4555bc8")
+		(uuid "bc3a039b-8f92-4c76-bdb6-c38f500c1f77")
 	)
 	(symbol
 		(lib_id "power:+BATT")
@@ -2961,7 +2961,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "e292ce9f-484d-47e6-a55c-93af6f29d5a6")
+		(uuid "3e829a1d-2a7b-4f24-9615-0a7cecd6e92c")
 		(property "Reference" "#PWR02"
 			(at 83.82 53.34 90)
 			(hide yes)
@@ -3008,18 +3008,18 @@
 			)
 		)
 		(pin "1"
-			(uuid "7cc5411f-fb50-4042-80d8-27b18d881522")
+			(uuid "2996d797-b2b3-4d41-a623-827caecd37e7")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR02")
 					(unit 1)
 				)
 			)
 		)
 	)
-	(text "BT1: JST-PH 2.0 varsayıldı, pilin konnektörü ÖLÇÜLECEK.\nTakmadan önce + ve - kablo renklerini kontrol et."
+	(text "BT1: pil kabloları karta lehimlenir (konnektör sığmıyor).\n+ ve - kablo renklerini kontrol et."
 		(exclude_from_sim no)
 		(at 30.64 76.2 0)
 		(effects
@@ -3028,7 +3028,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "e3a17204-f389-45a0-b1b3-95c67d9ff4dd")
+		(uuid "df805a54-0087-4552-b128-efb85f792e70")
 	)
 	(symbol
 		(lib_id "power:+BATT")
@@ -3038,7 +3038,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "6ab946ea-aa63-4398-bf05-40fa57cd3978")
+		(uuid "924a7396-f0fc-4a76-a92a-5a6dbb7510e2")
 		(property "Reference" "#PWR03"
 			(at 91.44 48.26 0)
 			(hide yes)
@@ -3084,11 +3084,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "2609cce4-e2ae-4bf0-8849-803631048556")
+			(uuid "831df622-7eb0-4675-8469-4bc1b00d9988")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR03")
 					(unit 1)
 				)
@@ -3104,7 +3104,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "3bdd544f-e73c-4535-a0d4-b1a50b7ab6d3")
+		(uuid "8bdf9319-46fc-4cd7-8446-ef424f8b6903")
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
@@ -3114,7 +3114,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "3f74bd9d-f0e7-475b-98e6-4519de7a6e5a")
+		(uuid "f6eea80c-7ed0-4685-83a1-1b2870a8130f")
 		(property "Reference" "#FLG01"
 			(at 104.14 40.64 0)
 			(hide yes)
@@ -3160,11 +3160,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "dd48aaed-7d2e-47b6-b1bd-ab5cb003b5e1")
+			(uuid "6f40c8bb-cb0c-478c-90e6-61e8b408fdce")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#FLG01")
 					(unit 1)
 				)
@@ -3179,7 +3179,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "34d62038-cc09-4a56-bbfa-2c56ae145f47")
+		(uuid "c886c2f9-6339-4e97-97e6-fd834d0bb856")
 		(property "Reference" "#PWR04"
 			(at 91.44 73.66 0)
 			(hide yes)
@@ -3225,11 +3225,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "2693d108-b003-44e2-9033-d0b2151814f7")
+			(uuid "57a4b45b-0435-4b1d-8d12-2a1c4acea3be")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR04")
 					(unit 1)
 				)
@@ -3245,7 +3245,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "d8679f69-7f8c-46bd-b1aa-a949c5ddc877")
+		(uuid "8df7b8fd-21cb-4696-a3d1-9fe680783122")
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
@@ -3255,7 +3255,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "da55c4ec-9504-46d4-868b-4352cd636832")
+		(uuid "8cb1d674-7edd-42e6-9aa6-de2449fa6db6")
 		(property "Reference" "#FLG02"
 			(at 104.14 66.03999999999999 0)
 			(hide yes)
@@ -3301,11 +3301,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "629e5b4c-2b5f-46c4-8a1c-95357cab5427")
+			(uuid "4beaa22d-6565-49a3-a203-1d703e6722ec")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#FLG02")
 					(unit 1)
 				)
@@ -3320,7 +3320,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "9be2150c-6017-4052-bcd7-9a473abed426")
+		(uuid "e2f15683-b366-4969-acfe-5d28b605936b")
 		(property "Reference" "C1"
 			(at 121.92 62.23 0)
 			(effects
@@ -3339,7 +3339,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm"
+		(property "Footprint" "Capacitor_SMD:CP_Elec_6.3x5.4"
 			(at 116.84 63.5 0)
 			(hide yes)
 			(effects
@@ -3367,14 +3367,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "8df24293-de0c-45b7-83ac-e7b9afd57725")
+			(uuid "692798f8-1e1d-4e13-b7f3-60e191c55924")
 		)
 		(pin "2"
-			(uuid "24ac98e5-0212-4e4e-9fd1-8bea079dbce5")
+			(uuid "6a192f3c-b1e2-46f4-aa2d-2941dfc70938")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "C1")
 					(unit 1)
 				)
@@ -3390,7 +3390,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "ce6df33a-75e2-47d0-9034-64d9726c11b1")
+		(uuid "61f43aed-96b8-4395-a6af-3c1c56ea3258")
 	)
 	(symbol
 		(lib_id "power:+BATT")
@@ -3400,7 +3400,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "a503a0eb-4e33-467c-b7c4-ece72827062a")
+		(uuid "78f75d1b-ffb0-4ca1-862f-2981d8a4076a")
 		(property "Reference" "#PWR05"
 			(at 116.84 57.15 0)
 			(hide yes)
@@ -3446,11 +3446,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "5b2b3a8f-5b2a-4267-8844-283e60791a5d")
+			(uuid "7522c86a-3f7b-4d6a-baee-481ea0addecd")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR05")
 					(unit 1)
 				)
@@ -3466,7 +3466,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "2cb26c60-e9f4-4540-afd9-1d88bd45fecf")
+		(uuid "a67f353f-7afb-4b95-8a14-7f2b4ec9392c")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -3476,7 +3476,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "2529f8b4-029b-4656-98cf-f00730cdfab5")
+		(uuid "7d981df2-f101-4828-b2c4-69e1d9fa26d5")
 		(property "Reference" "#PWR06"
 			(at 116.84 69.85 0)
 			(hide yes)
@@ -3522,11 +3522,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "5f8b1a94-ad65-4ce2-a599-5a7e69a7e412")
+			(uuid "949b4b05-a8a7-4977-a231-a8f37346aa1d")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR06")
 					(unit 1)
 				)
@@ -3541,7 +3541,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "3fee023e-bb04-4943-81f3-3d494b15b12b")
+		(uuid "5c147f13-15b9-4bdb-ae21-ebde9ad5602f")
 		(property "Reference" "C2"
 			(at 142.24 62.23 0)
 			(effects
@@ -3588,14 +3588,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "6e299e6c-50e3-41dd-9667-c45ef15dbba1")
+			(uuid "d60eb784-6f6f-4667-a503-55f5ba1d1e05")
 		)
 		(pin "2"
-			(uuid "bbb4f269-0f8c-470a-9090-1520a3a47ef4")
+			(uuid "16199e02-39f1-4ef3-8343-a5844beedfaf")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "C2")
 					(unit 1)
 				)
@@ -3611,7 +3611,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "ac2ec2a8-c583-4c1e-9dfe-dbe9ade1749d")
+		(uuid "b775bbb4-54ae-4bba-9b41-7410405ba392")
 	)
 	(symbol
 		(lib_id "power:+BATT")
@@ -3621,7 +3621,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "939b9471-b133-4f8a-a01f-47ebefdb62b1")
+		(uuid "92efe510-387f-4220-860e-046a3ae1acd3")
 		(property "Reference" "#PWR07"
 			(at 137.16 57.15 0)
 			(hide yes)
@@ -3667,11 +3667,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "526ddf2f-7e3e-4bfa-9d98-460d49a6e4a0")
+			(uuid "a9912816-f035-427b-94e0-cb70045da4cf")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR07")
 					(unit 1)
 				)
@@ -3687,7 +3687,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "e17a4202-5b8b-40fa-aa62-f1adf2838819")
+		(uuid "897ea203-1d15-4b69-b398-3e744bc8f915")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -3697,7 +3697,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "7c89ba98-03c3-4bce-9682-7f85cd59fbb4")
+		(uuid "0027f5d0-5f6f-46dd-a880-0f2936d4e8ff")
 		(property "Reference" "#PWR08"
 			(at 137.16 69.85 0)
 			(hide yes)
@@ -3743,11 +3743,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "6bf8ca7d-ecd4-4838-90cd-c4d0bf8541a2")
+			(uuid "dc1a97e9-1fd3-449a-b8b8-4c2bfb7e407a")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR08")
 					(unit 1)
 				)
@@ -3763,7 +3763,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "121b46e1-ed1a-4559-9987-05526d652eaf")
+		(uuid "3ccc5115-1b57-4217-ab53-f227a9e93170")
 	)
 	(text "KONTROLCÜ + SENSÖR"
 		(exclude_from_sim no)
@@ -3775,7 +3775,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "5ed5387f-179d-4736-8f8b-a836df47c739")
+		(uuid "97ce60be-7301-448d-9860-3a7a94d71379")
 	)
 	(symbol
 		(lib_id "telefon_drone:ESP32-C3_SuperMini")
@@ -3785,7 +3785,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c6bf3eee-0a14-43ad-8817-a8783f5990b0")
+		(uuid "c3b6a607-8222-4bd8-8ed9-69f9b7a2753a")
 		(property "Reference" "U1"
 			(at 55.88 127.00000000000001 0)
 			(effects
@@ -3832,56 +3832,56 @@
 			)
 		)
 		(pin "1"
-			(uuid "83b9e716-7742-4431-a3df-62ee44d49d32")
+			(uuid "e5a10103-90f2-4829-abf4-389b0646fa5d")
 		)
 		(pin "2"
-			(uuid "7b19c573-d719-4fe3-ab84-c34d75377570")
+			(uuid "d9bb5b6c-c178-4400-846d-d07057211c71")
 		)
 		(pin "3"
-			(uuid "099216da-4c42-4296-b764-9eb5c3f54308")
+			(uuid "d6019cf3-1392-43da-8f98-795a3c2fa5a4")
 		)
 		(pin "4"
-			(uuid "cfc28e49-7f47-4fd6-ad24-6f80a31836dc")
+			(uuid "97aeb74e-3dbf-4df4-a2bf-fe2d052922e1")
 		)
 		(pin "5"
-			(uuid "57a1e9e5-7bb2-4180-8449-4ef432a70620")
+			(uuid "77c268ff-4bbb-4128-bd3d-562ed6b42b96")
 		)
 		(pin "6"
-			(uuid "1a82e7eb-bb6a-4d5e-a8e7-58c71b9fc10a")
+			(uuid "6ee1fb86-5096-4623-8f33-82c5ebbe9ae1")
 		)
 		(pin "7"
-			(uuid "21fb9227-4f2d-48d8-9f24-ab6ee6babc5d")
+			(uuid "f6279cd1-52e1-4d51-9ecc-8dc3812e7452")
 		)
 		(pin "8"
-			(uuid "afe3a1c6-516e-45af-8bb9-b71667abfdd1")
+			(uuid "15cf9841-7416-46b7-b8a0-c4974b2b92eb")
 		)
 		(pin "9"
-			(uuid "7b2a359a-94f2-486c-a4fe-8594964530ed")
+			(uuid "4bfca9d3-9d5a-4ff5-94b0-4e0c4f6492f3")
 		)
 		(pin "10"
-			(uuid "c0c43e84-b533-4d8f-b63d-6700dd0ab65c")
+			(uuid "ba7513ce-9003-4ef5-9c02-cff1158f72f3")
 		)
 		(pin "11"
-			(uuid "44cfe0b3-9726-4cde-94fb-e3353911257e")
+			(uuid "3ed2eda1-bcae-4296-ac34-0c8a7016fd24")
 		)
 		(pin "12"
-			(uuid "b2690c3c-9560-4aa2-8d01-2f72c4b1b23e")
+			(uuid "9afe6737-fe67-49cf-aaa1-792189d9b3dc")
 		)
 		(pin "13"
-			(uuid "b069a72f-2634-4973-8d35-2806cd0988fd")
+			(uuid "ed3cff14-d85a-4697-a137-f6820c997cc2")
 		)
 		(pin "14"
-			(uuid "ce7cec25-02f1-4b6b-a79d-9feb163b714a")
+			(uuid "8ca6bbf7-2712-4c5c-8afa-b245facb0070")
 		)
 		(pin "15"
-			(uuid "4945430b-7f9f-4825-92bd-e99328c3ffc8")
+			(uuid "5de40cf7-e358-4de8-9a41-bb8b66c18c4f")
 		)
 		(pin "16"
-			(uuid "b2cb29d3-5db8-49e9-b451-4d8d4d33826b")
+			(uuid "6456d995-6c99-4c74-9be5-69c089ae2685")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "U1")
 					(unit 1)
 				)
@@ -3897,7 +3897,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "660f745d-d18d-434a-864c-8621b42a5d18")
+		(uuid "fa987bea-6daa-4232-bad7-bd439c6c4d98")
 	)
 	(symbol
 		(lib_id "power:+BATT")
@@ -3907,7 +3907,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "2be12ad8-5df4-4853-8e55-911e3c703f05")
+		(uuid "a2808430-68d3-4d69-aa60-887e423c6624")
 		(property "Reference" "#PWR09"
 			(at 38.1 133.35 270)
 			(hide yes)
@@ -3954,11 +3954,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "837a5398-50b8-43c3-a581-751ae62eed96")
+			(uuid "3e47e721-3d22-4aab-9e16-1e73aa826ff2")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR09")
 					(unit 1)
 				)
@@ -3974,7 +3974,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "d63f6c62-6a11-41fd-bcf2-0eacf243bc70")
+		(uuid "80fe0de8-6d26-4fac-a18c-ab0acb5c4b98")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -3984,7 +3984,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "e452cd56-2096-449a-8664-ebb42b48aff0")
+		(uuid "94526692-e5a5-4bc0-bb41-fc50b36cffbc")
 		(property "Reference" "#PWR10"
 			(at 48.26 135.89 90)
 			(hide yes)
@@ -4031,11 +4031,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "c04b49b1-9140-49e2-bddc-b7cedb37103f")
+			(uuid "cee8527a-d1aa-4fd9-9d71-2b4d7508efb4")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR10")
 					(unit 1)
 				)
@@ -4051,7 +4051,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "b996beed-c5ee-4c1d-9cad-6f794176efb0")
+		(uuid "50447a57-6624-4421-a312-1f569d6840f5")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -4061,7 +4061,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "248c2e82-27ef-4caf-9210-a6bc3a765e6c")
+		(uuid "ea2cc1bb-134a-4c4a-89fa-99e9421fd4bc")
 		(property "Reference" "#PWR11"
 			(at 38.1 138.43 270)
 			(hide yes)
@@ -4108,11 +4108,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "45a4dd98-296c-4dc0-85c5-c52ff4d195c9")
+			(uuid "eedfb782-ad59-4e09-8699-bde2ba5d9227")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR11")
 					(unit 1)
 				)
@@ -4128,7 +4128,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "de476a16-2f69-4e1c-b190-2cc7773ff70e")
+		(uuid "55ebcdcb-5b25-4835-96eb-2474ed672b5d")
 	)
 	(label "PWM_M1"
 		(at 48.26 151.13 180)
@@ -4138,7 +4138,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "442862b7-8064-49d7-afd6-31ec6f4cd85f")
+		(uuid "10b5fafd-dbbb-4fa1-86ec-78faa20dbf8f")
 	)
 	(wire
 		(pts
@@ -4149,7 +4149,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "89725ed0-fa62-4014-a528-da32ab830bf8")
+		(uuid "5c52d1b1-97cd-4e97-a883-a5719d45b3d6")
 	)
 	(label "VBAT_OLC"
 		(at 48.26 148.59 180)
@@ -4159,11 +4159,11 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "27b8b2b6-89db-4e51-bcb9-9e5f4d3a62e5")
+		(uuid "d22d4e2b-c173-4eda-b3bd-6b0c016d1299")
 	)
 	(no_connect
 		(at 50.8 146.05)
-		(uuid "1aac6780-0d73-4912-8956-9f7adfbdcbad")
+		(uuid "04f2214d-71e7-4395-81d5-1e6e281c814c")
 	)
 	(wire
 		(pts
@@ -4174,7 +4174,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "349bd6a6-6e9a-4c90-b1d9-f430540cfc64")
+		(uuid "0649ba89-c54a-4d69-b12c-2b2fae426df2")
 	)
 	(label "PWM_M3"
 		(at 48.26 143.51 180)
@@ -4184,7 +4184,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "652f01f9-afa7-466c-b14e-d6092f6c89f8")
+		(uuid "20824b68-8ed6-46bc-a5d4-65513aff34b1")
 	)
 	(wire
 		(pts
@@ -4195,7 +4195,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "c0940029-3fbc-4fa2-9dc1-e915164ca869")
+		(uuid "04879d14-6bb8-4f3c-8145-4cd86048eb09")
 	)
 	(label "SDA"
 		(at 48.26 140.97 180)
@@ -4205,7 +4205,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "f2195498-b1c1-44f8-b8af-29a4c29d8c5c")
+		(uuid "ff5e5091-8697-4c1d-8104-de8055db100c")
 	)
 	(wire
 		(pts
@@ -4216,7 +4216,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "8017fb8a-4ad9-4a12-b58d-877274936c01")
+		(uuid "7913e73c-e842-455a-b4d1-65adc452be87")
 	)
 	(label "SCL"
 		(at 78.74 133.35 0)
@@ -4226,7 +4226,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "c14f36c1-ea99-4f12-bcbb-aec111619a91")
+		(uuid "eddc194b-44d4-4c51-9c57-6840591c06d7")
 	)
 	(wire
 		(pts
@@ -4237,7 +4237,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "5b47c8b3-17db-44fe-9b8d-33b789f7575a")
+		(uuid "d90d656c-06c4-454b-abe4-696eccc30888")
 	)
 	(label "PWM_M2"
 		(at 78.74 135.89 0)
@@ -4247,7 +4247,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "212bd511-0754-46de-9bbf-144650e88c1c")
+		(uuid "0690848e-1ae4-498a-b0a4-c05dac4bc864")
 	)
 	(wire
 		(pts
@@ -4258,7 +4258,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "5c645d07-7a92-4835-97f3-6fa9558b4b8b")
+		(uuid "257d3fb4-42fb-495a-8cad-9867960e4455")
 	)
 	(label "ARM_SW"
 		(at 78.74 138.43 0)
@@ -4268,15 +4268,15 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "b8919ac8-9c5c-4fa2-8c4a-716dd8058208")
+		(uuid "3cb5abe0-4f62-495b-8f67-1e1734589fea")
 	)
 	(no_connect
 		(at 76.2 140.97)
-		(uuid "8944c6d8-a96a-4ce0-8939-2bed2001b425")
+		(uuid "a250d315-93f8-439a-8596-33ed9a8289f7")
 	)
 	(no_connect
 		(at 76.2 143.51)
-		(uuid "341e9d18-55b1-420c-833f-2201d3746fd7")
+		(uuid "742593ab-115a-4261-8691-04e8420d9057")
 	)
 	(wire
 		(pts
@@ -4287,7 +4287,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "39265e8c-eddc-4866-8c69-2576185463a1")
+		(uuid "45020f65-d960-48bc-8265-ef973aa9e507")
 	)
 	(label "PWM_M4"
 		(at 78.74 146.05 0)
@@ -4297,15 +4297,15 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "e5169512-01f3-4607-a38e-7f6c5399127c")
+		(uuid "8ac0764b-d312-4d83-ac7d-0209fc42584b")
 	)
 	(no_connect
 		(at 76.2 148.59)
-		(uuid "9681ed9f-fec2-4481-a680-189357a38202")
+		(uuid "15e4ca43-9e7e-40b9-a4c8-6a4669d988b2")
 	)
 	(no_connect
 		(at 76.2 151.13)
-		(uuid "f308da32-f6b1-42ca-897e-bdf3d9b3f03a")
+		(uuid "c6337008-92e9-49dc-847e-adf1cd4fda28")
 	)
 	(symbol
 		(lib_id "telefon_drone:GY-521_MPU6050")
@@ -4315,7 +4315,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0c479852-1ab5-48c8-91ac-21bac5de6fdc")
+		(uuid "565b6a84-f52f-4b0f-9f7a-48ed40562153")
 		(property "Reference" "U2"
 			(at 127.00000000000001 127.00000000000001 0)
 			(effects
@@ -4362,32 +4362,32 @@
 			)
 		)
 		(pin "1"
-			(uuid "3dfba60b-8c40-4a0e-b62b-190949aac0d7")
+			(uuid "eb15b004-256a-4d87-967b-b883b53ebf8c")
 		)
 		(pin "2"
-			(uuid "9a9da30e-4767-4b9e-8405-81eb6de20e08")
+			(uuid "fef9b0aa-8a00-4b69-a02d-bbc0717136bc")
 		)
 		(pin "3"
-			(uuid "8cf4cba6-9796-4909-b23b-fb78f5e5fef3")
+			(uuid "e8493dde-0ca7-4dd5-8f87-a51e739a38f3")
 		)
 		(pin "4"
-			(uuid "0e8d8c84-3a7b-4125-bd3d-8ab32619bca9")
+			(uuid "18111864-1ec8-4ed0-b092-6d186f6c711b")
 		)
 		(pin "5"
-			(uuid "906bf8b4-4bac-4606-9054-a14af8492b28")
+			(uuid "68053f57-74ba-4771-b133-36ff8a87559e")
 		)
 		(pin "6"
-			(uuid "4f6b134f-50cb-40dd-afa8-39b6c9af1570")
+			(uuid "cf3e01c4-305d-495b-884b-f02587a713f2")
 		)
 		(pin "7"
-			(uuid "b6db899c-9c7f-4ed5-9676-39b57209195a")
+			(uuid "86d9094e-e5c0-41f0-ae43-9f23f39782cb")
 		)
 		(pin "8"
-			(uuid "e09ee5ed-29a3-43e2-ba2d-5442ee48873d")
+			(uuid "74fc1832-2acd-475a-a2df-fb5ee1ac51a1")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "U2")
 					(unit 1)
 				)
@@ -4403,7 +4403,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "a33fec6b-efec-4f01-a712-d32fff9adc87")
+		(uuid "478c268b-ac76-4cb3-a219-8ff9cb7f8b5e")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -4413,7 +4413,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "d90f133f-62d3-4846-9ca3-84327b84db39")
+		(uuid "3f41e078-96ab-4d42-92c7-2c10d7d2c616")
 		(property "Reference" "#PWR12"
 			(at 109.22 133.35 270)
 			(hide yes)
@@ -4460,11 +4460,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "8f0a3187-70bd-480b-b3fa-c5ff84a47281")
+			(uuid "9bf65924-712b-4b4c-8178-3dc49a7fb4c8")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR12")
 					(unit 1)
 				)
@@ -4480,7 +4480,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "63e0b57f-c269-4292-ba79-45c5d8c5b375")
+		(uuid "12835339-a74a-43d6-94ae-f3ba13af329f")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -4490,7 +4490,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "726f448e-4c03-49cc-aa90-ad80ee3d9831")
+		(uuid "a1a5ebe5-8dad-49f3-bb1d-4805f987c18f")
 		(property "Reference" "#PWR13"
 			(at 119.38 135.89 90)
 			(hide yes)
@@ -4537,11 +4537,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "f5fcca21-5273-445f-aec7-688d49ead03c")
+			(uuid "3c48bc53-bf5a-41b2-b44b-5de76420d641")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR13")
 					(unit 1)
 				)
@@ -4557,7 +4557,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "dbc5a4b7-3803-4eda-b989-abdcffab1e8f")
+		(uuid "616f281e-a3eb-48f4-8383-ee1c170858e3")
 	)
 	(label "SCL"
 		(at 119.38 138.43 180)
@@ -4567,7 +4567,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "ea85929f-c003-440e-9f85-3d23266b8e18")
+		(uuid "698f0b82-4f15-4fb0-9312-3fac4f2b32fd")
 	)
 	(wire
 		(pts
@@ -4578,7 +4578,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "cbb588a4-1889-471c-89df-5201df8efa27")
+		(uuid "e9ef07f4-6653-42f3-8729-1fb878cce962")
 	)
 	(label "SDA"
 		(at 119.38 140.97 180)
@@ -4588,23 +4588,23 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "4deca80f-8d31-4b19-8535-e3e211d10259")
+		(uuid "b3bd3490-28a7-44a5-9089-2f53ea73bc4e")
 	)
 	(no_connect
 		(at 121.92 143.51)
-		(uuid "0877bf8a-fc4b-48e9-b5a1-5cf43edabeed")
+		(uuid "02c96002-e85a-4152-8b50-9f2e9469a46f")
 	)
 	(no_connect
 		(at 121.92 146.05)
-		(uuid "da594ce8-1d47-4779-93aa-fe42e1de50d5")
+		(uuid "2f63adf7-03a9-4825-8d30-56ae4604c788")
 	)
 	(no_connect
 		(at 121.92 148.59)
-		(uuid "4ce2a3f4-7347-47da-b6f0-bd3e5548502d")
+		(uuid "2f82e924-5fc0-444c-a54b-d72a5a518a96")
 	)
 	(no_connect
 		(at 121.92 151.13)
-		(uuid "104cb205-3a77-466d-9f2e-3feed4e3ddb4")
+		(uuid "ac8fdd88-3409-4579-9660-e234b1f43fa5")
 	)
 	(text "ESP32 pil ile 5V pininden beslenir (3V3 pinine pil bağlama!).\nKarttaki regülatör 3.3 V üretir; 3V3 pini MPU6050yi besler."
 		(exclude_from_sim no)
@@ -4615,7 +4615,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "faf8f12b-8533-4e3a-a902-c7219c72883f")
+		(uuid "a0283395-2f20-40c8-b2de-5c40a160068f")
 	)
 	(text "MOTOR SÜRÜCÜLER (4 kanal, aynı devre)"
 		(exclude_from_sim no)
@@ -4627,7 +4627,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "a079777b-8445-49ab-90f4-731459d8d009")
+		(uuid "3fafcd7d-6dc7-4c31-95ee-ea6a3637b0a9")
 	)
 	(text "Motor 1"
 		(exclude_from_sim no)
@@ -4639,7 +4639,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "e83b5b05-ee27-4409-81d9-f4446ce0dda2")
+		(uuid "6c3a8f25-753f-4703-93db-db356f8344e3")
 	)
 	(symbol
 		(lib_id "Motor:Motor_DC")
@@ -4649,7 +4649,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "3bc2fad3-206f-4084-9e2c-9131d90bc347")
+		(uuid "ff7b1ddb-bb33-4dd2-955a-b069d5eeaac3")
 		(property "Reference" "M1"
 			(at 205.74 67.31 0)
 			(effects
@@ -4668,7 +4668,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm"
+		(property "Footprint" "Connector_Wire:SolderWire-0.15sqmm_1x02_P4mm_D0.5mm_OD1.5mm"
 			(at 200.66 71.12 0)
 			(hide yes)
 			(effects
@@ -4696,14 +4696,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "1c7f7441-7796-45d1-b89a-4b592ba9221d")
+			(uuid "09f925f9-8624-4f7d-93c5-cb56fcee38f2")
 		)
 		(pin "2"
-			(uuid "ab0ef532-0ef3-4c5a-9a42-c207dca89919")
+			(uuid "e482e83d-c6eb-4395-97ca-aa020e4d7c75")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "M1")
 					(unit 1)
 				)
@@ -4719,7 +4719,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "7d1b09e6-7abe-4a16-baab-f4d63f65519c")
+		(uuid "a89a4ce9-6c28-48a3-b164-276e89f5bbba")
 	)
 	(symbol
 		(lib_id "power:+BATT")
@@ -4729,7 +4729,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "c8b639ef-e6c0-4805-86cd-c44536149489")
+		(uuid "f943846b-40ef-48bf-8ee5-bfb18595202c")
 		(property "Reference" "#PWR14"
 			(at 200.66 63.5 0)
 			(hide yes)
@@ -4775,11 +4775,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "723fb21c-c8e9-449d-912e-1484f938da47")
+			(uuid "f7711215-1b49-4f5c-a5bb-aae004480c7b")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR14")
 					(unit 1)
 				)
@@ -4795,7 +4795,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "7f7363fb-c41e-4b20-8b2b-995da81ba84c")
+		(uuid "1742bbae-506e-40b5-9b12-0a617d257b2b")
 	)
 	(label "DRAIN_M1"
 		(at 200.66 81.28 270)
@@ -4805,7 +4805,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "a964530e-e91c-4857-b2b2-392f037ca024")
+		(uuid "449ff096-2e39-4b52-9868-ba54d507cbfa")
 	)
 	(symbol
 		(lib_id "Diode:1N5819")
@@ -4815,7 +4815,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "64886f87-b576-4053-88af-2209625795ae")
+		(uuid "f622ba79-28fb-4706-8a5e-3b6a994cbbe9")
 		(property "Reference" "D1"
 			(at 218.44 67.31 90)
 			(effects
@@ -4825,7 +4825,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1N5819"
+		(property "Value" "B5819W"
 			(at 218.44 69.85 90)
 			(effects
 				(font
@@ -4834,7 +4834,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal"
+		(property "Footprint" "Diode_SMD:D_SOD-123"
 			(at 215.9 71.12 0)
 			(hide yes)
 			(effects
@@ -4862,14 +4862,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "02a3ca9f-1792-44d2-a20b-234c61a1cc33")
+			(uuid "d6d44181-e44d-4e69-a42e-652af74096e9")
 		)
 		(pin "2"
-			(uuid "e0e3f35f-81a4-48a8-b1ee-706997f0822c")
+			(uuid "ee2d7ee3-0723-4e9c-ac8a-aa56a5373467")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "D1")
 					(unit 1)
 				)
@@ -4885,7 +4885,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "63b4d9ed-647a-4584-bb05-6c03549d4c53")
+		(uuid "6929b510-13cc-4eeb-ac4e-446bb768960a")
 	)
 	(symbol
 		(lib_id "power:+BATT")
@@ -4895,7 +4895,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "92042d07-7360-4a9e-a6f1-cf0972b186bc")
+		(uuid "85b58deb-5b62-4bfa-bc6b-6365d95d4066")
 		(property "Reference" "#PWR15"
 			(at 215.9 64.77 0)
 			(hide yes)
@@ -4941,11 +4941,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "4ab9e597-71d3-4129-a0b1-7032a11067f8")
+			(uuid "9d40fbb3-244a-4ed9-82b7-0802d983d27c")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR15")
 					(unit 1)
 				)
@@ -4961,7 +4961,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "adc597b4-1902-4832-b34d-7ab405af5b80")
+		(uuid "72f1221e-db3f-46e9-9757-cf45ccb14eb7")
 	)
 	(label "DRAIN_M1"
 		(at 215.9 77.47 270)
@@ -4971,7 +4971,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "eff69f93-6ea2-41ee-ab23-f6de25b1c157")
+		(uuid "8a03eae8-808e-46fd-b670-ceb993ea0adc")
 	)
 	(symbol
 		(lib_id "Transistor_FET:AO3400A")
@@ -4981,7 +4981,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "185ae080-f975-4b5c-b592-5e7383948c70")
+		(uuid "208984a1-eacb-4e4f-b1ae-e627a5290b78")
 		(property "Reference" "Q1"
 			(at 205.74 101.6 0)
 			(effects
@@ -5028,17 +5028,17 @@
 			)
 		)
 		(pin "1"
-			(uuid "c40a8f1f-8243-40a6-8f85-205096b897a9")
+			(uuid "5158f375-3836-4092-b8b6-500ca5bb306f")
 		)
 		(pin "2"
-			(uuid "d71efe79-e31a-4f53-8689-fef29bf280da")
+			(uuid "4b6908ca-ea0b-4cf4-8716-5d9e2071cf5a")
 		)
 		(pin "3"
-			(uuid "4738019b-0cc0-49d3-a2b8-69f503da46a5")
+			(uuid "5e5f6b13-212f-4ca6-b391-715e616d1854")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "Q1")
 					(unit 1)
 				)
@@ -5054,7 +5054,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "5bb3338e-6382-4aea-99a2-2a31a400d32a")
+		(uuid "de8ad975-d5eb-4327-8a90-8b27cbf5d2de")
 	)
 	(label "GATE_M1"
 		(at 193.04 104.14 180)
@@ -5064,7 +5064,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "b1f12f3e-5838-4593-8891-63a0f9d41b09")
+		(uuid "380adf46-78a5-4b44-81f9-f87af2f0470f")
 	)
 	(wire
 		(pts
@@ -5075,7 +5075,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "ed86cdc3-b7c5-4d0e-b057-4009f0d7d0cb")
+		(uuid "caaeaf38-be2f-4e80-8011-b58d2ce82797")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -5085,7 +5085,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "06d52078-d742-4853-bf18-be50c5bbd4b4")
+		(uuid "49f96e01-0d68-4f5d-8cba-6d22e487f20c")
 		(property "Reference" "#PWR16"
 			(at 203.2 111.76 0)
 			(hide yes)
@@ -5131,11 +5131,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "43190926-52a8-43d6-bd63-0143e08eaefc")
+			(uuid "b43d3c70-6bec-442c-84b1-6c1201c34aaf")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR16")
 					(unit 1)
 				)
@@ -5151,7 +5151,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "ed82f5d3-91d6-4932-a771-98f6a412c6a6")
+		(uuid "d12f7257-8889-48da-9271-d7975c1d790d")
 	)
 	(label "DRAIN_M1"
 		(at 203.2 96.52 90)
@@ -5161,7 +5161,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "c23e29d6-af69-463d-8408-b8fa781c2c08")
+		(uuid "4a9ff2ee-9a3b-4040-b50a-2f0a29554e33")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -5171,7 +5171,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "6bc5a071-c6b1-4b4e-8f26-e432eab076b4")
+		(uuid "4256db0f-ff86-4beb-ad6c-a98f2a08b5f7")
 		(property "Reference" "R1"
 			(at 175.26 116.84 270)
 			(effects
@@ -5218,14 +5218,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "4bdc39cc-35f0-4556-8574-219fd3195133")
+			(uuid "de95544b-275b-4742-a431-e69a5abf394b")
 		)
 		(pin "2"
-			(uuid "aac733f8-9e95-4650-9c2b-0e770e81f0c7")
+			(uuid "f27b0ff2-d432-41e0-bc61-93ead86c2d2c")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "R1")
 					(unit 1)
 				)
@@ -5241,7 +5241,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "74b79052-32d4-4ce5-a81b-c6796bdd3caf")
+		(uuid "e1eadd4a-751e-4890-983b-5f5b27450c70")
 	)
 	(label "PWM_M1"
 		(at 171.45 124.46 180)
@@ -5251,7 +5251,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "00a3002c-39d1-4446-abd8-18c52ef007eb")
+		(uuid "f1ff6106-26ae-4da1-adf0-092fdfaeb5c6")
 	)
 	(wire
 		(pts
@@ -5262,7 +5262,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "130a51f6-ec8b-4853-86b7-fd501193775f")
+		(uuid "848852d5-b21d-4881-b5c3-adb0d8a002d6")
 	)
 	(label "GATE_M1"
 		(at 184.15 124.46 0)
@@ -5272,7 +5272,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "0e493d8d-bdcd-418c-9982-170d27a87864")
+		(uuid "603e1bfa-f32d-469d-bc01-10fe69a602a4")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -5282,7 +5282,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0c0d9074-5291-4862-b8e1-8aa0b5834538")
+		(uuid "4c7547c3-ff86-4ac8-9df8-9edd85a5b95a")
 		(property "Reference" "R2"
 			(at 201.93 128.27 0)
 			(effects
@@ -5329,14 +5329,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "5da2dab3-1225-4ad2-ba72-07d3d189e73a")
+			(uuid "d4a597e8-ea41-4e22-9058-8603f7ee9c7d")
 		)
 		(pin "2"
-			(uuid "9e649405-a0c6-4455-a201-733ac2d4ac8c")
+			(uuid "96e2cddb-b37f-4908-a912-7cf1d067af2f")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "R2")
 					(unit 1)
 				)
@@ -5352,7 +5352,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "8805736c-1b7b-435f-8bd5-bbaa99666c59")
+		(uuid "4446296d-dcad-4666-8bca-7a4b19feadfb")
 	)
 	(label "GATE_M1"
 		(at 198.12 123.19 90)
@@ -5362,7 +5362,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "1b58685d-b104-4c25-a77c-d9171b02447f")
+		(uuid "99dd7dd5-fe75-4d1d-86ab-ca18b1706f56")
 	)
 	(wire
 		(pts
@@ -5373,7 +5373,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "5abfca3f-be12-41f5-863f-88645936e3ad")
+		(uuid "78417a63-74c7-464c-aa85-50183fcf5b50")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -5383,7 +5383,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "7b7581e4-a5b5-46ab-ba3c-4b7259d539b7")
+		(uuid "e780c9bd-96df-4a40-959e-7ccc425f435b")
 		(property "Reference" "#PWR17"
 			(at 198.12 135.89 0)
 			(hide yes)
@@ -5429,11 +5429,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "c03a47d5-8e6b-4c5f-bf4f-18ce070c0636")
+			(uuid "e0833052-7f52-42e2-9920-6866242d3de0")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR17")
 					(unit 1)
 				)
@@ -5450,7 +5450,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "be240491-e2da-40aa-ad19-a763f5863030")
+		(uuid "aabe2006-cb8e-4111-aead-43c197f42cbf")
 	)
 	(symbol
 		(lib_id "Motor:Motor_DC")
@@ -5460,7 +5460,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e9870b9e-bffc-42c0-b04f-3f02dc90d82c")
+		(uuid "6c3dfd5d-9875-4ce5-bef8-483629ea8685")
 		(property "Reference" "M2"
 			(at 256.53999999999996 67.31 0)
 			(effects
@@ -5479,7 +5479,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm"
+		(property "Footprint" "Connector_Wire:SolderWire-0.15sqmm_1x02_P4mm_D0.5mm_OD1.5mm"
 			(at 251.45999999999998 71.12 0)
 			(hide yes)
 			(effects
@@ -5507,14 +5507,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "af76ddd8-45a8-422a-a449-031c7837448e")
+			(uuid "99eaaa40-cd15-4aa3-a478-dba9e224c1c7")
 		)
 		(pin "2"
-			(uuid "cd50d249-3142-4c82-baa1-6b4404871864")
+			(uuid "f86b2e6b-775b-489b-82c2-20bcfc82e0aa")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "M2")
 					(unit 1)
 				)
@@ -5530,7 +5530,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "31910995-e8b8-45b1-bbb2-675e6e066a45")
+		(uuid "1d05114b-a674-454f-898b-5e458859054a")
 	)
 	(symbol
 		(lib_id "power:+BATT")
@@ -5540,7 +5540,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "065a6c50-43ca-44b5-9d20-8ce9f3d70dbb")
+		(uuid "519a6a36-f2ac-44cf-ab2a-79f0cd2d39da")
 		(property "Reference" "#PWR18"
 			(at 251.46 63.5 0)
 			(hide yes)
@@ -5586,11 +5586,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "69c1df35-b4fa-44ff-9e57-b6a5db3ca1c4")
+			(uuid "85535a0d-4536-458b-afda-c684e4d2944b")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR18")
 					(unit 1)
 				)
@@ -5606,7 +5606,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "e7e842a6-7cf2-4d5e-b7cc-a068c173c042")
+		(uuid "29c82430-16f4-4232-8676-e1279f20a154")
 	)
 	(label "DRAIN_M2"
 		(at 251.46 81.28 270)
@@ -5616,7 +5616,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "ead675ae-a9f1-48a7-9819-64706f0846d9")
+		(uuid "aea77122-43e2-4549-9005-b5db0919401f")
 	)
 	(symbol
 		(lib_id "Diode:1N5819")
@@ -5626,7 +5626,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "10a61729-c26f-47f0-927c-a99cac2310c3")
+		(uuid "87d1b475-d35b-4c49-af2d-f61cfcd888b3")
 		(property "Reference" "D2"
 			(at 269.24 67.31 90)
 			(effects
@@ -5636,7 +5636,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1N5819"
+		(property "Value" "B5819W"
 			(at 269.24 69.85 90)
 			(effects
 				(font
@@ -5645,7 +5645,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal"
+		(property "Footprint" "Diode_SMD:D_SOD-123"
 			(at 266.7 71.12 0)
 			(hide yes)
 			(effects
@@ -5673,14 +5673,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "d2cc823b-7a69-4fc9-9124-3c286ac9f84a")
+			(uuid "0b3240ef-9bb2-4031-a924-0205a60c318b")
 		)
 		(pin "2"
-			(uuid "4575ff32-bbe9-4785-b903-39cd1f084a2d")
+			(uuid "4d43ec64-5b2c-4387-a8cc-1c1de09a261b")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "D2")
 					(unit 1)
 				)
@@ -5696,7 +5696,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "bd218f49-7108-48d5-be0a-b536e710fe6f")
+		(uuid "646e6711-35e8-44d1-9346-8484fa4aaf48")
 	)
 	(symbol
 		(lib_id "power:+BATT")
@@ -5706,7 +5706,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "4631e2c3-08b3-4b85-b837-e09f2a772e6f")
+		(uuid "c883fb58-bfa6-4668-8bc9-27d8968d26a5")
 		(property "Reference" "#PWR19"
 			(at 266.7 64.77 0)
 			(hide yes)
@@ -5752,11 +5752,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "d214f5bb-9198-417e-aee1-a966a468e41d")
+			(uuid "fb08332a-738d-4e4e-b7df-791abcd2c980")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR19")
 					(unit 1)
 				)
@@ -5772,7 +5772,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "b2abf1fa-e469-46cc-94a4-6a0e4d936959")
+		(uuid "73d42b07-a720-4f18-b58b-534fa7ddd82c")
 	)
 	(label "DRAIN_M2"
 		(at 266.7 77.47 270)
@@ -5782,7 +5782,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "7eba2e44-89b6-4e63-a88d-51809cd09ad8")
+		(uuid "3acdf222-b3e2-4302-9c80-d27b1e7a9a0e")
 	)
 	(symbol
 		(lib_id "Transistor_FET:AO3400A")
@@ -5792,7 +5792,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "adebeebe-7fb3-4989-8083-d84c99505f11")
+		(uuid "b2449183-163a-40aa-b5dc-69a025de6c1f")
 		(property "Reference" "Q2"
 			(at 256.53999999999996 101.6 0)
 			(effects
@@ -5839,17 +5839,17 @@
 			)
 		)
 		(pin "1"
-			(uuid "0dd55caa-8562-45b4-9fbf-c6184433eee0")
+			(uuid "aee44ed2-6c25-41a7-96a0-8f6874ef96b2")
 		)
 		(pin "2"
-			(uuid "c9d558ff-9d10-418e-a6c3-87831b26cb32")
+			(uuid "0d0102a7-86fa-421e-a41d-e51f351ba035")
 		)
 		(pin "3"
-			(uuid "ae9d74bb-dd6c-4f39-8a9a-ccc972071691")
+			(uuid "09c5500c-295b-46de-a119-6c68897c77bf")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "Q2")
 					(unit 1)
 				)
@@ -5865,7 +5865,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "7f6a75d2-9663-402e-a14e-925f95444bfc")
+		(uuid "43df28c2-d3c3-449a-a083-fb4284b0c71a")
 	)
 	(label "GATE_M2"
 		(at 243.84 104.14 180)
@@ -5875,7 +5875,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "3f37562c-e0d6-4a59-8739-7fea75fc6e00")
+		(uuid "c59fbe4f-5a6f-4880-a466-5140524a4ddf")
 	)
 	(wire
 		(pts
@@ -5886,7 +5886,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "4dc49733-232d-4539-8fc5-4061cc69b3c9")
+		(uuid "f6ad9f5f-9957-4e59-9866-5c17ef482ed7")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -5896,7 +5896,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "d64cbef2-fdd2-4281-8c59-ba7a0e054731")
+		(uuid "b2d4b807-6541-47f0-8dd5-7ba0e9a71eb8")
 		(property "Reference" "#PWR20"
 			(at 254.0 111.76 0)
 			(hide yes)
@@ -5942,11 +5942,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "73149dd5-6b6d-474f-9f15-125ea902dd5b")
+			(uuid "04204961-1257-4ccf-98a9-f09634f5b01b")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR20")
 					(unit 1)
 				)
@@ -5962,7 +5962,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "9bd64362-def9-4372-b4e3-7493d28e98ef")
+		(uuid "bda1344d-2ea7-4a4b-b7dd-970630f3eb62")
 	)
 	(label "DRAIN_M2"
 		(at 254.0 96.52 90)
@@ -5972,7 +5972,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "843dbd45-47c4-4e16-8496-067fade89ccb")
+		(uuid "19ab68a2-64f5-4bdc-97b5-3ac1c9d7728e")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -5982,7 +5982,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "219e0406-533c-4150-bfba-a8d6eb5a8920")
+		(uuid "9b585e93-4793-4f5e-8561-5bab97edf0a4")
 		(property "Reference" "R3"
 			(at 226.05999999999997 116.84 270)
 			(effects
@@ -6029,14 +6029,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "4d3b3476-a213-485f-aab9-fd482fd363c1")
+			(uuid "e88a36f5-04b3-41e6-b7dc-bbc91999b909")
 		)
 		(pin "2"
-			(uuid "bedd6d62-409e-4ec3-9a0b-a69ad037c2e7")
+			(uuid "4ea6e29f-eab1-4898-ad0c-7fd80d867bc9")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "R3")
 					(unit 1)
 				)
@@ -6052,7 +6052,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "6b7affc1-aa30-4e4a-9145-e9aad93c2f46")
+		(uuid "17a2a71d-0f07-4289-b776-e4eb7808b85e")
 	)
 	(label "PWM_M2"
 		(at 222.25 124.46 180)
@@ -6062,7 +6062,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "872f1640-578c-4776-ad4f-8ff58ecb9f58")
+		(uuid "31aedb69-be30-4c2c-83a7-b5cb734abb8a")
 	)
 	(wire
 		(pts
@@ -6073,7 +6073,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "dc878f9d-7644-4780-9ec1-6b8510a1b838")
+		(uuid "761a0f0a-dd56-4bfd-8967-ffdf7ce22108")
 	)
 	(label "GATE_M2"
 		(at 234.95 124.46 0)
@@ -6083,7 +6083,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "9bfb1ecf-f6e2-4dd7-94d4-10057282dbd0")
+		(uuid "69777f22-e54b-457c-a1a5-215e3980aad2")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -6093,7 +6093,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0156d2d7-e045-4b0c-925d-a0cf5fbdf45f")
+		(uuid "8ef72522-6632-48e2-973c-868f794b2732")
 		(property "Reference" "R4"
 			(at 252.73 128.27 0)
 			(effects
@@ -6140,14 +6140,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "4b1f67ed-449e-4f47-add4-3770d9a62516")
+			(uuid "adb4c003-4132-4f5f-863f-1daf1676cfa7")
 		)
 		(pin "2"
-			(uuid "3807aaad-9317-4810-8c3d-06a0dafcef8b")
+			(uuid "0ff9e341-6bd9-4e92-8028-20f01aa59270")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "R4")
 					(unit 1)
 				)
@@ -6163,7 +6163,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "af2c9e6b-856d-4f00-a74c-2c379c65f5b7")
+		(uuid "21a5418b-9a16-4a56-a4ea-b302b1d0129e")
 	)
 	(label "GATE_M2"
 		(at 248.92 123.19 90)
@@ -6173,7 +6173,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "a2042e94-141d-4d24-9532-756ccdf4d6d4")
+		(uuid "cc9ab112-78bf-4440-835a-cf27f300667b")
 	)
 	(wire
 		(pts
@@ -6184,7 +6184,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "ee432205-e2ed-40b1-aa23-de9159a84aad")
+		(uuid "5c127966-4514-45ce-adf4-6f649c130407")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -6194,7 +6194,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "816767a1-3aa3-45f7-8509-5e3114792435")
+		(uuid "c2791046-9257-457c-bd51-c6ea5a5e438a")
 		(property "Reference" "#PWR21"
 			(at 248.92 135.89 0)
 			(hide yes)
@@ -6240,11 +6240,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "0d8dc1de-c1ca-4930-aa91-ac64a0713d1e")
+			(uuid "9589d03b-ce30-4edc-bba0-3495f3f8f105")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR21")
 					(unit 1)
 				)
@@ -6261,7 +6261,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "fbe9cb22-414b-45e5-b4fd-896b36d70a3b")
+		(uuid "ef7b0017-24bf-40cf-a53a-1e9812f88053")
 	)
 	(symbol
 		(lib_id "Motor:Motor_DC")
@@ -6271,7 +6271,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "edd47483-6f83-4c9e-8fc2-c265fe6043b9")
+		(uuid "df14f0d6-1f74-437d-943b-e3953c420b78")
 		(property "Reference" "M3"
 			(at 307.34 67.31 0)
 			(effects
@@ -6290,7 +6290,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm"
+		(property "Footprint" "Connector_Wire:SolderWire-0.15sqmm_1x02_P4mm_D0.5mm_OD1.5mm"
 			(at 302.26 71.12 0)
 			(hide yes)
 			(effects
@@ -6318,14 +6318,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "b6720a32-b97e-4d49-a0c1-2f483f34868b")
+			(uuid "2df02b1f-d20e-4910-8071-f0fda7cb124b")
 		)
 		(pin "2"
-			(uuid "a20dfa55-e35c-4dd1-bbdc-fe1c6d1cba5b")
+			(uuid "98eb7e1e-9cc1-4a8f-a011-8015e30f33f2")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "M3")
 					(unit 1)
 				)
@@ -6341,7 +6341,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "7f30f3d3-0c8a-4d18-bcdc-22b350d0706e")
+		(uuid "155e9bfc-69f1-477a-96ba-349532ff7073")
 	)
 	(symbol
 		(lib_id "power:+BATT")
@@ -6351,7 +6351,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "e30f5bd9-94ae-4acd-94d1-374976c46815")
+		(uuid "41415cfd-71b5-4dc0-a5be-64fac4149b06")
 		(property "Reference" "#PWR22"
 			(at 302.26 63.5 0)
 			(hide yes)
@@ -6397,11 +6397,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "c6eb3b26-f56b-45e0-a6dd-7655bb92987c")
+			(uuid "fffa3456-10e3-495e-b9f5-c483cf6f2aaa")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR22")
 					(unit 1)
 				)
@@ -6417,7 +6417,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "5794849f-3d1c-4ea6-852d-f9425c8c8dd2")
+		(uuid "f1e218ab-8dbc-452f-bc65-263490eb2638")
 	)
 	(label "DRAIN_M3"
 		(at 302.26 81.28 270)
@@ -6427,7 +6427,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "6f973b13-f207-493f-8763-1c84b77faa05")
+		(uuid "bcea4826-c016-4809-b18e-dea65f90cb2a")
 	)
 	(symbol
 		(lib_id "Diode:1N5819")
@@ -6437,7 +6437,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "3ac9290b-c263-4db5-b499-246b72348f25")
+		(uuid "79e12f20-71f2-4319-91af-cf4bb502509d")
 		(property "Reference" "D3"
 			(at 320.03999999999996 67.31 90)
 			(effects
@@ -6447,7 +6447,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1N5819"
+		(property "Value" "B5819W"
 			(at 320.03999999999996 69.85 90)
 			(effects
 				(font
@@ -6456,7 +6456,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal"
+		(property "Footprint" "Diode_SMD:D_SOD-123"
 			(at 317.5 71.12 0)
 			(hide yes)
 			(effects
@@ -6484,14 +6484,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "23357c53-6007-4b83-b9ea-0db48da294f5")
+			(uuid "98764670-bbc8-4e7e-8c9b-20fd2a842d37")
 		)
 		(pin "2"
-			(uuid "48bfa0ff-2eed-4718-a902-489b9abe3096")
+			(uuid "506df405-dde9-42a0-a511-0d00b9c230f2")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "D3")
 					(unit 1)
 				)
@@ -6507,7 +6507,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "27ddb4bd-48a2-45bf-a15b-ea8916df0c96")
+		(uuid "e2694ec1-7f28-4e80-ad9a-541764c61787")
 	)
 	(symbol
 		(lib_id "power:+BATT")
@@ -6517,7 +6517,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "416436ae-7040-47a9-b8d9-70be7fb5ebc5")
+		(uuid "64033ac4-d772-4d9b-98d0-3919bd29a6f9")
 		(property "Reference" "#PWR23"
 			(at 317.5 64.77 0)
 			(hide yes)
@@ -6563,11 +6563,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "557b44ca-198e-4dd7-b5db-ca8c9dd268f9")
+			(uuid "97105882-7813-461d-9506-ba8f1910a1f0")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR23")
 					(unit 1)
 				)
@@ -6583,7 +6583,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "15fd33ec-1a3f-4a76-ad13-c35bbe8bb826")
+		(uuid "252519c0-4c00-4cea-af0c-f08f579e21ca")
 	)
 	(label "DRAIN_M3"
 		(at 317.5 77.47 270)
@@ -6593,7 +6593,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "f01dd956-c236-477a-85bb-4cbd075a804d")
+		(uuid "462b9944-8af0-4935-8cdc-c1cdc68f82aa")
 	)
 	(symbol
 		(lib_id "Transistor_FET:AO3400A")
@@ -6603,7 +6603,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "153ad50d-91e3-4161-b256-d8aca4e17a52")
+		(uuid "d051317b-1692-488c-82ff-e2112a7223d9")
 		(property "Reference" "Q3"
 			(at 307.34 101.6 0)
 			(effects
@@ -6650,17 +6650,17 @@
 			)
 		)
 		(pin "1"
-			(uuid "a5d0a3dd-0fc5-47c2-a058-6e017acf4c0e")
+			(uuid "98cb4acb-a3b7-4eeb-a0d2-0e62bd1d1b5d")
 		)
 		(pin "2"
-			(uuid "c0f84228-cc60-411a-89b2-bb66482973cb")
+			(uuid "b3f1aaf0-c6b7-4b09-83c9-2573baea1e02")
 		)
 		(pin "3"
-			(uuid "7b8248f2-d295-4355-888b-8797e7e777a4")
+			(uuid "56618b52-5670-489c-8aae-4d468bc5d4e7")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "Q3")
 					(unit 1)
 				)
@@ -6676,7 +6676,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "7fb1db2a-5f68-4c61-9551-636d3181e9b4")
+		(uuid "c0d005fb-f4b5-45e9-98c9-a4a1e0ec8d5a")
 	)
 	(label "GATE_M3"
 		(at 294.64 104.14 180)
@@ -6686,7 +6686,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "57112c21-b10c-441b-8e66-6ec6554cca1c")
+		(uuid "7074fa35-dbcd-4919-a1d1-bc393c3045bc")
 	)
 	(wire
 		(pts
@@ -6697,7 +6697,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "a437ba4b-9c9b-491b-8c3d-f86f9472a2ca")
+		(uuid "1ab6cb6e-7dbf-4449-aafb-fab0130488fc")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -6707,7 +6707,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "2a3e0a1e-9502-4de6-9021-ca9c8e110b92")
+		(uuid "c83b5a6c-522f-498f-8bfa-71acc0103f97")
 		(property "Reference" "#PWR24"
 			(at 304.8 111.76 0)
 			(hide yes)
@@ -6753,11 +6753,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "18ca2a9a-2589-4724-8501-c6f198397149")
+			(uuid "1b092451-322c-406e-9069-a4be4b94f352")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR24")
 					(unit 1)
 				)
@@ -6773,7 +6773,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "f6222354-1653-4df4-8453-a8de972750b8")
+		(uuid "50395c8d-98d0-4b36-9817-666cd64e01b6")
 	)
 	(label "DRAIN_M3"
 		(at 304.8 96.52 90)
@@ -6783,7 +6783,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "11f56806-92c3-4f03-938a-93e8173267c0")
+		(uuid "7a6959ea-ad9e-4932-b35e-6838027fdabc")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -6793,7 +6793,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "3abb412a-958a-4e61-a017-bf94745ebf30")
+		(uuid "fb749ca2-6323-48fc-8174-e5f4d4ae0306")
 		(property "Reference" "R5"
 			(at 276.86 116.84 270)
 			(effects
@@ -6840,14 +6840,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "45d02789-eb17-4847-833e-331533b2deb1")
+			(uuid "34dcb869-af0c-4cea-9922-262f58a66b8e")
 		)
 		(pin "2"
-			(uuid "b0b03a9d-fb32-4009-8388-834ec2ca6bdf")
+			(uuid "a2e79861-9ed3-4c82-bded-9eac685fde30")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "R5")
 					(unit 1)
 				)
@@ -6863,7 +6863,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "dfb6936e-ff60-451c-b8a6-540f3d818b33")
+		(uuid "d56ebc04-4f52-4636-927a-6f465cddee31")
 	)
 	(label "PWM_M3"
 		(at 273.05 124.46 180)
@@ -6873,7 +6873,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "10c7c4da-2114-49dd-9183-deb165414e40")
+		(uuid "fe745ff0-08b0-4741-a76c-b2afcae6978e")
 	)
 	(wire
 		(pts
@@ -6884,7 +6884,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "f67f6231-bdbd-4478-96d0-db55a4b923e8")
+		(uuid "8a87e43a-8a25-420b-9e0d-a1e2f655f7f3")
 	)
 	(label "GATE_M3"
 		(at 285.75 124.46 0)
@@ -6894,7 +6894,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "e0e5a088-11c7-4477-a30f-cf8ef343469e")
+		(uuid "1b7a0e15-680f-4ec1-aa2e-1a8061cfe718")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -6904,7 +6904,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1418cf5f-82b3-48c1-bf12-af08911f428a")
+		(uuid "13ec0634-f4f3-4e34-ae77-ed2411f090b8")
 		(property "Reference" "R6"
 			(at 303.53 128.27 0)
 			(effects
@@ -6951,14 +6951,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "d5c19ce6-d900-4fe6-85a1-3662e5e27604")
+			(uuid "3a9a5254-f6e9-445e-a547-f19b52e5d87d")
 		)
 		(pin "2"
-			(uuid "7eb0a6a6-2734-49bb-9dd6-3594d37a51bb")
+			(uuid "b1b6755e-3a77-4e3d-9bab-acc28d28b200")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "R6")
 					(unit 1)
 				)
@@ -6974,7 +6974,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "8a053d87-0c16-4164-af33-c67d8fb5940c")
+		(uuid "da86d67a-8616-453c-a5a3-32c28fc9caa7")
 	)
 	(label "GATE_M3"
 		(at 299.72 123.19 90)
@@ -6984,7 +6984,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "b04d24c5-191e-4943-97ee-98f0c7634f01")
+		(uuid "5082cffb-94c7-44d7-8ac5-4daff90904b8")
 	)
 	(wire
 		(pts
@@ -6995,7 +6995,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "6d4b413e-cf46-48cb-a9c1-e93fe3285348")
+		(uuid "3c1b6ddc-5ece-4cd9-99fc-23de8ece3e46")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -7005,7 +7005,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "9c40be9f-eeb2-4bcc-ad76-94e2804da1b7")
+		(uuid "ea9f4f67-1e30-4169-a4b7-80b4477c7df4")
 		(property "Reference" "#PWR25"
 			(at 299.72 135.89 0)
 			(hide yes)
@@ -7051,11 +7051,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "518f32bf-d751-49ef-8d6f-a0e01ab2677b")
+			(uuid "458225c0-a082-42e4-b30a-4e77cfc72715")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR25")
 					(unit 1)
 				)
@@ -7072,7 +7072,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "1a2fb6d5-c26b-49fd-b418-f13adf2caf8e")
+		(uuid "b0eec7ea-d58a-4329-9147-634e9ac43e3c")
 	)
 	(symbol
 		(lib_id "Motor:Motor_DC")
@@ -7082,7 +7082,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "ea8a239a-1d47-45f8-852c-40481fabf279")
+		(uuid "02a79f92-6b9f-4c72-903f-3033083c6757")
 		(property "Reference" "M4"
 			(at 358.13999999999993 67.31 0)
 			(effects
@@ -7101,7 +7101,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm"
+		(property "Footprint" "Connector_Wire:SolderWire-0.15sqmm_1x02_P4mm_D0.5mm_OD1.5mm"
 			(at 353.05999999999995 71.12 0)
 			(hide yes)
 			(effects
@@ -7129,14 +7129,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "57214bd4-e021-4915-bcfd-f3ef8277edf7")
+			(uuid "2b41e83f-6683-4ddc-b980-4b55b89feae5")
 		)
 		(pin "2"
-			(uuid "bb5c5c8b-1793-4a18-a57b-a409b2c08b44")
+			(uuid "ad4de109-7775-48a9-ba04-0e05767058c4")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "M4")
 					(unit 1)
 				)
@@ -7152,7 +7152,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "8d0109f7-06a4-48a4-9767-93b580c498eb")
+		(uuid "2388172f-a5e5-4bf0-83ec-90dc2d57f906")
 	)
 	(symbol
 		(lib_id "power:+BATT")
@@ -7162,7 +7162,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "106e8f68-17df-4e8b-b294-21266d1aae54")
+		(uuid "ab39197f-c8d5-4006-8bb0-e2c80ecf43ca")
 		(property "Reference" "#PWR26"
 			(at 353.06 63.5 0)
 			(hide yes)
@@ -7208,11 +7208,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "ea1924fb-f1aa-48c4-bd84-6fbd404e7f76")
+			(uuid "9f3f062a-a11e-4b01-9435-1e01189b9226")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR26")
 					(unit 1)
 				)
@@ -7228,7 +7228,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "8af8926e-867a-433d-9f2d-dec76a047afa")
+		(uuid "f97ee788-6b49-4a06-a124-13f8269c1ba4")
 	)
 	(label "DRAIN_M4"
 		(at 353.06 81.28 270)
@@ -7238,7 +7238,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "32c71d51-8022-42d6-a08c-e4f3f6341127")
+		(uuid "6f0df4be-f920-4353-b173-9528e159a834")
 	)
 	(symbol
 		(lib_id "Diode:1N5819")
@@ -7248,7 +7248,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "5b239321-9e5c-4938-b259-b1447c3e5b6f")
+		(uuid "5d1d938f-f92f-4902-a16d-ae2c81aa4d55")
 		(property "Reference" "D4"
 			(at 370.8399999999999 67.31 90)
 			(effects
@@ -7258,7 +7258,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1N5819"
+		(property "Value" "B5819W"
 			(at 370.8399999999999 69.85 90)
 			(effects
 				(font
@@ -7267,7 +7267,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal"
+		(property "Footprint" "Diode_SMD:D_SOD-123"
 			(at 368.29999999999995 71.12 0)
 			(hide yes)
 			(effects
@@ -7295,14 +7295,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "adc80c2e-838b-4309-ab18-4c9c4ccfb5d7")
+			(uuid "15af426c-f9ce-48d3-a5e1-a563b1e409ba")
 		)
 		(pin "2"
-			(uuid "6b4da643-cdd1-4cb1-9036-02b5c1adb08c")
+			(uuid "d0f1f82d-3b8c-4c9c-a127-63db88199a8d")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "D4")
 					(unit 1)
 				)
@@ -7318,7 +7318,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "1c8ad532-3985-4177-8165-2ea4fd486fa2")
+		(uuid "f39a53c8-0522-4143-b02d-947a8c231a02")
 	)
 	(symbol
 		(lib_id "power:+BATT")
@@ -7328,7 +7328,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "4ffd9f57-7dfd-48fe-9e5a-6e5649401eef")
+		(uuid "02a217ab-3bf1-4538-9eb2-00547fb4a75d")
 		(property "Reference" "#PWR27"
 			(at 368.3 64.77 0)
 			(hide yes)
@@ -7374,11 +7374,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "40640d36-76da-4490-978b-d833dcf54f66")
+			(uuid "d1e12f58-c21e-49f7-9273-18f8e2ad4ab8")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR27")
 					(unit 1)
 				)
@@ -7394,7 +7394,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "78c73786-4463-46fc-abe4-90c9fb542ddf")
+		(uuid "f12c1044-0236-4941-adbc-09511faeed65")
 	)
 	(label "DRAIN_M4"
 		(at 368.3 77.47 270)
@@ -7404,7 +7404,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "77f0b139-0dc3-47ce-8411-83445cd58131")
+		(uuid "b088747e-dcaa-49e9-925d-268405dca4f5")
 	)
 	(symbol
 		(lib_id "Transistor_FET:AO3400A")
@@ -7414,7 +7414,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "54baf8d8-0476-43eb-a518-b9e27b3ebb65")
+		(uuid "0cb8c00d-dcea-4992-a398-2c948922b469")
 		(property "Reference" "Q4"
 			(at 358.13999999999993 101.6 0)
 			(effects
@@ -7461,17 +7461,17 @@
 			)
 		)
 		(pin "1"
-			(uuid "95390cee-caf3-491a-911a-3fa356393b87")
+			(uuid "f0b1893a-9949-431b-aa44-d67a10e84b3d")
 		)
 		(pin "2"
-			(uuid "c94c3e7f-011d-443d-8cd5-1cdffe8e7a63")
+			(uuid "42500a32-e9cf-4881-ac83-7b87982601d7")
 		)
 		(pin "3"
-			(uuid "a31bd0f7-94d9-4bf1-8d9b-34ad1b7cb0ef")
+			(uuid "cd68c9d6-a75a-413c-a553-c27aed91fec1")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "Q4")
 					(unit 1)
 				)
@@ -7487,7 +7487,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "dabe79d7-6e49-4179-a990-c91c476d1d98")
+		(uuid "1f8cd067-4e4c-4035-b689-63f96c18ae6d")
 	)
 	(label "GATE_M4"
 		(at 345.44 104.14 180)
@@ -7497,7 +7497,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "8d969c66-a041-4f99-8807-853e6cb7fb42")
+		(uuid "5c058871-a807-408b-9f9e-de0efdedd313")
 	)
 	(wire
 		(pts
@@ -7508,7 +7508,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "9772ca26-653f-4424-91cf-518ad2c55db1")
+		(uuid "39c15b1f-144f-44b0-95b9-8557b760cf8f")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -7518,7 +7518,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "ab7a5c40-3a78-47cb-b8e4-e042bc799885")
+		(uuid "a73cd14a-96fa-4c7f-aaad-1843e5901259")
 		(property "Reference" "#PWR28"
 			(at 355.6 111.76 0)
 			(hide yes)
@@ -7564,11 +7564,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "f6908038-fdbc-410d-a60b-e37ca1e5cdbe")
+			(uuid "c1310090-d5ad-4d93-b0ab-c6222e948047")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR28")
 					(unit 1)
 				)
@@ -7584,7 +7584,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "4ded97b1-965f-4ed4-8393-c1fc540ab38b")
+		(uuid "9b417cb0-699d-4078-83d9-d6e56aa150bf")
 	)
 	(label "DRAIN_M4"
 		(at 355.6 96.52 90)
@@ -7594,7 +7594,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "58422424-6dd0-459b-8ac2-3f66effa66bb")
+		(uuid "1660ff7a-acde-4b95-afa1-aea3b5b62e17")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -7604,7 +7604,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "cbd2fa97-c4e8-4a12-aea6-e8c8fd368fca")
+		(uuid "242a9519-1ee5-4a59-ab3e-78396ad5a2b4")
 		(property "Reference" "R7"
 			(at 327.65999999999997 116.84 270)
 			(effects
@@ -7651,14 +7651,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "071c67d5-f3b3-46b1-bede-946fc0fec007")
+			(uuid "79f65377-982c-4349-93df-dfebae909969")
 		)
 		(pin "2"
-			(uuid "3ea50905-07e6-4314-82ea-7e25575f1090")
+			(uuid "6b5ed872-8a9d-437f-bac3-079cd48abd9c")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "R7")
 					(unit 1)
 				)
@@ -7674,7 +7674,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "67f94489-ca79-4577-826a-9dc36968cd35")
+		(uuid "f6b725f9-4754-4278-bbb5-34dd708f7e28")
 	)
 	(label "PWM_M4"
 		(at 323.85 124.46 180)
@@ -7684,7 +7684,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "3ad662f9-13e0-430b-b45e-5f79c01eb5dc")
+		(uuid "76bdc549-4b34-44fd-9c58-2d41775f3ffc")
 	)
 	(wire
 		(pts
@@ -7695,7 +7695,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "178d30f6-05e5-4375-98ca-46621c0ae210")
+		(uuid "656b0e4e-23c4-44b4-97f2-202efc109ab0")
 	)
 	(label "GATE_M4"
 		(at 336.55 124.46 0)
@@ -7705,7 +7705,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "d6a3ac8c-31c3-4c1a-9e8a-5e65990f71c1")
+		(uuid "73cf02f3-e7ef-4010-ab3a-9b9570d1d588")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -7715,7 +7715,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4d68fd98-1681-4d1c-a3bb-088093c32875")
+		(uuid "609c239a-c9db-4085-bedb-1ecd6234a032")
 		(property "Reference" "R8"
 			(at 354.3299999999999 128.27 0)
 			(effects
@@ -7762,14 +7762,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "687915c0-d9f3-4aa6-8394-f7ba340a43d2")
+			(uuid "fe4494b2-e6b4-478e-8a07-56b4faa2de60")
 		)
 		(pin "2"
-			(uuid "2a8fcfcd-b07f-4d62-8e11-899a8fdae695")
+			(uuid "c50cbb2e-06cd-4067-9d75-3f0a22fb6893")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "R8")
 					(unit 1)
 				)
@@ -7785,7 +7785,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "346d3b42-371e-4a3d-bb77-7a6d9ee8f742")
+		(uuid "1b3f9b06-610f-4ede-a127-7096bf7187f4")
 	)
 	(label "GATE_M4"
 		(at 350.52 123.19 90)
@@ -7795,7 +7795,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "bfefffcc-9098-40bb-bd87-e31f363cc367")
+		(uuid "288912a7-52a3-4011-9e95-faf844ae66c3")
 	)
 	(wire
 		(pts
@@ -7806,7 +7806,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "6adc5bc2-cc94-4fbf-97e2-43fad5ec4418")
+		(uuid "de1b84db-3684-43e4-92bb-ea376f79ade9")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -7816,7 +7816,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "dcd06ae2-2a41-4583-b4c6-f61a592ab5b0")
+		(uuid "4e5e4bd3-88f7-4ba8-b6d4-07f4fa485957")
 		(property "Reference" "#PWR29"
 			(at 350.52 135.89 0)
 			(hide yes)
@@ -7862,11 +7862,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "6ff53507-f217-4fc2-bbfb-b854883cd25f")
+			(uuid "b35b1238-a07c-4380-b99c-200d80c858bb")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR29")
 					(unit 1)
 				)
@@ -7882,9 +7882,9 @@
 			)
 			(justify left top)
 		)
-		(uuid "8e71ff66-43d5-40eb-9be9-519b510ef3c3")
+		(uuid "4838d0b7-d37f-4e9e-b678-dcd3eaf38c44")
 	)
-	(text "NOTLAR\n1) SuperMini pin sırası satıcıya göre değişebilir: kartın arkasındaki yazıyla karşılaştır.\n2) ARM ve failsafe (paket ~300 ms gelmezse motor kes) yazılımdadır, eldivenden gelir.\n3) Motor akımı henüz ölçülmedi: AO3400A (5.7 A) ve 1N5819 (1 A sürekli) seçimi ölçümle doğrulanmalı.\n4) Bu şema bilgisayarla üretildi: her bağlantıyı elle kontrol et.\n5) Motor 2 GPIO1 yerine GPIO6da: GPIO1 pil ölçümüne (ADC) ayrıldı. ADCli pinler GPIO0-4;\n    GPIO2 strapping olduğu için bölücü oraya bağlanmadı (açılışta yanlış mod seçebilir)."
+	(text "NOTLAR\n1) SuperMini pin sırası satıcıya göre değişebilir: kartın arkasındaki yazıyla karşılaştır.\n2) ARM ve failsafe (paket ~300 ms gelmezse motor kes) yazılımdadır, eldivenden gelir.\n3) Motor akımı henüz ölçülmedi: AO3400A (5.7 A) ve B5819W (SMD 1N5819, 1 A) seçimi ölçümle doğrulanmalı.\n4) Bu şema bilgisayarla üretildi: her bağlantıyı elle kontrol et.\n5) Motor 2 GPIO1 yerine GPIO6da: GPIO1 pil ölçümüne (ADC) ayrıldı. ADCli pinler GPIO0-4;\n    GPIO2 strapping olduğu için bölücü oraya bağlanmadı (açılışta yanlış mod seçebilir)."
 		(exclude_from_sim no)
 		(at 30.48 190.5 0)
 		(effects
@@ -7893,7 +7893,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "5c4941e8-99bd-4870-847f-de679858d387")
+		(uuid "02f541ae-edca-4dca-b602-43b5ac70dfec")
 	)
 	(text "PİL ÖLÇÜMÜ"
 		(exclude_from_sim no)
@@ -7905,7 +7905,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "33882f25-235d-4f49-8340-59bfc00fda5c")
+		(uuid "d773649d-6e7d-4ead-99ee-10fa9a1ac1e4")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -7915,7 +7915,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "fa953d71-82d0-46d6-9c7f-cfb65ddd1fa1")
+		(uuid "ce4434e3-78f7-443c-b1d8-bd9c517beaef")
 		(property "Reference" "R9"
 			(at 55.88 245.11 0)
 			(effects
@@ -7962,14 +7962,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "e123b9ce-0ac6-4017-80e1-6d8c8e1d1640")
+			(uuid "ec193304-4a3e-4cff-9aaa-fa9891c86820")
 		)
 		(pin "2"
-			(uuid "c4c155a2-f9c9-486a-8c00-1665f54cab02")
+			(uuid "81e54725-7bbc-433e-be27-f43b4a8d70ef")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "R9")
 					(unit 1)
 				)
@@ -7985,7 +7985,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "fab1e092-c5e0-4b3a-9363-fbe964d5b486")
+		(uuid "38c4e49b-db15-4889-869d-e2b75d369e87")
 	)
 	(symbol
 		(lib_id "power:+BATT")
@@ -7995,7 +7995,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "087777cd-1262-4661-97c1-15dcc22e1167")
+		(uuid "0737b7c7-f013-497a-be42-2b9508f6fb47")
 		(property "Reference" "#PWR30"
 			(at 50.8 240.03 0)
 			(hide yes)
@@ -8041,11 +8041,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "75fd7401-091a-4b1e-90ff-2d0aff848b51")
+			(uuid "3eba9d1a-2651-4710-afa1-f699c9e39231")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR30")
 					(unit 1)
 				)
@@ -8061,7 +8061,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "3cbda7fe-30a2-48cf-877b-bea4b64f68d0")
+		(uuid "b74b6b93-52b6-4d16-a64c-fc3a3c9a4f1b")
 	)
 	(label "VBAT_OLC"
 		(at 50.8 252.73 270)
@@ -8071,7 +8071,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "ce63f1a6-be8b-4621-8ce0-78f6afc3e5cd")
+		(uuid "97a15aa6-7767-4e14-89bb-e62b8bc8c605")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -8081,7 +8081,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "323da2fa-534a-4bae-b932-1f177df31223")
+		(uuid "45a236dc-0561-45ef-84e3-5c65c2ac2981")
 		(property "Reference" "R10"
 			(at 81.28 245.11 0)
 			(effects
@@ -8128,14 +8128,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "0ac89152-6105-4daf-b3d7-a438765ea855")
+			(uuid "e730f8ba-9217-4709-8b62-be7f6924aa13")
 		)
 		(pin "2"
-			(uuid "1f4da066-be99-4959-be57-db691191cc4f")
+			(uuid "c04214b5-f7d9-4f19-b759-ba380d7f77d4")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "R10")
 					(unit 1)
 				)
@@ -8151,7 +8151,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "bd047254-4b6e-4dfb-ac63-1434ffdbe91f")
+		(uuid "a48db990-08a3-4e00-b135-2104b5fd5958")
 	)
 	(label "VBAT_OLC"
 		(at 76.2 240.03 90)
@@ -8161,7 +8161,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "706b5535-bc84-4feb-ad6a-a78b577a01f3")
+		(uuid "3445d978-7062-4435-b747-bd97d68367a6")
 	)
 	(wire
 		(pts
@@ -8172,7 +8172,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "ad326966-575d-4f76-ad5b-f5a5ab06a41f")
+		(uuid "7ceb285e-a7d1-4a9b-b18a-54abf69338ed")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -8182,7 +8182,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "a0826287-1f70-4ecc-8126-fe3b12e5f84b")
+		(uuid "e75830a6-abbd-4063-b8a8-bf4055d43b6a")
 		(property "Reference" "#PWR31"
 			(at 76.2 252.73 0)
 			(hide yes)
@@ -8228,11 +8228,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "4858b019-6d93-4cad-b9a5-edef246af2a8")
+			(uuid "afdab209-a072-4fd7-a4c7-ba9ef4a9d93e")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR31")
 					(unit 1)
 				)
@@ -8247,7 +8247,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "49492bdf-fa39-4894-ae36-e6dd46f27ef3")
+		(uuid "1afd29ab-c103-40d0-a237-672646dcffd7")
 		(property "Reference" "C3"
 			(at 106.68 245.11 0)
 			(effects
@@ -8294,14 +8294,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "6f0ee9aa-db66-4b6a-81a3-e6b5b70906ba")
+			(uuid "e81019be-747b-4542-8e75-8e90955c5c4c")
 		)
 		(pin "2"
-			(uuid "2fc0251e-9e14-4fd1-9381-84e8d9f30686")
+			(uuid "d9b05c12-c844-4911-9bed-cda664dce843")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "C3")
 					(unit 1)
 				)
@@ -8317,7 +8317,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "e6605161-1a6a-40aa-aa07-192d068acd51")
+		(uuid "4c5b6bbb-c159-4504-a734-1143887424d3")
 	)
 	(label "VBAT_OLC"
 		(at 101.6 240.03 90)
@@ -8327,7 +8327,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "cc1480fe-0735-4c4e-ab4a-e46493d3c5b4")
+		(uuid "b927922c-b1b5-42c0-b427-575922eedf0f")
 	)
 	(wire
 		(pts
@@ -8338,7 +8338,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "7442aee4-8dae-439b-a136-74ba60d5e508")
+		(uuid "33974770-7baa-4bdf-9379-56e45ee7507c")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -8348,7 +8348,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "70f5d853-4f38-45bd-af14-de7f97d69465")
+		(uuid "2d247f91-489a-42df-a9d8-224083807683")
 		(property "Reference" "#PWR32"
 			(at 101.6 252.73 0)
 			(hide yes)
@@ -8394,11 +8394,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "723ac4b8-2913-4cbc-99bb-8bbcf2fce0a6")
+			(uuid "959e1ae9-a110-4f11-a2db-aef59decdba4")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR32")
 					(unit 1)
 				)
@@ -8414,7 +8414,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "441551d9-bafb-4f59-90d9-185882f8d32b")
+		(uuid "24cff921-5a4b-45c8-bab4-a1a89362352d")
 	)
 	(text "ARM ANAHTARI"
 		(exclude_from_sim no)
@@ -8426,7 +8426,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "32ae5dd7-b759-4205-9375-14922fdd2259")
+		(uuid "df2a915b-f6f6-4082-8925-6d6e45977586")
 	)
 	(symbol
 		(lib_id "Switch:SW_SPST")
@@ -8436,7 +8436,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d320bd26-dcbe-4cb6-b7bf-1e2143bf4b96")
+		(uuid "6d93b673-561e-400f-a5d0-a31db68ddab2")
 		(property "Reference" "SW2"
 			(at 181.61 233.68 0)
 			(effects
@@ -8455,7 +8455,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical_SMD_Pin1Left"
 			(at 185.42 241.3 0)
 			(hide yes)
 			(effects
@@ -8483,14 +8483,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "ce35fd7d-484d-4456-96b0-50bbc803c5be")
+			(uuid "1f654f07-bd2e-4060-bd4e-117934e293f5")
 		)
 		(pin "2"
-			(uuid "5ca8ad06-644e-4eaf-baf8-5b313c143536")
+			(uuid "c367c5cd-82a8-41c4-bb77-50b0eae99199")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "SW2")
 					(unit 1)
 				)
@@ -8506,7 +8506,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "8548e886-ccf2-40eb-b305-8dc54aeb86cf")
+		(uuid "1ac9aea3-4c1c-4620-aa76-ab37aa1d2806")
 	)
 	(label "ARM_SW"
 		(at 177.8 241.3 180)
@@ -8516,7 +8516,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "7b5c71c3-e2c9-4b97-a122-27aa2fcdb327")
+		(uuid "e0413c09-0231-47de-a484-ffb6a82bd0f9")
 	)
 	(wire
 		(pts
@@ -8527,7 +8527,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "49ae1811-a618-40c1-bf0e-8cc00af26531")
+		(uuid "9d5ab31e-428d-474a-8857-330324763bcc")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -8537,7 +8537,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "bd30502a-4df2-418d-b111-c2404822cb9c")
+		(uuid "c89054b7-c6ef-475c-8bb6-34f38239d9be")
 		(property "Reference" "#PWR33"
 			(at 193.04 241.3 270)
 			(hide yes)
@@ -8584,11 +8584,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "a10d3d63-9b8c-45ac-a6f3-145b8389e59d")
+			(uuid "00348d88-cfb0-4b6c-a0af-407a363de5c4")
 		)
 		(instances
 			(project "drone_karti"
-				(path "/324c50b4-a558-4320-9599-2f6e5a7e62ab"
+				(path "/ec0d16ca-0bf1-4174-8890-c5d575777d06"
 					(reference "#PWR33")
 					(unit 1)
 				)
@@ -8604,7 +8604,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "101bcbe3-3f61-47a5-9f8f-22f4d47b4113")
+		(uuid "a06ca049-7f55-41f6-a890-3e965b57c0b2")
 	)
 	(sheet_instances
 		(path "/"

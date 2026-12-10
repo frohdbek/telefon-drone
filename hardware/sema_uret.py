@@ -115,10 +115,13 @@ def pins_of(sym):
 # SMD 0805: elle lehimlenebilir en küçük rahat boy; drone'da ağırlık önemli.
 FP_R = 'Resistor_SMD:R_0805_2012Metric'
 FP_C = 'Capacitor_SMD:C_0805_2012Metric'
-FP_CP = 'Capacitor_THT:CP_Radial_D6.3mm_P2.50mm'
+FP_CP = 'Capacitor_SMD:CP_Elec_6.3x5.4'
+FP_DIYOT = 'Diode_SMD:D_SOD-123'          # B5819W: 1N5819'un SMD hali (DO-41 drone kartına sığmıyor)
+FP_MOTOR = 'Connector_Wire:SolderWire-0.15sqmm_1x02_P4mm_D0.5mm_OD1.5mm'   # ince motor kablosu
 FP_KABLO = 'Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm'   # motor/anahtar kabloları karta lehimlenir
 FP_PIL = 'Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical'                # ÖLÇÜLECEK: pilin gerçek konnektörü
 FP_JUMPER = 'Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical'
+FP_JUMPER_SMD = 'Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical_SMD_Pin1Left'   # drone: alt yüze, yer yok
 FP_POT = 'Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical'          # pot kabloyla bağlanır
 FP_DUGME = 'Button_Switch_THT:SW_PUSH_6mm'
 FP_OLED = 'Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical'
@@ -307,13 +310,14 @@ def pins_of_lib(s):
     return pins_of(s)
 
 # ---------------- ortak parçalar ----------------
-def guc_bolumu(sh, x, y):
+def guc_bolumu(sh, x, y, fp_pil=None):
     """Pil -> güç anahtarı -> +BATT. GND ve +BATT için PWR_FLAG."""
     sh.text('GÜÇ', x - 10, y - 25, 2, True)
-    sh.part('Device:Battery_Cell', 'BT1', '1S LiPo 3.7V', x, y, conn={'1': 'VBAT_HAM', '2': 'GND'}, fp=FP_PIL)
+    sh.part('Device:Battery_Cell', 'BT1', '1S LiPo 3.7V', x, y, conn={'1': 'VBAT_HAM', '2': 'GND'}, fp=fp_pil or FP_PIL)
     sh.part('Switch:SW_SPST', 'SW1', 'Güç anahtarı', x + 25.4, y - 10.16,
             conn={'1': 'VBAT_HAM', '2': '+BATT'}, ref_at=(x + 21.59, y - 19.05), fp=FP_KABLO)
-    sh.text('BT1: JST-PH 2.0 varsayıldı, pilin konnektörü ÖLÇÜLECEK.\nTakmadan önce + ve - kablo renklerini kontrol et.', x - 10, y + 12.7)
+    sh.text('BT1: JST-PH 2.0 varsayıldı, pilin konnektörü ÖLÇÜLECEK.\nTakmadan önce + ve - kablo renklerini kontrol et.'
+            if not fp_pil else 'BT1: pil kabloları karta lehimlenir (konnektör sığmıyor).\n+ ve - kablo renklerini kontrol et.', x - 10, y + 12.7)
     sh.flag('+BATT', x + 50.8, y - 15.24)
     sh.flag('GND', x + 50.8, y + 10.16)
 
@@ -337,7 +341,7 @@ def drone():
     sh = Sheet('drone_karti', 'A3', 'Drone kartı: ESP32-C3 + MPU6050 + 4 motor sürücü',
                ['Pil 1S LiPo. Şarj (TP4056) kart dışında.', 'Motor PWM 20 kHz (LEDC). I2C: SDA=GPIO4, SCL=GPIO5, MPU6050 adresi 0x68.',
                 'Kaçınılan pinler: GPIO2/8/9 (strapping), GPIO20/21 (UART).'])
-    guc_bolumu(sh, 40.64, 63.5)
+    guc_bolumu(sh, 40.64, 63.5, fp_pil=FP_KABLO)
     sh.part('Device:C_Polarized', 'C1', '470uF 10V', 116.84, 63.5, conn={'1': '+BATT', '2': 'GND'}, fp=FP_CP)
     sh.part('Device:C', 'C2', '100nF', 137.16, 63.5, conn={'1': '+BATT', '2': 'GND'}, fp=FP_C)
     sh.text('C1: motorlar çalışınca pil voltajı çöker (3.35 V ölçüldü),\nkondansatör ESP32 resetlenmesin diye kısa düşüşleri karşılar.', 104.14, 78.74)
@@ -355,9 +359,9 @@ def drone():
         bx = 200.66 + i * 50.8
         sh.text(f'Motor {n}', bx - 15.24, 50.8, 1.5, True)
         sh.part('Motor:Motor_DC', f'M{n}', 'Motor', bx, 71.12, conn={'1': '+BATT', '2': f'DRAIN_M{n}'},
-                ref_at=(bx + 5.08, 67.31), fp=FP_KABLO)
-        sh.part('Diode:1N5819', f'D{n}', '1N5819', bx + 15.24, 71.12, r=270,
-                conn={'1': '+BATT', '2': f'DRAIN_M{n}'}, ref_at=(bx + 17.78, 67.31))
+                ref_at=(bx + 5.08, 67.31), fp=FP_MOTOR)
+        sh.part('Diode:1N5819', f'D{n}', 'B5819W', bx + 15.24, 71.12, r=270,
+                conn={'1': '+BATT', '2': f'DRAIN_M{n}'}, ref_at=(bx + 17.78, 67.31), fp=FP_DIYOT)
         sh.part('Transistor_FET:AO3400A', f'Q{n}', 'AO3400A', bx, 104.14,
                 conn={'1': f'GATE_M{n}', '2': 'GND', '3': f'DRAIN_M{n}'}, ref_at=(bx + 5.08, 101.6))
         sh.part('Device:R', f'R{2 * n - 1}', '100', bx - 22.86, 124.46, r=90,
@@ -371,7 +375,7 @@ def drone():
     sh.text('NOTLAR\n'
             '1) SuperMini pin sırası satıcıya göre değişebilir: kartın arkasındaki yazıyla karşılaştır.\n'
             '2) ARM ve failsafe (paket ~300 ms gelmezse motor kes) yazılımdadır, eldivenden gelir.\n'
-            '3) Motor akımı henüz ölçülmedi: AO3400A (5.7 A) ve 1N5819 (1 A sürekli) seçimi ölçümle doğrulanmalı.\n'
+            '3) Motor akımı henüz ölçülmedi: AO3400A (5.7 A) ve B5819W (SMD 1N5819, 1 A) seçimi ölçümle doğrulanmalı.\n'
             '4) Bu şema bilgisayarla üretildi: her bağlantıyı elle kontrol et.\n'
             '5) Motor 2 GPIO1 yerine GPIO6da: GPIO1 pil ölçümüne (ADC) ayrıldı. ADCli pinler GPIO0-4;\n'
             '    GPIO2 strapping olduğu için bölücü oraya bağlanmadı (açılışta yanlış mod seçebilir).', 30.48, 190.5)
@@ -387,7 +391,7 @@ def drone():
 
     sh.text('ARM ANAHTARI', 160.02, 226.06, 2, True)
     sh.part('Switch:SW_SPST', 'SW2', 'ARM jumper', 185.42, 241.3, conn={'1': 'ARM_SW', '2': 'GND'},
-            ref_at=(181.61, 233.68), fp=FP_JUMPER)
+            ref_at=(181.61, 233.68), fp=FP_JUMPER_SMD)
     sh.text('Jumper takılı (GPIO7 = LOW) değilse yazılım motorları ASLA açmaz (dahili pull-up).\n'
             'Tezgâh testinde ve pil takarken jumper çıkarılır: yanlışlıkla ARM olmaz.\n'
             'Not: bu yazılımsal bir kilittir, motor akımını fiziksel olarak kesmez.', 160.02, 254.0)
