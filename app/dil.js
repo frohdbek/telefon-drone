@@ -1,0 +1,128 @@
+// Türkçe / İngilizce arayüz. Kodda metinler Türkçe yazılır; t() İngilizce seçiliyse
+// sözlükten çevirir. Sözlükte olmayan metin Türkçe kalır (eksik çeviri görünür olsun).
+// Sayfada çevrilecek öğeler: data-t (içerik), data-t-aria (aria-label), data-t-ph (placeholder).
+
+const SOZLUK = {
+  // --- Giriş ---
+  'Telefonu eğerek sanal drone\'u uçur. Kurulum yok, hesap yok. Sensör verisi telefonundan dışarı çıkmaz.':
+    'Tilt your phone to fly a virtual drone. No install, no account. Sensor data never leaves your phone.',
+  '<b>Eğ:</b> drone o yöne gider (en fazla 30°).': '<b>Tilt:</b> the drone moves that way (up to 30°).',
+  '<b>Telefonu yatayda çevir:</b> drone döner (başladığın yön sıfırdır).':
+    '<b>Turn the phone flat:</b> the drone yaws (your starting heading is zero).',
+  '<b>Eli hızlıca yukarı/aşağı çek:</b> gaz kademeyle artar/azalır. %50\'de drone havada asılı kalır.':
+    '<b>Flick your hand up/down:</b> throttle steps up/down. At 50% the drone hovers.',
+  '<b>ARM (motorları aç):</b> telefonu eğ, sonra 2 sn düz tut. Ya da ARM düğmesi.':
+    '<b>ARM (start motors):</b> tilt the phone, then hold it flat for 2 s. Or press ARM.',
+  '<b>Acil durdurma:</b> telefonu sertçe salla ya da DURDUR düğmesi.':
+    '<b>Emergency stop:</b> shake the phone hard, or press STOP.',
+  'Başlat': 'Start', 'Yükleniyor...': 'Loading...', 'Ayarlar': 'Settings', 'Kapat': 'Close',
+  'Chrome ya da Safari önerilir. Brave hareket sensörünü engelleyebilir.':
+    'Chrome or Safari recommended. Brave may block motion sensors.',
+  'Bilgisayar ekranında oyna': 'Play on a computer screen',
+  'Bilgisayarda bu adresi aç. Çıkan QR kodu telefonla okut ya da kodu buraya yaz:':
+    'Open this address on the computer. Scan the QR code with your phone or type the code here:',
+  'Bağlan': 'Connect', 'KOD': 'CODE', 'Bilgisayardaki eşleşme kodu': 'Pairing code from the computer',
+  'Bilgisayar ekranına bağlanılacak:': 'Will connect to computer screen:',
+  'Kod 6 karakter olmalı (bilgisayar ekranındaki gibi).': 'The code has 6 characters (as shown on the computer).',
+  'Sayfa güvenli (https) açılmadı, telefon sensörleri çalışmaz.': 'Page is not secure (https); phone sensors will not work.',
+  'Bu tarayıcıda hareket sensörü yok. Telefonda Chrome ya da Safari ile aç.': 'This browser has no motion sensors. Open in Chrome or Safari on a phone.',
+  'Hareket sensörü izni verilmedi.': 'Motion sensor permission was not granted.',
+  'iPhone: sayfayı yenile, Başlat\'a bas ve çıkan soruda <b>İzin Ver</b> de. Soru çıkmıyorsa Safari\'yi tamamen kapatıp yeniden aç.':
+    'iPhone: reload the page, press Start and choose <b>Allow</b>. If no prompt appears, fully close Safari and reopen it.',
+  'Sensör verisi gelmiyor.\nBu cihazda hareket sensörü olmayabilir.': 'No sensor data.\nThis device may not have motion sensors.',
+  // --- Oyun ekranı ---
+  'MOTORLAR AÇIK': 'MOTORS ON', 'KAPALI': 'OFF', 'DURDUR': 'STOP', 'ARM': 'ARM',
+  'Sola dön': 'Turn left', 'Sağa dön': 'Turn right', 'Gaz': 'Throttle', 'Kapı': 'Gate', 'en iyi': 'best',
+  'kalan': 'left', 'yükseklik': 'altitude', 'hız': 'speed', 'dönüş': 'yaw', 'sn': 's', 'm/sn': 'm/s',
+  'Hareketle ARM: AÇIK': 'ARM by motion: ON', 'Hareketle ARM: KAPALI (açmak için dokun)': 'ARM by motion: OFF (tap to enable)',
+  'ARM için telefonu eğ, sonra 2 sn düz tut': 'To ARM, tilt the phone, then hold it flat for 2 s',
+  'Eli hızlıca yukarı çekerek gazı %50 üstüne çıkar,\nturuncu kapıdan geç': 'Flick your hand up to raise throttle above 50%,\nfly through the orange gate',
+  'Gazı %50 üstüne çıkar, turuncu kapıdan geç': 'Raise throttle above 50%, fly through the orange gate',
+  'Süre başladı!': 'Timer started!', 'En iyi süre!': 'Best time!', 'Çarptın!': 'Crash!',
+  'Yeni tur için DURDUR, sonra ARM': 'For a new lap: STOP, then ARM',
+  'Yeni tur için durdur, sonra ARM yap': 'For a new lap: stop, then ARM',
+  'SÜRE BİTTİ': 'TIME UP', 'BİTTİ': 'FINISHED',
+  'Başlamak için telefondan ARM yap': 'ARM from the phone to start',
+  'Gaz: TELEFON YÜKSEKLİĞİ (kamera)': 'Throttle: PHONE HEIGHT (camera)',
+  'Gaz: HIZLI ÇEKİŞ (kamera için dokun)': 'Throttle: HAND FLICK (tap for camera)',
+  'Kamera kapandı, gaz sabit kaldı': 'Camera closed, throttle held', 'Kamera zemini arıyor, telefonu yavaşça gezdir': 'Camera is looking for the floor, move the phone slowly',
+  'Kamera izliyor': 'Camera tracking', 'Kamera göremiyor, gaz sabit': 'Camera lost tracking, throttle held',
+  'Modu değiştirmek için önce DURDUR': 'STOP first to change mode', 'Kamera açılamadı': 'Could not open camera',
+  'Harita': 'Map', 'Ses': 'Sound', 'Düşük grafik': 'Low graphics', 'Dil': 'Language',
+  // --- Ayarlar ---
+  'Kalibrasyon': 'Calibration', 'Kalibre et': 'Calibrate', 'Sıfırla': 'Reset',
+  'Telefonu rahat tuttuğun "düz" konumda tut ve Kalibre et\'e bas. Bu konum 0° sayılır.':
+    'Hold the phone in your comfortable "level" position and press Calibrate. That position becomes 0°.',
+  'Kalibre ediliyor, kıpırdama...': 'Calibrating, hold still...', 'Kalibrasyon yok (düz = 0°)': 'No calibration (flat = 0°)',
+  'Ölü bölge': 'Dead zone', 'Bundan küçük eğim yok sayılır.': 'Smaller tilts are ignored.',
+  'Gaz kademesi': 'Throttle step', 'Her el hareketinde gazın değişimi.': 'Throttle change per hand flick.',
+  'Zayıf telefonda gölgeleri kapatır, akıcılığı artırır.': 'Turns off shadows on weak phones for smoother play.',
+  'Motor sesi': 'Motor sound', 'Ayarlar motorlar kapalıyken değiştirilebilir': 'Settings can be changed while motors are off',
+  // --- Kumanda durumları (kumanda.js, esles.js) ---
+  'Sensör bekleniyor': 'Waiting for sensors', 'Hazır, ARM bekleniyor': 'Ready, waiting for ARM',
+  'Sensör verisi kesildi (failsafe)': 'Sensor data lost (failsafe)', 'sensör verisi gelmiyor': 'no sensor data',
+  'önce gazı 0 yap': 'set throttle to 0 first', 'bilgisayara bağlı değil': 'not connected to the computer',
+  'Motorlar açık': 'Motors on', 'Sinyal yok, düz tutuluyor': 'No signal, holding level',
+  'ACİL DURDURMA: telefon sallandı': 'EMERGENCY STOP: phone shaken', 'Durduruldu, ARM bekleniyor': 'Stopped, waiting for ARM',
+  'Sayfa arka plana alındı': 'Page went to background', 'Bilgisayarla bağlantı koptu (failsafe)': 'Lost connection to computer (failsafe)',
+  'Bağlantı koptuğu için bilgisayar motorları kesti': 'Computer cut the motors after a connection loss',
+  'Telefon bekleniyor': 'Waiting for phone', 'Bağlantı koptuğu için motorlar kesildi': 'Motors cut after a connection loss',
+  'Telefondan veri kesildi (failsafe)': 'Phone data lost (failsafe)', 'Telefon bağlı değil': 'Phone not connected',
+  'Telefon bağlandı': 'Phone connected', 'Telefon ayrıldı, yeniden bağlanması bekleniyor': 'Phone left, waiting for it to reconnect',
+  'Telefondan veri gelmiyor, yeniden bağlanması bekleniyor': 'No data from phone, waiting for it to reconnect',
+  'Eşleşme sunucusuna bağlanıyor...': 'Connecting to pairing server...',
+  'Eşleşme sunucusuna ulaşılamıyor, yeniden deneniyor...': 'Cannot reach pairing server, retrying...',
+  'Eşleşme sunucusuna ulaşılamıyor (internet var mı?)': 'Cannot reach pairing server (is there internet?)',
+  'Bu tarayıcı WebRTC desteklemiyor': 'This browser does not support WebRTC',
+  'Bilgisayara bağlandı': 'Connected to computer', 'Bilgisayar aranıyor...': 'Looking for the computer...',
+  'Bağlantı koptu, yeniden deneniyor...': 'Connection lost, retrying...', 'Bağlantı kurulamadı, yeniden deneniyor...': 'Could not connect, retrying...',
+  'Bilgisayar bulunamadı: kod doğru mu, bilgisayardaki sayfa açık mı?': 'Computer not found: is the code right and the page open?',
+  'Bilgisayardan haber yok, yeniden bağlanıyor...': 'No word from computer, reconnecting...',
+  // --- Bilgisayar ekranı ---
+  'Telefonla eşleş': 'Pair with your phone',
+  'Telefonun kamerasıyla QR kodu okut. Ya da telefonda uygulamayı aç, <b>Bilgisayar ekranında oyna</b> bölümüne bu kodu yaz:':
+    'Scan the QR code with your phone camera. Or open the app on the phone and type this code under <b>Play on a computer screen</b>:',
+  'Eşleşme kodu': 'Pairing code', 'Eşleşme kodunu göster': 'Show pairing code',
+  'Bağlantı telefonla bu bilgisayar arasında doğrudan kurulur. Eşleşme sunucusu (PeerJS) yalnızca ilk tanışmada aracılık eder; eğim verisi ondan geçmez.':
+    'The connection runs directly between the phone and this computer. The pairing server (PeerJS) only helps them find each other; tilt data does not pass through it.',
+  'Bu sayfa localhost ile açıldı: telefon QR\'daki adrese ulaşamaz. Bilgisayarda https://<bilgisayarın IP>:8443/app/ekran.html adresini aç.':
+    'This page was opened via localhost: the phone cannot reach the QR address. Open https://<computer IP>:8443/app/ekran.html on the computer.',
+};
+// Değişken parça içeren metinler.
+const KALIPLAR = [
+  [/^ARM olmadı: (.+)$/, m => 'Not armed: ' + t(m[1])],
+  [/^ARM için düz tut: ([\d.]+) sn$/, m => `Hold flat to ARM: ${m[1]} s`],
+  [/^Kamera açılamadı: (.*)$/, m => 'Could not open camera: ' + m[1]],
+];
+
+let dil = 'tr';
+try { dil = localStorage.getItem('dil') || (navigator.language || '').slice(0, 2); } catch {}
+if (dil !== 'tr' && dil !== 'en') dil = 'en';
+
+function t(yazi) {
+  if (dil === 'tr' || yazi === undefined || yazi === null) return yazi;
+  if (Object.hasOwn(SOZLUK, yazi)) return SOZLUK[yazi];
+  for (const [kalip, f] of KALIPLAR) { const m = String(yazi).match(kalip); if (m) return f(m); }
+  return yazi;
+}
+
+// Sayfadaki data-t öğelerini seçili dile çevirir. Kaynak (Türkçe) metin ilk seferde saklanır.
+function dilUygula(kok = document) {
+  document.documentElement.lang = dil;
+  for (const o of kok.querySelectorAll('[data-t]')) {
+    if (o.dataset.kaynak === undefined) o.dataset.kaynak = o.innerHTML.trim();
+    o.innerHTML = t(o.dataset.kaynak);
+  }
+  for (const [nitelik, ad] of [['tAria', 'aria-label'], ['tPh', 'placeholder']])
+    for (const o of kok.querySelectorAll(`[data-${ad === 'aria-label' ? 't-aria' : 't-ph'}]`))
+      o.setAttribute(ad, t(o.dataset[nitelik]));
+}
+
+function dilSec(yeni) {
+  dil = yeni === 'en' ? 'en' : 'tr';
+  try { localStorage.setItem('dil', dil); } catch {}
+  dilUygula();
+}
+const dilNe = () => dil;
+
+if (typeof module !== 'undefined') module.exports = {SOZLUK, t, dilSec, dilNe};

@@ -45,8 +45,10 @@ surekliBaglan('/izle', k => {
   sonMesaj = performance.now();
 }, () => {});
 
-const pist = pistKur({olay: (tur, b) => {
+const pist = pistKur({harita: new URLSearchParams(location.search).get('harita') || 'yaris', olay: (tur, b) => {
   if (tur === 'kapi') return mesaj(b.gecilen === 1 ? 'Süre başladı!' : 'Kapı ' + b.gecilen, 1);
+  if (tur === 'carpma') return mesaj('Çarptın!', 0.8);
+  if (tur === 'sure') return mesaj(`SÜRE BİTTİ: kapı ${b.gecilen}\nYeni tur için durdur, sonra ARM yap`, 1e6);
   mesaj(`BİTTİ: ${b.sure.toFixed(1)} sn${b.rekor ? '  (en iyi süre!)' : ''}\nYeni tur için durdur, sonra ARM yap`, 1e6);
 }});
 const {ucus, yaris} = pist;
@@ -78,7 +80,7 @@ function kare(t){
   $('y').textContent = k.yaw.toFixed(0) + '°/sn';
   $('h').textContent = ucus.y.toFixed(1) + ' m';
   $('v').textContent = ucus.hiz.toFixed(1) + ' m/sn';
-  $('kapi').textContent = `Kapı ${yaris.gecilen} / ${KAPILAR.length}`;
+  $('kapi').textContent = `Kapı ${yaris.gecilen} / ${yaris.kapilar.length}`;
   $('sure').textContent = yaris.sure.toFixed(1) + ' sn';
   $('eniyi').textContent = pist.enIyi === null ? '-' : pist.enIyi.toFixed(1) + ' sn';
   if (performance.now() > mesajSonu) $('mesaj').textContent = k.arm || yaris.gecilen ? '' : 'Başlamak için telefondan ARM yap';

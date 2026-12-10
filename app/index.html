@@ -4,94 +4,129 @@
 <meta name="theme-color" content="#16202c">
 <title>Telefon Drone</title>
 <link rel="icon" href="data:,">  <!-- simge yok: tarayıcı boşuna favicon.ico istemesin -->
-
 <style>
+ /* Renkler renk körlüğüne uygun (Okabe-Ito). Durum hiçbir yerde yalnızca renkle anlatılmaz. */
+ :root{--yesil:#009e73;--kirmizi:#d55e00;--turuncu:#e69f00;--mavi:#0072b2;--acikmavi:#56b4e9;--sari:#f0e442}
  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#16202c;color:#eee;
            font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
- button{font:inherit;color:#fff;border:0;border-radius:12px}
+ button,select,input{font:inherit}
+ button{color:#fff;border:0;border-radius:12px;cursor:pointer}
+ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sari);outline-offset:2px}
  /* --- Giriş ekranı --- */
- #giris{position:fixed;inset:0;overflow:auto;padding:24px 20px;box-sizing:border-box;text-align:center;
+ #giris{position:fixed;inset:0;overflow:auto;padding:20px;box-sizing:border-box;text-align:center;
         max-width:560px;margin:0 auto}
- #giris h1{margin:8px 0 4px;font-size:30px}
- #giris p{color:#bbc;line-height:1.5;margin:8px 0}
- #giris ul{text-align:left;color:#ccd;line-height:1.6;padding-left:22px}
- #basla{width:100%;font-size:26px;padding:20px;margin:16px 0 8px;background:#2a7}
+ #giris h1{margin:4px 0;font-size:30px}
+ #giris p{color:#c8d0d8;line-height:1.5;margin:8px 0}
+ #giris ul{text-align:left;color:#d8dde3;line-height:1.6;padding-left:22px;margin:8px 0}
+ #ustDugmeler{display:flex;justify-content:flex-end;gap:8px}
+ .kucukDugme{background:#2d3d4f;padding:10px 14px;font-size:16px}
+ #basla{width:100%;font-size:26px;padding:20px;margin:12px 0 8px;background:var(--yesil)}
  #basla:disabled{background:#455}
- #girisDurum{min-height:24px;color:#fb5;line-height:1.5}
+ #girisDurum{min-height:24px;color:var(--turuncu);line-height:1.5}
+ .bolum{margin-top:16px;padding:14px;border-radius:14px;background:#1d2a38;text-align:left}
+ .bolum h2{margin:0 0 8px;font-size:19px}
+ .bolum p{font-size:14px}
+ .harita{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;margin:6px 0;background:#16202c;cursor:pointer}
+ .harita input{width:24px;height:24px;margin:2px 0 0;flex:none}
+ .harita b{display:block}
+ .harita span{font-size:14px;color:#aab4be}
+ #kodSira{display:flex;gap:8px;margin-top:8px}
+ #kodGir{flex:1;min-width:0;font-size:24px;padding:10px;border-radius:10px;border:2px solid #456;background:#0e151d;
+         color:#fff;text-transform:uppercase;letter-spacing:4px;font-family:ui-monospace,monospace}
+ #kodBagla{background:var(--mavi);padding:0 16px;font-size:18px}
+ #ekranAdresi{word-break:break-all;color:#fff}
+ #eslesBilgi{background:#123a2e;border-radius:12px;padding:12px;margin:12px 0;font-size:18px}
  /* --- Oyun ekranı --- */
  #oyun{position:fixed;inset:0;display:none}
  #sahne{position:absolute;inset:0}
- .kutu{position:absolute;background:#000b;padding:8px 12px;border-radius:10px;font-size:15px;line-height:1.5}
+ .kutu{background:#000b;padding:8px 12px;border-radius:10px;font-size:15px;line-height:1.45}
  .kutu span{font-variant-numeric:tabular-nums}
- #ust{position:absolute;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between;gap:8px;
-      background:none;padding:0}
- #ust .kutu{position:static}
- #armYazi{font-weight:bold;font-size:18px;color:#8c9}
- #armYazi.acik{color:#f77}
- #neden{color:#ccc;font-size:13px;max-width:52vw}
+ #ust{position:absolute;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between;gap:8px}
+ #armYazi{font-weight:bold;font-size:18px;color:#7fd8b5}
+ #armYazi.acik{color:#ffb38a}
+ #armYazi.acik::before{content:"● "}
+ #neden{color:#d0d0d0;font-size:13px;max-width:48vw}
  #kapi,#sure{font-size:20px;font-weight:bold}
+ #kalan{font-size:22px;font-weight:bold;color:var(--sari)}
+ #kalan.az{color:#fff;background:var(--kirmizi);border-radius:6px;padding:0 6px}
+ #haritaAdi{font-size:13px;color:#c0c8d0}
+ #oyunAyar{margin-top:6px;padding:6px 10px;font-size:14px;background:#2d3d4f}
  #mesaj{position:absolute;left:0;right:0;top:30%;text-align:center;font-size:26px;font-weight:bold;padding:0 12px;
         text-shadow:0 2px 8px #000;white-space:pre-line;pointer-events:none}
  #alt{position:absolute;left:0;right:0;bottom:0;padding:8px 8px max(8px,env(safe-area-inset-bottom));
       background:linear-gradient(#0000,#000c 30%)}
- #bilgi{text-align:center;font-size:14px;color:#ccc;margin-bottom:6px;font-variant-numeric:tabular-nums}
+ #bilgi{text-align:center;font-size:14px;color:#d0d0d0;margin-bottom:6px;font-variant-numeric:tabular-nums}
  .sira{display:flex;gap:8px;align-items:stretch}
- #arm{flex:1.4;font-size:24px;font-weight:bold;padding:18px 0;background:#2a7}
- #arm.acik{background:#c33}
- .yaw{flex:1;background:#357;font-size:30px;touch-action:none}
- .yaw.basili{background:#59c}
+ #arm{flex:1.4;font-size:24px;font-weight:bold;padding:18px 0;background:var(--yesil)}
+ #arm.acik{background:var(--kirmizi)}
+ .yaw{flex:1;background:var(--mavi);font-size:30px;touch-action:none}
+ .yaw.basili{background:var(--acikmavi);color:#000}
  #gazSira{margin-top:8px;align-items:center}
- #gazSira label{font-size:16px;min-width:76px}
+ #gazSira label{font-size:16px;min-width:84px}
  #gaz{flex:1;height:52px;margin:0;touch-action:none;-webkit-appearance:none;appearance:none;background:#243240;border-radius:12px}
- #gaz::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:52px;border-radius:12px;background:#fb5}
- #gaz::-moz-range-thumb{width:52px;height:52px;border-radius:12px;background:#fb5;border:0}
+ #gaz::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:52px;border-radius:12px;background:var(--turuncu)}
+ #gaz::-moz-range-thumb{width:52px;height:52px;border-radius:12px;background:var(--turuncu);border:0}
  #gaz:disabled{opacity:.35}
  #harm{width:100%;margin-top:8px;padding:10px;font-size:15px;background:#444}
- #harm.acik{background:#357}
- /* --- İki cihaz modu --- */
- #ikinci{margin-top:20px;padding:16px;border-radius:14px;background:#1d2a38;text-align:left}
- #ikinci h2{margin:0 0 6px;font-size:19px}
- #ikinci p{margin:6px 0;font-size:14px}
- #kodSira{display:flex;gap:8px;margin-top:8px}
- #kodGir{flex:1;min-width:0;font-size:24px;padding:10px;border-radius:10px;border:2px solid #456;background:#0e151d;
-         color:#fff;text-transform:uppercase;letter-spacing:4px;font-family:ui-monospace,monospace}
- #kodBagla{background:#357;padding:0 16px;font-size:18px}
- #eslesBilgi{background:#1d3a2c;border-radius:12px;padding:12px;margin:12px 0;font-size:18px}
+ #harm.acik{background:var(--mavi)}
+ /* İki cihaz modu: pist yerine büyük bilgi */
  #uzak{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
-       text-align:center;padding:90px 16px 220px;box-sizing:border-box;gap:10px}
- #uzakBaglanti{font-size:18px;color:#fb5}
- #uzakBaglanti.var{color:#8c9}
+       text-align:center;padding:110px 16px 230px;box-sizing:border-box;gap:8px}
+ #uzakBaglanti{font-size:18px;color:var(--turuncu)}
+ #uzakBaglanti.var{color:#7fd8b5}
  #uzakGaz{font-size:64px;font-weight:bold;font-variant-numeric:tabular-nums}
- #uzakEgim{font-size:18px;color:#ccc;font-variant-numeric:tabular-nums}
+ #uzakEgim{font-size:16px;color:#ccc;font-variant-numeric:tabular-nums}
  #kameraMod{font-size:16px;padding:12px 16px;background:#444;margin-top:6px}
- #kameraMod.acik{background:#357}
- #kameraDurum{font-size:14px;color:#fb5;min-height:18px}
- /* AR açıkken arkada kamera görüntüsü olur: yazılar okunsun. */
+ #kameraMod.acik{background:var(--mavi)}
+ #kameraDurum{font-size:14px;color:var(--turuncu);min-height:18px}
  :xr-overlay #uzak{background:#111c}
  :xr-overlay #alt{background:#111e}
+ /* --- Ayarlar --- */
+ #ayarlar{position:fixed;inset:0;background:#0b1118f2;display:none;overflow:auto;z-index:5}
+ #ayarlar.acik{display:block}
+ #ayarKutu{max-width:520px;margin:0 auto;padding:20px;box-sizing:border-box}
+ #ayarKutu h2{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
+ .ayar{background:#1d2a38;border-radius:12px;padding:12px;margin:10px 0}
+ .ayar label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:17px}
+ .ayar p{margin:4px 0 0;font-size:14px;color:#aab4be}
+ .ayar input[type=range]{width:100%;height:36px}
+ .ayar input[type=checkbox]{width:28px;height:28px}
+ .secenekler{display:flex;gap:8px;margin-top:8px}
+ .secenekler button{flex:1;padding:12px;background:#2d3d4f}
+ .secenekler button[aria-pressed=true]{background:var(--mavi);outline:2px solid #fff}
+ #kalibreDurum{min-height:20px;color:var(--turuncu)}
 </style></head><body>
 
 <div id="giris">
+  <div id="ustDugmeler">
+    <button class="kucukDugme" id="dilDugme" aria-label="Language / Dil">EN</button>
+    <button class="kucukDugme" id="girisAyar" data-t>Ayarlar</button>
+  </div>
   <h1>Telefon Drone</h1>
-  <p>Telefonu eğerek sanal drone'u uçur. Kurulum yok, hesap yok. Sensör verisi telefonundan dışarı çıkmaz.</p>
+  <p data-t>Telefonu eğerek sanal drone'u uçur. Kurulum yok, hesap yok. Sensör verisi telefonundan dışarı çıkmaz.</p>
   <ul>
-    <li><b>Eğ:</b> drone o yöne gider (en fazla 30°).</li>
-    <li><b>Telefonu yatayda çevir:</b> drone döner (başladığın yön sıfırdır).</li>
-    <li><b>Eli hızlıca yukarı/aşağı çek:</b> gaz %5 artar/azalır. %50'de drone havada asılı kalır.</li>
-    <li><b>ARM (motorları aç):</b> telefonu eğ, sonra 2 sn düz tut. Ya da ARM düğmesi.</li>
-    <li><b>Acil durdurma:</b> telefonu sertçe salla ya da DURDUR düğmesi.</li>
+    <li data-t><b>Eğ:</b> drone o yöne gider (en fazla 30°).</li>
+    <li data-t><b>Telefonu yatayda çevir:</b> drone döner (başladığın yön sıfırdır).</li>
+    <li data-t><b>Eli hızlıca yukarı/aşağı çek:</b> gaz kademeyle artar/azalır. %50'de drone havada asılı kalır.</li>
+    <li data-t><b>ARM (motorları aç):</b> telefonu eğ, sonra 2 sn düz tut. Ya da ARM düğmesi.</li>
+    <li data-t><b>Acil durdurma:</b> telefonu sertçe salla ya da DURDUR düğmesi.</li>
   </ul>
-  <div id="eslesBilgi" hidden>Bilgisayar ekranına bağlanılacak: <b id="eslesKod"></b></div>
+  <div id="eslesBilgi" hidden><span data-t>Bilgisayar ekranına bağlanılacak:</span> <b id="eslesKod"></b></div>
+  <div class="bolum" id="haritaBolum">
+    <h2 data-t>Harita</h2>
+    <div id="haritaListe" role="radiogroup" aria-label="Harita"></div>
+  </div>
   <button id="basla" disabled>Yükleniyor...</button>
   <div id="girisDurum" role="status" aria-live="polite"></div>
-  <p style="font-size:13px">Chrome ya da Safari önerilir. Brave hareket sensörünü engelleyebilir.</p>
-  <div id="ikinci">
-    <h2>Bilgisayar ekranında oyna</h2>
-    <p>Bilgisayarda <b id="ekranAdresi"></b> adresini aç. Çıkan QR kodu telefonla okut ya da kodu buraya yaz:</p>
+  <p style="font-size:13px" data-t>Chrome ya da Safari önerilir. Brave hareket sensörünü engelleyebilir.</p>
+  <div class="bolum" id="ikinci">
+    <h2 data-t>Bilgisayar ekranında oyna</h2>
+    <p data-t>Bilgisayarda bu adresi aç. Çıkan QR kodu telefonla okut ya da kodu buraya yaz:</p>
+    <p><b id="ekranAdresi"></b></p>
     <div id="kodSira">
       <input id="kodGir" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"
-             aria-label="Bilgisayardaki eşleşme kodu" placeholder="KOD">
-      <button id="kodBagla">Bağlan</button>
+             data-t-aria="Bilgisayardaki eşleşme kodu" data-t-ph="KOD">
+      <button id="kodBagla" data-t>Bağlan</button>
     </div>
   </div>
 </div>
@@ -100,33 +135,73 @@
   <div id="sahne"></div>
   <div id="uzak">
     <div id="uzakBaglanti" role="status" aria-live="polite"></div>
-    <div>Gaz</div><div id="uzakGaz">0%</div>
+    <div data-t>Gaz</div><div id="uzakGaz">0%</div>
     <div id="uzakEgim"></div>
     <button id="kameraMod" hidden></button>
     <div id="kameraDurum" role="status" aria-live="polite"></div>
   </div>
   <div id="ust">
-    <div class="kutu"><div id="armYazi">KAPALI</div><div id="neden" role="status" aria-live="polite"></div></div>
+    <div class="kutu">
+      <div id="armYazi">KAPALI</div><div id="neden" role="status" aria-live="polite"></div>
+      <button id="oyunAyar" data-t>Ayarlar</button>
+    </div>
     <div class="kutu" style="text-align:right">
-      <div id="kapi"></div><div id="sure"></div><div>en iyi <span id="eniyi">-</span></div>
+      <div id="haritaAdi"></div>
+      <div id="kapi"></div><div id="sure"></div>
+      <div id="kalanSatir" hidden><span data-t>kalan</span> <span id="kalan"></span></div>
+      <div><span data-t>en iyi</span> <span id="eniyi">-</span></div>
     </div>
   </div>
   <div id="mesaj" aria-live="polite"></div>
   <div id="alt">
     <div id="bilgi"></div>
     <div class="sira">
-      <button class="yaw" id="sol" aria-label="Sola dön">⟲</button>
+      <button class="yaw" id="sol" data-t-aria="Sola dön">⟲</button>
       <button id="arm">ARM</button>
-      <button class="yaw" id="sag" aria-label="Sağa dön">⟳</button>
+      <button class="yaw" id="sag" data-t-aria="Sağa dön">⟳</button>
     </div>
     <div class="sira" id="gazSira">
-      <label for="gaz">Gaz <b id="gazYazi">0</b>%</label>
+      <label for="gaz"><span data-t>Gaz</span> <b id="gazYazi">0</b>%</label>
       <input id="gaz" type="range" min="0" max="100" step="5" value="0" disabled>
     </div>
     <button id="harm"></button>
   </div>
 </div>
 
+<div id="ayarlar" role="dialog" aria-modal="true" aria-labelledby="ayarBaslik">
+  <div id="ayarKutu">
+    <h2><span id="ayarBaslik" data-t>Ayarlar</span> <button class="kucukDugme" id="ayarKapat" data-t>Kapat</button></h2>
+    <div class="ayar">
+      <div data-t>Dil</div>
+      <div class="secenekler" id="dilSecenek"><button data-dil="tr">Türkçe</button><button data-dil="en">English</button></div>
+    </div>
+    <div class="ayar">
+      <div data-t>Kalibrasyon</div>
+      <p data-t>Telefonu rahat tuttuğun "düz" konumda tut ve Kalibre et'e bas. Bu konum 0° sayılır.</p>
+      <div class="secenekler"><button id="kalibre" data-t>Kalibre et</button><button id="kalibreSil" data-t>Sıfırla</button></div>
+      <p id="kalibreDurum" role="status" aria-live="polite"></p>
+    </div>
+    <div class="ayar">
+      <label for="oluBolge"><span data-t>Ölü bölge</span> <b id="oluYazi"></b></label>
+      <input id="oluBolge" type="range" min="1" max="8" step="1">
+      <p data-t>Bundan küçük eğim yok sayılır.</p>
+    </div>
+    <div class="ayar">
+      <div data-t>Gaz kademesi</div>
+      <div class="secenekler" id="kademeSecenek"><button data-kademe="5">%5</button><button data-kademe="10">%10</button></div>
+      <p data-t>Her el hareketinde gazın değişimi.</p>
+    </div>
+    <div class="ayar" id="grafikAyar">
+      <label for="dusuk"><span data-t>Düşük grafik</span> <input id="dusuk" type="checkbox"></label>
+      <p data-t>Zayıf telefonda gölgeleri kapatır, akıcılığı artırır.</p>
+    </div>
+    <div class="ayar" id="sesAyar">
+      <label for="ses"><span data-t>Motor sesi</span> <input id="ses" type="checkbox"></label>
+    </div>
+  </div>
+</div>
+
+<script src="dil.js"></script>
 <script src="hareket.js"></script>
 <script src="pid.js"></script>
 <script src="ucus.js"></script>
@@ -136,12 +211,20 @@
 <script type="module">
 import {pistKur} from './pist.js';
 const $ = id => document.getElementById(id);
-const KADEME = 5;                        // % gaz, her el hareketinde
+const saniye = () => performance.now() / 1000;
+function titret(sure){ if (navigator.vibrate) navigator.vibrate(sure); }
+
+// --- Ayarlar: cihazda saklanır, hiçbir yere gönderilmez ---
+const ayar = {olu: 3, kademe: 5, dusuk: false, ses: false, harita: 'yaris', ofset: null};
+try { Object.assign(ayar, JSON.parse(localStorage.getItem('ayarlar') || '{}')); } catch {}
+if (!HARITALAR[ayar.harita]) ayar.harita = 'yaris';
+function ayarSakla(){ try { localStorage.setItem('ayarlar', JSON.stringify(ayar)); } catch {} }
 
 // Kumanda kuralları (ARM, failsafe) server.py ile aynı, ama burada telefonda çalışır.
 const kumanda = new Kumanda(yazi => console.log('[kumanda]', yazi));
+KUMANDA_AYAR.OLU_BOLGE = ayar.olu;
 const gazHareketi = new GazHareketi(), sallama = new Sallama();
-let pist = null, egim = null, gaz = 0, yaw = 0, armli = false;
+let pist = null, egim = null, gaz = 0, yaw = 0, armli = false, oyunda = false;
 
 // --- İki cihaz modu: adreste ?ekran=KOD varsa pist bilgisayarda, telefon yalnızca kumanda ---
 const ekranKodu = kodTemizle(new URLSearchParams(location.search).get('ekran'));
@@ -150,30 +233,117 @@ if (ekranKodu) {
   $('eslesBilgi').hidden = false;
   $('eslesKod').textContent = ekranKodu;
   $('ikinci').hidden = true;
+  $('haritaBolum').hidden = true;        // harita bilgisayarda seçilir
+  $('grafikAyar').hidden = $('sesAyar').hidden = true;
   // Bilgisayara bağlı değilken motor açılmasın: drone'u gören ekran orada.
   kumanda.armEngeli = () => bagli ? null : 'bilgisayara bağlı değil';
 }
 $('ekranAdresi').textContent = new URL('ekran.html', location.href.split('?')[0]).href;
 $('kodBagla').onclick = () => {
   const kod = kodTemizle($('kodGir').value);
-  if (!kod) { $('girisDurum').textContent = 'Kod 6 karakter olmalı (bilgisayar ekranındaki gibi).'; return; }
+  if (!kod) { $('girisDurum').textContent = t('Kod 6 karakter olmalı (bilgisayar ekranındaki gibi).'); return; }
   location.search = '?ekran=' + kod;
 };
 $('kodGir').onkeydown = e => { if (e.key === 'Enter') $('kodBagla').click(); };
+
+// --- Harita seçimi (tek cihaz) ---
+function haritaListesi(){
+  $('haritaListe').innerHTML = '';
+  for (const [id, h] of Object.entries(HARITALAR)) {
+    const satir = document.createElement('label');
+    satir.className = 'harita';
+    satir.innerHTML = `<input type="radio" name="harita" value="${id}"><div><b></b><span></span></div>`;
+    satir.querySelector('b').textContent = h.ad[dilNe()];
+    satir.querySelector('span').textContent = h.aciklama[dilNe()];
+    const r = satir.querySelector('input');
+    r.checked = id === ayar.harita;
+    r.onchange = () => haritaSec(id);
+    $('haritaListe').appendChild(satir);
+  }
+}
+function haritaSec(id){
+  if (armli) return;                     // uçarken harita değişmez
+  ayar.harita = id;
+  ayarSakla();
+  if (pist) pist.haritaSec(id);
+}
+
+// --- Dil ---
+function dilYenile(){
+  dilUygula();
+  $('dilDugme').textContent = dilNe() === 'tr' ? 'EN' : 'TR';
+  for (const b of $('dilSecenek').children) b.setAttribute('aria-pressed', b.dataset.dil === dilNe());
+  haritaListesi();
+  if ($('basla').disabled === false) $('basla').textContent = t('Başlat');
+  modGoster();
+}
+$('dilDugme').onclick = () => { dilSec(dilNe() === 'tr' ? 'en' : 'tr'); dilYenile(); };
+for (const b of $('dilSecenek').children) b.onclick = () => { dilSec(b.dataset.dil); dilYenile(); };
+
+// --- Ayarlar paneli ---
+function ayarlariAc(){
+  if (armli) { mesaj(t('Ayarlar motorlar kapalıyken değiştirilebilir'), 2); return; }
+  $('oluBolge').value = ayar.olu; $('oluYazi').textContent = ayar.olu + '°';
+  for (const b of $('kademeSecenek').children) b.setAttribute('aria-pressed', +b.dataset.kademe === ayar.kademe);
+  $('dusuk').checked = ayar.dusuk; $('ses').checked = ayar.ses;
+  kalibreYaz();
+  $('ayarlar').classList.add('acik');
+  $('ayarKapat').focus();
+}
+function ayarlariKapat(){ $('ayarlar').classList.remove('acik'); }
+$('girisAyar').onclick = $('oyunAyar').onclick = ayarlariAc;
+$('ayarKapat').onclick = ayarlariKapat;
+$('ayarlar').onkeydown = e => { if (e.key === 'Escape') ayarlariKapat(); };
+$('oluBolge').oninput = () => {
+  ayar.olu = +$('oluBolge').value; KUMANDA_AYAR.OLU_BOLGE = ayar.olu;
+  $('oluYazi').textContent = ayar.olu + '°'; ayarSakla();
+};
+for (const b of $('kademeSecenek').children) b.onclick = () => {
+  ayar.kademe = +b.dataset.kademe; ayarSakla();
+  for (const c of $('kademeSecenek').children) c.setAttribute('aria-pressed', c === b);
+};
+$('dusuk').onchange = () => { ayar.dusuk = $('dusuk').checked; ayarSakla(); if (pist) pist.dusukGrafik(ayar.dusuk); };
+// Ses ancak dokunuşla açılabilir (tarayıcı kuralı): bu kutu da bir dokunuştur.
+$('ses').onchange = () => { ayar.ses = $('ses').checked; ayarSakla(); if (pist) pist.sesAc(ayar.ses); };
+
+// Kalibrasyon: 1 sn ölçüp ortalamasını "düz" kabul eder. Kıpırdarsa kabul etmez.
+function kalibreYaz(){
+  $('kalibreDurum').textContent = ayar.ofset
+    ? `pitch ${ayar.ofset.b.toFixed(1)}° · roll ${ayar.ofset.g.toFixed(1)}°` : t('Kalibrasyon yok (düz = 0°)');
+}
+$('kalibre').onclick = () => {
+  if (!egim) { $('kalibreDurum').textContent = t('Sensör bekleniyor'); return; }
+  $('kalibreDurum').textContent = t('Kalibre ediliyor, kıpırdama...');
+  const olcum = [];
+  const al = setInterval(() => olcum.push([egim.b, egim.g]), 20);
+  setTimeout(() => {
+    clearInterval(al);
+    const ort = i => olcum.reduce((s, o) => s + o[i], 0) / olcum.length;
+    const oynama = Math.max(...[0, 1].map(i => Math.max(...olcum.map(o => o[i])) - Math.min(...olcum.map(o => o[i]))));
+    const b = ort(0), g = ort(1);
+    if (oynama > 4 || Math.abs(b) > 35 || Math.abs(g) > 35) {
+      $('kalibreDurum').textContent = '✗ ' + (dilNe() === 'tr' ? 'Telefon kıpırdadı ya da çok eğik, yeniden dene' : 'Phone moved or is tilted too far, try again');
+      return;
+    }
+    ayar.ofset = {b, g}; ayarSakla(); kalibreYaz();
+    titret(60);
+  }, 1000);
+};
+$('kalibreSil').onclick = () => { ayar.ofset = null; ayarSakla(); kalibreYaz(); };
 
 // --- Gaz = telefonun yüksekliği (yalnızca iki cihaz modunda) ---
 // Konumu Chrome'un AR özelliği kamerayla bulur. AR oturumu ekranı kamera görüntüsüne
 // verdiği için tek cihaz modunda (pist telefonda çizilirken) kullanılamaz.
 const yukseklik = new YukseklikGazi();
 let ar = null, arGoruyor = false;
-function kameraYaz(yazi){ $('kameraDurum').textContent = yazi; }
+function kameraYaz(yazi){ $('kameraDurum').textContent = t(yazi); }
 function modGoster(){
-  $('kameraMod').textContent = 'Gaz: ' + (ar ? 'TELEFON YÜKSEKLİĞİ (kamera)' : 'HIZLI ÇEKİŞ %5 (kamera için dokun)');
+  $('kameraMod').textContent = t(ar ? 'Gaz: TELEFON YÜKSEKLİĞİ (kamera)' : 'Gaz: HIZLI ÇEKİŞ (kamera için dokun)');
   $('kameraMod').classList.toggle('acik', !!ar);
 }
 async function kamerayiAc(){
   if (!navigator.xr || !await navigator.xr.isSessionSupported('immersive-ar'))
-    throw new Error('Bu tarayıcıda AR yok');
+    throw new Error('AR yok');
   if (document.fullscreenElement) await document.exitFullscreen();   // AR kendi tam ekranını açar
   const oturum = await navigator.xr.requestSession('immersive-ar', {
     requiredFeatures: ['local', 'dom-overlay'], domOverlay: {root: document.body}});
@@ -182,12 +352,12 @@ async function kamerayiAc(){
     const gl = document.createElement('canvas').getContext('webgl', {xrCompatible: true});
     await oturum.updateRenderState({baseLayer: new XRWebGLLayer(oturum, gl)});
     const uzay = await oturum.requestReferenceSpace('local');
-    const kare = (t, k) => {
+    const kare = (zaman, k) => {
       oturum.requestAnimationFrame(kare);
       gl.bindFramebuffer(gl.FRAMEBUFFER, oturum.renderState.baseLayer.framebuffer);
       gl.clear(gl.COLOR_BUFFER_BIT);
       const p = k.getViewerPose(uzay);
-      yukseklikOlc(p && !p.emulatedPosition && egim ? elYuksekligi(p.transform.position.y, egim.b, egim.g) : null, t);
+      yukseklikOlc(p && !p.emulatedPosition && egim ? elYuksekligi(p.transform.position.y, egim.b, egim.g) : null, zaman);
     };
     oturum.requestAnimationFrame(kare);
   } catch (e) { oturum.end(); throw e; }
@@ -196,13 +366,13 @@ async function kamerayiAc(){
   modGoster();
   kameraYaz('Kamera zemini arıyor, telefonu yavaşça gezdir');
 }
-function yukseklikOlc(y, t){
+function yukseklikOlc(y, zaman){
   if ((y !== null) !== arGoruyor) {
     arGoruyor = y !== null;
     kameraYaz(arGoruyor ? 'Kamera izliyor' : 'Kamera göremiyor, gaz sabit');
   }
   if (!armli) return;                    // motor kapalıyken gaz hep 0
-  const yeni = yukseklik.olc(y, t);
+  const yeni = yukseklik.olc(y, zaman);
   if (yeni === gaz) return;
   gaziAyarla(yeni);
   if (yeni === 50) titret(30);           // ekrana bakmadan "asılı kal" noktası
@@ -228,29 +398,31 @@ function ekranMesaji(d){
   uzakYaris = d;
   if (d.bitti && !once.bitti) titret([60, 40, 60, 40, 200]);
   else if (d.gecilen > once.gecilen) titret(40);
+  if (d.carpma > (once.carpma || 0)) titret(120);
   // Bilgisayar bağlantı kopması yüzünden motoru kestiyse burada da durdur:
   // yoksa telefon ARM sanıp durur, ekran ise kapalı gösterirdi.
   if (d.kilit && kumanda.arm) kumanda.durdur('Bağlantı koptuğu için bilgisayar motorları kesti');
 }
 
-const saniye = () => performance.now() / 1000;
-function titret(sure){ if (navigator.vibrate) navigator.vibrate(sure); }
 function gaziAyarla(x){ gaz = x; $('gaz').value = x; $('gazYazi').textContent = x; }
 
 let mesajSonu = 0;
 function mesaj(yazi, sn){ $('mesaj').textContent = yazi; mesajSonu = performance.now() + sn * 1000; }
 
 // --- Sensörler ---
+// Android'de izin gerekmez: dinlemeye hemen başlarız ki kalibrasyon girişte de yapılabilsin.
+// iPhone'da olaylar ancak Başlat'taki izinden sonra gelir.
 function olc(e){
   if (e.beta === null || e.gamma === null) return;   // sensör yoksa boş gelir
   egim = {b: e.beta, g: e.gamma, a: e.alpha};
 }
+addEventListener('deviceorientation', olc);
 
 // Eli hızlı yukarı/aşağı çekince gaz bir kademe değişir ve orada kalır.
 function hareketOlc(e){
   if (!armli || !e.acceleration) return;   // motor kapalıyken gaz hep 0
-  const t = performance.now();
-  if (e.acceleration.x !== null && sallama.olc(e.acceleration, t)) {
+  const zaman = performance.now();
+  if (e.acceleration.x !== null && sallama.olc(e.acceleration, zaman)) {
     kumanda.durdur('ACİL DURDURMA: telefon sallandı');
     titret(500);
     return;
@@ -258,9 +430,9 @@ function hareketOlc(e){
   if (ar) return;                         // gaz kameradan geliyor
   const a = dikeyIvme(e.acceleration, e.accelerationIncludingGravity);
   if (a === null) return;
-  const h = gazHareketi.olc(a, t);
+  const h = gazHareketi.olc(a, zaman);
   if (!h || !h.yon) return;
-  gaziAyarla(Math.max(0, Math.min(100, gaz + h.yon * KADEME)));
+  gaziAyarla(Math.max(0, Math.min(100, gaz + h.yon * ayar.kademe)));
   // Ekrana bakmadan anlaşılsın: artış tek, azalış çift titreşim.
   titret(h.yon > 0 ? 40 : [30, 60, 30]);
 }
@@ -270,8 +442,8 @@ function hareketOlc(e){
 // Bu zamanlayıcı durursa (sayfa dondu) kumanda 0,3 sn'de düzler, 1 sn'de keser.
 function olcumVer(){
   if (!egim || document.hidden) return;
-  const simdi = saniye();
-  kumanda.paket({...egim, gaz, yaw}, simdi);
+  const simdi = saniye(), o = ayar.ofset || {b: 0, g: 0};
+  kumanda.paket({b: egim.b - o.b, g: egim.g - o.g, a: egim.a, gaz, yaw}, simdi);
   if (!gonder) return;
   // Bilgisayardan 1 sn haber yoksa burada da motoru kes (bilgisayar zaten kesti).
   if (kumanda.arm && simdi - sonEkran > ESLES.KES) kumanda.durdur('Bilgisayarla bağlantı koptu (failsafe)');
@@ -281,69 +453,80 @@ function olcumVer(){
 
 // --- Her kare ---
 let onceki = performance.now();
-function kare(t){
+function kare(zaman){
   requestAnimationFrame(kare);
   const k = kumanda.komut(saniye());
   if (k.arm !== armli) armDegisti(k.arm);
-  if (pist) pist.kare(k, (t - onceki) / 1000);
-  onceki = t;
+  if (pist) pist.kare(k, (zaman - onceki) / 1000);
+  onceki = zaman;
   ekranYaz(k);
 }
 
 function armDegisti(acik){
   armli = acik;
   $('gaz').disabled = !acik;             // motor kapalıyken gaz 0'da kilitli
+  $('oyunAyar').disabled = acik;
   if (acik) {
+    ayarlariKapat();
     gazHareketi.sifirla();
     sallama.sifirla();
     yukseklik.ayarla(0);                 // telefonun şu anki yüksekliği = gaz 0
     if (pist) pist.bastan();             // her ARM yeni bir tur (iki cihazda bilgisayar başlatır)
     titret([100, 60, 100]);              // ekrana bakmadan da ARM olduğu anlaşılsın
-    mesaj('Eli hızlıca yukarı çekerek gazı %50 üstüne çıkar,\nturuncu kapıdan geç', 4);
+    mesaj(t('Eli hızlıca yukarı çekerek gazı %50 üstüne çıkar,\nturuncu kapıdan geç'), 4);
   } else {
     gaziAyarla(0);
-    if (!yaris().bitti) mesajSonu = 0;  // eski "gazı çıkar" yazısı kalmasın (bitiş yazısı kalsın)
+    if (!yaris().bitti) mesajSonu = 0;   // eski "gazı çıkar" yazısı kalmasın (bitiş yazısı kalsın)
     titret(200);
   }
 }
 
 function ekranYaz(k){
-  $('armYazi').textContent = k.arm ? 'MOTORLAR AÇIK' : 'KAPALI';
+  $('armYazi').textContent = t(k.arm ? 'MOTORLAR AÇIK' : 'KAPALI');
   $('armYazi').classList.toggle('acik', k.arm);
-  $('neden').textContent = k.neden;
-  $('arm').textContent = k.arm ? 'DURDUR' : 'ARM';
+  $('neden').textContent = t(k.neden);
+  $('arm').textContent = t(k.arm ? 'DURDUR' : 'ARM');
   $('arm').classList.toggle('acik', k.arm);
-  const y = yaris();
-  $('kapi').textContent = `Kapı ${y.gecilen}/${y.toplam}`;
-  $('sure').textContent = y.sure.toFixed(1) + ' sn';
-  $('eniyi').textContent = y.enIyi === null ? '-' : y.enIyi.toFixed(1) + ' sn';
-  const egimYazi = `pitch ${k.pitch.toFixed(0)}° · roll ${k.roll.toFixed(0)}° · dönüş ${k.yaw.toFixed(0)}°/sn`;
+  const y = yaris(), sn = t('sn');
+  $('haritaAdi').textContent = y.harita ? HARITALAR[y.harita]?.ad[dilNe()] ?? '' : '';
+  $('kapi').textContent = `${t('Kapı')} ${y.gecilen}/${y.toplam}`;
+  $('sure').textContent = `${y.sure.toFixed(1)} ${sn}`;
+  $('kalanSatir').hidden = y.kalan === null;
+  if (y.kalan !== null) {
+    $('kalan').textContent = `${y.kalan.toFixed(1)} ${sn}`;
+    $('kalan').classList.toggle('az', y.kalan < 5 && y.gecilen > 0);
+  }
+  $('eniyi').textContent = y.enIyi === null ? '-' : `${y.enIyi.toFixed(1)} ${sn}`;
+  const egimYazi = `pitch ${k.pitch.toFixed(0)}° · roll ${k.roll.toFixed(0)}° · ${t('dönüş')} ${k.yaw.toFixed(0)}°/${sn}`;
   if (pist) {
-    $('bilgi').textContent = `yükseklik ${pist.ucus.y.toFixed(1)} m · hız ${pist.ucus.hiz.toFixed(1)} m/sn · ` + egimYazi;
+    $('bilgi').textContent = `${t('yükseklik')} ${pist.ucus.y.toFixed(1)} m · ${t('hız')} ${pist.ucus.hiz.toFixed(1)} ${t('m/sn')} · ` + egimYazi;
   } else {
     $('bilgi').textContent = '';
     $('uzakGaz').textContent = k.gaz.toFixed(0) + '%';
     $('uzakEgim').textContent = egimYazi;
   }
-  $('harm').textContent = 'Hareketle ARM: ' + (k.hareketArm ? 'AÇIK' : 'KAPALI (açmak için dokun)');
+  $('harm').textContent = t(k.hareketArm ? 'Hareketle ARM: AÇIK' : 'Hareketle ARM: KAPALI (açmak için dokun)');
   $('harm').classList.toggle('acik', k.hareketArm);
   if (performance.now() > mesajSonu)
-    $('mesaj').textContent = k.arm || y.gecilen || (gonder && !bagli) ? '' : 'ARM için telefonu eğ, sonra 2 sn düz tut';
+    $('mesaj').textContent = k.arm || y.gecilen || (gonder && !bagli) ? '' : t('ARM için telefonu eğ, sonra 2 sn düz tut');
 }
 
 // Yarış bilgisi: tek cihazda kendi pistimizden, iki cihazda bilgisayardan.
 function yaris(){
-  if (pist) return {gecilen: pist.yaris.gecilen, toplam: KAPILAR.length, sure: pist.yaris.sure,
-                    bitti: pist.yaris.bitti, enIyi: pist.enIyi};
+  if (pist) return {gecilen: pist.yaris.gecilen, toplam: pist.yaris.kapilar.length, sure: pist.yaris.sure,
+                    bitti: pist.yaris.bitti, enIyi: pist.enIyi, kalan: pist.yaris.kalan, harita: pist.harita};
   const d = uzakYaris || {};
-  return {gecilen: d.gecilen || 0, toplam: d.toplam || KAPILAR.length, sure: d.sure || 0,
-          bitti: !!d.bitti, enIyi: typeof d.enIyi === 'number' ? d.enIyi : null};
+  return {gecilen: d.gecilen || 0, toplam: d.toplam || 0, sure: d.sure || 0, bitti: !!d.bitti,
+          enIyi: typeof d.enIyi === 'number' ? d.enIyi : null, kalan: typeof d.kalan === 'number' ? d.kalan : null,
+          harita: d.harita, carpma: d.carpma || 0};
 }
 
-function kapiOlayi(tur, b){
-  if (tur === 'kapi') return mesaj(b.gecilen === 1 ? 'Süre başladı!' : 'Kapı ' + b.gecilen, 1);
+function pistOlayi(tur, b){
+  if (tur === 'kapi') return mesaj(b.gecilen === 1 ? t('Süre başladı!') : `${t('Kapı')} ${b.gecilen}`, 1);
+  if (tur === 'carpma') { titret(120); return mesaj(t('Çarptın!'), 0.8); }
   titret([60, 40, 60, 40, 200]);
-  mesaj(`BİTTİ: ${b.sure.toFixed(1)} sn${b.rekor ? '\nEn iyi süre!' : ''}\nYeni tur için DURDUR, sonra ARM`, 1e6);
+  if (tur === 'sure') return mesaj(`${t('SÜRE BİTTİ')}: ${t('Kapı')} ${b.gecilen}\n${t('Yeni tur için DURDUR, sonra ARM')}`, 1e6);
+  mesaj(`${t('BİTTİ')}: ${b.sure.toFixed(1)} ${t('sn')}${b.rekor ? '\n' + t('En iyi süre!') : ''}\n${t('Yeni tur için DURDUR, sonra ARM')}`, 1e6);
 }
 
 // --- Düğmeler (yedek kumanda) ---
@@ -376,7 +559,7 @@ for (const [id, yon] of [['sol', -1], ['sag', 1]]) {
 async function ekraniAcikTut(){ try { await navigator.wakeLock.request('screen'); } catch {} }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) kumanda.durdur('Sayfa arka plana alındı');
-  else if (egim) ekraniAcikTut();
+  else if (oyunda) ekraniAcikTut();
 });
 
 // Telefonu yatırınca sayfa yan dönmesin. Kilit yalnızca tam ekranda çalışır.
@@ -398,22 +581,20 @@ async function sensorIzni(){
 
 $('basla').onclick = async () => {
   const durum = $('girisDurum');
-  if (!window.isSecureContext) {
-    durum.textContent = 'Sayfa güvenli (https) açılmadı, telefon sensörleri çalışmaz.';
-    return;
-  }
+  if (!window.isSecureContext) { durum.textContent = t('Sayfa güvenli (https) açılmadı, telefon sensörleri çalışmaz.'); return; }
   if (typeof DeviceOrientationEvent === 'undefined') {
-    durum.textContent = 'Bu tarayıcıda hareket sensörü yok. Telefonda Chrome ya da Safari ile aç.';
+    durum.textContent = t('Bu tarayıcıda hareket sensörü yok. Telefonda Chrome ya da Safari ile aç.');
     return;
   }
   let izin;
   try { izin = await sensorIzni(); } catch { izin = false; }
   if (!izin) {
-    durum.innerHTML = 'Hareket sensörü izni verilmedi.<br>iPhone: sayfayı yenile, Başlat\'a bas ve ' +
-      'çıkan soruda <b>İzin Ver</b> de. Soru çıkmıyorsa Safari\'yi tamamen kapatıp yeniden aç.';
+    durum.innerHTML = t('Hareket sensörü izni verilmedi.') + '<br>' +
+      t('iPhone: sayfayı yenile, Başlat\'a bas ve çıkan soruda <b>İzin Ver</b> de. Soru çıkmıyorsa Safari\'yi tamamen kapatıp yeniden aç.');
     return;
   }
   dikeyKilitle();                        // dokunuş varken iste: tam ekran da dokunuş ister
+  oyunda = true;
   $('giris').style.display = 'none';
   $('oyun').style.display = 'block';
   if (ekranKodu) {
@@ -423,27 +604,26 @@ $('basla').onclick = async () => {
     gonder = kumandaBagla({kod: ekranKodu, mesaj: ekranMesaji, durum: (yazi, var_mi) => {
       if (var_mi && !bagli) sonEkran = saniye();   // ilk "buradayım" gelene kadar süre tanı
       bagli = var_mi;
-      $('uzakBaglanti').textContent = yazi;
+      $('uzakBaglanti').textContent = t(yazi);
       $('uzakBaglanti').className = var_mi ? 'var' : '';
     }});
   } else {
-    pist = pistKur({kap: $('sahne'), olay: kapiOlayi, pikselSiniri: 1.5});
+    pist = pistKur({kap: $('sahne'), olay: pistOlayi, pikselSiniri: 1.5, harita: ayar.harita, dusuk: ayar.dusuk});
+    if (ayar.ses) pist.sesAc(true);      // bu bir dokunuş: tarayıcı sese izin verir
   }
-  addEventListener('deviceorientation', olc);
   addEventListener('devicemotion', hareketOlc);
   setInterval(olcumVer, 20);             // saniyede 50 ölçüm
   ekraniAcikTut();
   requestAnimationFrame(kare);
-  setTimeout(() => {
-    if (!egim) mesaj('Sensör verisi gelmiyor.\nBu cihazda hareket sensörü olmayabilir.', 1e6);
-  }, 2000);
+  setTimeout(() => { if (!egim) mesaj(t('Sensör verisi gelmiyor.\nBu cihazda hareket sensörü olmayabilir.'), 1e6); }, 2000);
 };
 
 // Kod yüklenmeden basılan düğme hiçbir şey yapmazdı: hazır olunca aç.
 $('basla').disabled = false;
-$('basla').textContent = 'Başlat';
+dilYenile();
 
 // Testler ve hata ayıklama için: sayfanın dışından durum okunabilsin.
-window.durum = () => ({kumanda: kumanda.komut(saniye()), gaz, egim, bagli, uzakYaris,
-                       ucus: pist && {...pist.ucus}, gecilen: yaris().gecilen});
+window.durum = () => ({kumanda: kumanda.komut(saniye()), gaz, egim, bagli, uzakYaris, ayar,
+                       ucus: pist && {x: pist.ucus.x, y: pist.ucus.y, z: pist.ucus.z, yon: pist.ucus.yon, carpma: pist.ucus.carpma},
+                       harita: pist?.harita, gecilen: yaris().gecilen, kalan: yaris().kalan});
 </script></body></html>

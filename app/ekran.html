@@ -4,62 +4,83 @@
 <title>Telefon Drone · Ekran</title>
 <link rel="icon" href="data:,">
 <style>
+ /* Renkler renk körlüğüne uygun (Okabe-Ito). Durum hiçbir yerde yalnızca renkle anlatılmaz. */
+ :root{--yesil:#009e73;--kirmizi:#d55e00;--turuncu:#e69f00;--mavi:#0072b2;--sari:#f0e442}
  body{margin:0;overflow:hidden;background:#16202c;color:#eee;font-family:system-ui,sans-serif}
  canvas{display:block}
- .kutu{position:fixed;top:16px;background:#000a;padding:14px 18px;border-radius:12px;line-height:1.7;font-size:16px}
- .kutu span{float:right;font-variant-numeric:tabular-nums;margin-left:24px}
- #panel{left:16px;min-width:230px}
- #yaris{right:16px;min-width:190px}
+ button,select{font:inherit}
+ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sari);outline-offset:2px}
+ .kutu{position:fixed;background:#000b;padding:14px 18px;border-radius:12px;line-height:1.7;font-size:16px}
+ .kutu span.d{float:right;font-variant-numeric:tabular-nums;margin-left:24px}
+ #panel{left:16px;top:16px;min-width:240px}
+ #yaris{right:16px;top:16px;min-width:200px}
+ #haritaAdi{font-size:14px;color:#c0c8d0}
  #kapi,#sure{font-size:26px;font-weight:bold;font-variant-numeric:tabular-nums}
- #arm{font-size:22px;font-weight:bold;color:#8c9}
- #arm.acik{color:#f77}
- #neden{color:#bbb;font-size:14px;margin-bottom:6px;max-width:260px}
- #baglanti{font-size:14px;color:#fb5}
- #baglanti.var{color:#8c9}
- #mesaj{position:fixed;left:0;right:0;top:20%;text-align:center;font-size:34px;font-weight:bold;
+ #kalanSatir{font-size:24px;font-weight:bold;color:var(--sari)}
+ #kalan.az{color:#fff;background:var(--kirmizi);border-radius:6px;padding:0 6px}
+ #arm{font-size:22px;font-weight:bold;color:#7fd8b5}
+ #arm.acik{color:#ffb38a}
+ #arm.acik::before{content:"● "}
+ #neden{color:#c8c8c8;font-size:14px;margin-bottom:6px;max-width:280px}
+ #baglanti{font-size:14px;color:var(--turuncu)}
+ #baglanti.var{color:#7fd8b5}
+ #mesaj{position:fixed;left:0;right:0;top:22%;text-align:center;font-size:34px;font-weight:bold;
         text-shadow:0 2px 8px #000;white-space:pre-line;pointer-events:none}
+ #arac{left:16px;bottom:16px;display:flex;gap:14px;align-items:center;padding:10px 14px;line-height:1.2;font-size:15px}
+ #arac label{display:flex;gap:6px;align-items:center}
+ #arac select{padding:6px;border-radius:8px;background:#1d2a38;color:#fff;border:1px solid #456}
+ #arac input{width:20px;height:20px}
+ #arac button,#kucuk{background:#2d3d4f;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
+ #kucuk{position:fixed;right:16px;bottom:16px;font-size:14px}
  /* --- Eşleşme kartı --- */
  #esles{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b1118e6}
  #esles.gizli{display:none}
- #kart{background:#1d2a38;border-radius:18px;padding:28px 36px;text-align:center;max-width:440px}
+ #kart{background:#1d2a38;border-radius:18px;padding:28px 36px;text-align:center;max-width:460px}
  #kart h1{margin:0 0 6px;font-size:26px}
- #kart p{color:#bcc;line-height:1.5;margin:8px 0}
+ #kart p{color:#c8d0d8;line-height:1.5;margin:8px 0}
  #qr{background:#fff;padding:12px;border-radius:12px;display:inline-block;margin:10px 0}
  #qr img{display:block;width:260px;height:260px;image-rendering:pixelated}
  #kod{font-size:44px;font-weight:bold;letter-spacing:8px;font-family:ui-monospace,monospace;margin:4px 0}
- #eslesDurum{color:#fb5;min-height:22px}
- #uyari{color:#f99;font-size:14px}
- #kucuk{position:fixed;right:16px;bottom:16px;background:#000a;color:#ccc;border:0;border-radius:10px;
-        padding:10px 14px;font:inherit;font-size:14px;cursor:pointer}
+ #eslesDurum{color:var(--turuncu);min-height:22px}
+ #uyari{color:#ffb38a;font-size:14px}
 </style></head><body>
 <div id="panel" class="kutu">
-  <div id="arm">KAPALI</div><div id="neden">Telefon bekleniyor</div>
-  gaz <span id="g">0%</span><br>yükseklik <span id="h">0.0 m</span><br>
-  hız <span id="v">0.0 m/sn</span><br>
-  pitch <span id="p">0°</span><br>roll <span id="r">0°</span><br>dönüş <span id="y">0°/sn</span><br>
-  <div id="baglanti" role="status" aria-live="polite">Eşleşme sunucusuna bağlanıyor...</div>
+  <div id="arm">KAPALI</div><div id="neden" role="status" aria-live="polite"></div>
+  <span data-t>Gaz</span> <span class="d" id="g">0%</span><br>
+  <span data-t>yükseklik</span> <span class="d" id="h">0.0 m</span><br>
+  <span data-t>hız</span> <span class="d" id="v">0.0</span><br>
+  pitch <span class="d" id="p">0°</span><br>roll <span class="d" id="r">0°</span><br>
+  <span data-t>dönüş</span> <span class="d" id="y">0°</span><br>
+  <div id="baglanti" role="status" aria-live="polite"></div>
 </div>
 <div id="yaris" class="kutu">
+  <div id="haritaAdi"></div>
   <div id="kapi"></div><div id="sure"></div>
-  en iyi <span id="eniyi">-</span>
+  <div id="kalanSatir" hidden><span data-t>kalan</span> <span id="kalan"></span></div>
+  <span data-t>en iyi</span> <span class="d" id="eniyi">-</span>
 </div>
 <div id="mesaj" aria-live="polite"></div>
-<button id="kucuk">Eşleşme kodunu göster</button>
+<div id="arac" class="kutu">
+  <label><span data-t>Harita</span> <select id="haritaSec"></select></label>
+  <label><input type="checkbox" id="ses"> <span data-t>Ses</span></label>
+  <label><input type="checkbox" id="dusuk"> <span data-t>Düşük grafik</span></label>
+  <button id="dilDugme" aria-label="Language / Dil">EN</button>
+</div>
+<button id="kucuk" data-t>Eşleşme kodunu göster</button>
 
 <div id="esles">
   <div id="kart">
-    <h1>Telefonla eşleş</h1>
-    <p>Telefonun kamerasıyla QR kodu okut. Ya da telefonda uygulamayı aç,<br>
-       <b>Bilgisayar ekranına bağlan</b> de ve bu kodu yaz:</p>
+    <h1 data-t>Telefonla eşleş</h1>
+    <p data-t>Telefonun kamerasıyla QR kodu okut. Ya da telefonda uygulamayı aç, <b>Bilgisayar ekranında oyna</b> bölümüne bu kodu yaz:</p>
     <div id="qr" aria-hidden="true"></div>
-    <div id="kod" aria-label="Eşleşme kodu"></div>
+    <div id="kod" data-t-aria="Eşleşme kodu"></div>
     <div id="eslesDurum" role="status" aria-live="polite"></div>
     <p id="uyari"></p>
-    <p style="font-size:13px">Bağlantı telefonla bu bilgisayar arasında doğrudan kurulur.
-       Eşleşme sunucusu (PeerJS) yalnızca ilk tanışmada aracılık eder; eğim verisi ondan geçmez.</p>
+    <p style="font-size:13px" data-t>Bağlantı telefonla bu bilgisayar arasında doğrudan kurulur. Eşleşme sunucusu (PeerJS) yalnızca ilk tanışmada aracılık eder; eğim verisi ondan geçmez.</p>
   </div>
 </div>
 
+<script src="dil.js"></script>
 <script src="kutuphane/peerjs.min.js"></script>
 <script src="kutuphane/qrcode.js"></script>
 <script src="pid.js"></script>
@@ -69,6 +90,14 @@
 import {pistKur} from './pist.js';
 const $ = id => document.getElementById(id);
 const saniye = () => performance.now() / 1000;
+
+// --- Bu bilgisayarın tercihleri (yalnızca burada saklanır) ---
+const ayar = {harita: 'yaris', ses: false, dusuk: false};
+try { Object.assign(ayar, JSON.parse(localStorage.getItem('ekranAyar') || '{}')); } catch {}
+const istenen = new URLSearchParams(location.search).get('harita');
+if (HARITALAR[istenen]) ayar.harita = istenen;
+if (!HARITALAR[ayar.harita]) ayar.harita = 'yaris';
+function ayarSakla(){ try { localStorage.setItem('ekranAyar', JSON.stringify(ayar)); } catch {} }
 
 // --- Eşleşme kodu: sayfa yenilense de aynı kalsın, telefon yeniden bağlanabilsin ---
 let kod = null;
@@ -87,19 +116,22 @@ function koduGoster(yeni){
   resim.alt = '';
   $('qr').appendChild(resim);
   $('kod').textContent = kod;
-  // Geliştirici modunda bilgisayar "localhost" ile açılmışsa telefon o adrese gidemez.
+  uyariYaz();
+}
+// Geliştirici modunda bilgisayar "localhost" ile açılmışsa telefon o adrese gidemez.
+function uyariYaz(){
   $('uyari').textContent = ['localhost', '127.0.0.1'].includes(location.hostname)
-    ? 'Bu sayfa localhost ile açıldı: telefon QR\'daki adrese ulaşamaz. Bilgisayarda https://<bilgisayarın IP>:8443/app/ekran.html adresini aç.'
-    : '';
+    ? t('Bu sayfa localhost ile açıldı: telefon QR\'daki adrese ulaşamaz. Bilgisayarda https://<bilgisayarın IP>:8443/app/ekran.html adresini aç.') : '';
 }
 koduGoster(kod);
 
 // --- Telefon bağlantısı ---
 const alici = new Alici();
-let bagli = false, kartAcik = true;
+let bagli = false, kartAcik = true, baglantiYazi = 'Eşleşme sunucusuna bağlanıyor...';
 function kartGoster(acik){ kartAcik = acik; $('esles').classList.toggle('gizli', !acik); }
 $('kucuk').onclick = () => kartGoster(true);
 $('esles').onclick = e => { if (bagli && e.target === $('esles')) kartGoster(false); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && bagli) kartGoster(false); });
 
 const gonder = ekranAc({
   kod,
@@ -109,58 +141,102 @@ const gonder = ekranAc({
   durum: (yazi, var_mi) => {
     if (bagli && !var_mi) kartGoster(true);   // telefon gitti: kodu yeniden göster
     bagli = var_mi;
-    $('baglanti').textContent = yazi;
-    $('baglanti').className = var_mi ? 'var' : '';
-    $('eslesDurum').textContent = yazi;
+    baglantiYazi = yazi;
     if (var_mi) kartGoster(false);
   },
 });
 
 // Telefona saniyede 10 kez durum: hem yarış bilgisi hem "buradayım" işareti.
 // "kilit": bilgisayar failsafe ile motoru kesti, telefon da durdursun.
-setInterval(() => gonder({tip: 'ekran', kilit: alici.kilit, gecilen: pist.yaris.gecilen,
-  toplam: KAPILAR.length, sure: pist.yaris.sure, bitti: pist.yaris.bitti, enIyi: pist.enIyi}), 100);
+setInterval(() => {
+  const y = pist.yaris;
+  gonder({tip: 'ekran', kilit: alici.kilit, harita: pist.harita, gecilen: y.gecilen, toplam: y.kapilar.length,
+          sure: y.sure, bitti: y.bitti, kalan: y.kalan, enIyi: pist.enIyi, carpma: pist.ucus.carpma});
+}, 100);
 
 // --- Pist ---
-const pist = pistKur({olay: (tur, b) => {
-  if (tur === 'kapi') return mesaj(b.gecilen === 1 ? 'Süre başladı!' : 'Kapı ' + b.gecilen, 1);
-  mesaj(`BİTTİ: ${b.sure.toFixed(1)} sn${b.rekor ? '  (en iyi süre!)' : ''}\nYeni tur için durdur, sonra ARM yap`, 1e6);
+const pist = pistKur({harita: ayar.harita, dusuk: ayar.dusuk, olay: (tur, b) => {
+  if (tur === 'kapi') return mesaj(b.gecilen === 1 ? t('Süre başladı!') : `${t('Kapı')} ${b.gecilen}`, 1);
+  if (tur === 'carpma') return mesaj(t('Çarptın!'), 0.8);
+  if (tur === 'sure') return mesaj(`${t('SÜRE BİTTİ')}: ${t('Kapı')} ${b.gecilen}\n${t('Yeni tur için durdur, sonra ARM yap')}`, 1e6);
+  mesaj(`${t('BİTTİ')}: ${b.sure.toFixed(1)} ${t('sn')}${b.rekor ? '  (' + t('En iyi süre!') + ')' : ''}\n${t('Yeni tur için durdur, sonra ARM yap')}`, 1e6);
 }});
-const {ucus, yaris} = pist;
+
+// --- Araç çubuğu ---
+function haritaListesi(){
+  $('haritaSec').innerHTML = '';
+  for (const [id, h] of Object.entries(HARITALAR)) {
+    const o = new Option(h.ad[dilNe()], id, false, id === pist.harita);
+    o.title = h.aciklama[dilNe()];
+    $('haritaSec').add(o);
+  }
+}
+$('haritaSec').onchange = () => {
+  if (armli) { $('haritaSec').value = pist.harita; return; }   // uçarken harita değişmez
+  ayar.harita = $('haritaSec').value; ayarSakla();
+  pist.haritaSec(ayar.harita);
+  mesajSonu = 0;
+};
+$('ses').checked = ayar.ses;
+// Tarayıcı sesi ancak bir tıklamadan sonra açar: kutu işaretliyse ilk tıklamada aç.
+$('ses').onchange = () => { ayar.ses = $('ses').checked; ayarSakla(); pist.sesAc(ayar.ses); };
+if (ayar.ses) addEventListener('pointerdown', () => { if (ayar.ses) pist.sesAc(true); }, {once: true});
+$('dusuk').checked = ayar.dusuk;
+$('dusuk').onchange = () => { ayar.dusuk = $('dusuk').checked; ayarSakla(); pist.dusukGrafik(ayar.dusuk); };
+function dilYenile(){
+  dilUygula();
+  $('dilDugme').textContent = dilNe() === 'tr' ? 'EN' : 'TR';
+  haritaListesi();
+  uyariYaz();
+}
+$('dilDugme').onclick = () => { dilSec(dilNe() === 'tr' ? 'en' : 'tr'); dilYenile(); };
+dilYenile();
 
 let mesajSonu = 0;
 function mesaj(yazi, sn){ $('mesaj').textContent = yazi; mesajSonu = performance.now() + sn * 1000; }
 
 let onceki = performance.now(), armli = false;
-function kare(t){
+function kare(zaman){
   requestAnimationFrame(kare);
   const k = alici.komut(saniye());
   if (k.arm && !armli) {                 // her ARM yeni bir tur
     pist.bastan();
-    mesaj('Gazı %50 üstüne çıkar, turuncu kapıdan geç', 4);
+    mesaj(t('Gazı %50 üstüne çıkar, turuncu kapıdan geç'), 4);
   }
   armli = k.arm;
-  pist.kare(k, (t - onceki) / 1000);
-  onceki = t;
+  $('haritaSec').disabled = armli;
+  pist.kare(k, (zaman - onceki) / 1000);
+  onceki = zaman;
 
-  $('arm').textContent = k.arm ? 'ARM: MOTORLAR AÇIK' : 'KAPALI';
+  const {ucus, yaris} = pist, sn = t('sn');
+  $('arm').textContent = t(k.arm ? 'MOTORLAR AÇIK' : 'KAPALI');
   $('arm').className = k.arm ? 'acik' : '';
-  $('neden').textContent = k.neden;
+  $('neden').textContent = t(k.neden);
+  $('baglanti').textContent = t(baglantiYazi);
+  $('baglanti').className = bagli ? 'var' : '';
+  $('eslesDurum').textContent = t(baglantiYazi);
   $('p').textContent = k.pitch.toFixed(0) + '°';
   $('r').textContent = k.roll.toFixed(0) + '°';
   $('g').textContent = k.gaz.toFixed(0) + '%';
-  $('y').textContent = k.yaw.toFixed(0) + '°/sn';
+  $('y').textContent = `${k.yaw.toFixed(0)}°/${sn}`;
   $('h').textContent = ucus.y.toFixed(1) + ' m';
-  $('v').textContent = ucus.hiz.toFixed(1) + ' m/sn';
-  $('kapi').textContent = `Kapı ${yaris.gecilen} / ${KAPILAR.length}`;
-  $('sure').textContent = yaris.sure.toFixed(1) + ' sn';
-  $('eniyi').textContent = pist.enIyi === null ? '-' : pist.enIyi.toFixed(1) + ' sn';
+  $('v').textContent = `${ucus.hiz.toFixed(1)} ${t('m/sn')}`;
+  $('haritaAdi').textContent = HARITALAR[pist.harita].ad[dilNe()];
+  $('kapi').textContent = `${t('Kapı')} ${yaris.gecilen} / ${yaris.kapilar.length}`;
+  $('sure').textContent = `${yaris.sure.toFixed(1)} ${sn}`;
+  $('kalanSatir').hidden = yaris.kalan === null;
+  if (yaris.kalan !== null) {
+    $('kalan').textContent = `${yaris.kalan.toFixed(1)} ${sn}`;
+    $('kalan').classList.toggle('az', yaris.kalan < 5 && yaris.gecilen > 0);
+  }
+  $('eniyi').textContent = pist.enIyi === null ? '-' : `${pist.enIyi.toFixed(1)} ${sn}`;
   $('kucuk').style.display = kartAcik ? 'none' : '';
   if (performance.now() > mesajSonu)
-    $('mesaj').textContent = k.arm || yaris.gecilen ? '' : bagli ? 'Başlamak için telefondan ARM yap' : '';
+    $('mesaj').textContent = k.arm || yaris.gecilen ? '' : bagli ? t('Başlamak için telefondan ARM yap') : '';
 }
 requestAnimationFrame(kare);
-window.droneDurumu = () => ({x: ucus.x, y: ucus.y, z: ucus.z, yon: ucus.yon, hiz: ucus.hiz, kod, bagli,
-                             gecilen: yaris.gecilen, sure: yaris.sure, bitti: yaris.bitti, komut: alici.komut(saniye()),
+window.droneDurumu = () => ({x: pist.ucus.x, y: pist.ucus.y, z: pist.ucus.z, yon: pist.ucus.yon, hiz: pist.ucus.hiz,
+                             kod, bagli, harita: pist.harita, gecilen: pist.yaris.gecilen, sure: pist.yaris.sure,
+                             bitti: pist.yaris.bitti, komut: alici.komut(saniye()),
                              sonKomutMs: Math.round((saniye() - alici.son) * 1000), sira: alici.sira});
 </script></body></html>
