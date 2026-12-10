@@ -21,3 +21,6 @@ _autosave-*
 
 # PlatformIO derleme çıktıları
 .pio/
+
+# Claude Code kişisel notları
+CLAUDE.local.md
