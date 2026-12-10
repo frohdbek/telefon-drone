@@ -17,3 +17,4 @@ _autosave-*
 \#auto_saved_files#
 # KiCad kisisel pencere ayarlari
 *.kicad_prl
+*.kicad-save-*

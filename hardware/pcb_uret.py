@@ -45,24 +45,33 @@ def _drone_yer():
         'U1': (10.25, 12.95, 0),                  # USB-C üst kenarda
         'U2': (10.25, 3.0, 0, 'B'),               # MPU6050 başlığı, alt yüz
         'C1': (10.25, 27.5, 0, 'B'),
-        'SW2': (6.3, 34.6, 0, 'B'),               # ARM jumper (SMD başlık), alt yüz
-        'R9': (11.8, 32.4, 0, 'B'), 'R10': (15.6, 32.4, 0, 'B'),
-        'C2': (11.8, 34.6, 0, 'B'), 'C3': (15.6, 34.6, 0, 'B'),
+        # Her parça bağlı olduğu SuperMini pininin tarafında: pil ölçümü (GPIO1) solda,
+        # ARM jumper'ı (GPIO7) sağda. Yoksa yollar birbirini çaprazlamak zorunda kalıyor.
+        'SW2': (14.2, 34.6, 0, 'B'),              # ARM jumper (SMD başlık), alt yüz
+        'R9': (4.7, 32.4, 0, 'B'), 'R10': (8.5, 32.4, 0, 'B'),
+        'C2': (4.7, 34.6, 0, 'B'), 'C3': (8.5, 34.6, 0, 'B'),
         # Alt kenar: pil ve güç anahtarı kabloları (pedler kenardan 0.5 mm içeride).
         'BT1': (1.5, 39.5, 0), 'SW1': (14.8, 39.5, 0),
     }
-    # Motor pedleri yan kenarlarda: M1/M2 solda, M3/M4 sağda (her biri + ve - ucu, 4 mm arayla).
-    for n, (x, y) in enumerate([(1.4, 24.6), (1.4, 31.6), (19.1, 24.6), (19.1, 31.6)], 1):
+    # Kanallar PWM pininin tarafında: M1 (GPIO0) ve M3 (GPIO3) SuperMini'nin sol sırasında,
+    # M2 (GPIO6) ve M4 (GPIO10) sağ sırasında. Hangi motorun hangi kola gittiği yazılımda ayarlanır.
+    # Motor pedleri yan kenarlarda (her biri + ve - ucu, 4 mm arayla).
+    for n, (x, y) in enumerate([(1.4, 24.6), (19.1, 24.6), (1.4, 31.6), (19.1, 31.6)], 1):
         yer[f'M{n}'] = (x, y, -90)
     # Kanal hücreleri (7.45 x 7.6 mm): MOSFET, 100 ohm, 100k, diyot.
-    for n, (ox, oy) in enumerate([(2.8, 23.1), (2.8, 30.6), (10.25, 23.1), (10.25, 30.6)], 1):
+    for n, (ox, oy) in enumerate([(2.8, 23.1), (10.25, 23.1), (2.8, 30.6), (10.25, 30.6)], 1):
         yer[f'Q{n}'] = (ox + 2.1, oy + 1.9, 0)
         yer[f'R{2 * n - 1}'] = (ox + 5.3, oy + 1.9, 90)
         yer[f'R{2 * n}'] = (ox + 6.3, oy + 5.7, 90)
         yer[f'D{n}'] = (ox + 2.5, oy + 5.4, 0)
     return yer
 
-DRONE = dict(kart=(20.5, 41), delikler=[], yer=_drone_yer())
+# GND alt yüzde bakır alan: Freerouting dar kartta güç yollarını 0.15 mm'ye inceltiyordu.
+# Bakır alan hem en geniş akım yolu (motor akımı GND'den döner) hem de diğer yollara yer açar.
+# Anten: SuperMini'nin seramik anteni USB'nin ters ucunda (kartta y ~17-23). Altına bakır alan
+# girmesin, yoksa ESP-NOW menzili düşer. (Yollar ve pinler girebilir.)
+DRONE = dict(kart=(20.5, 41), delikler=[], yer=_drone_yer(), alanlar=[('GND', 'B.Cu')],
+             bakirsiz=[(4.0, 17.0, 16.5, 23.0)])   # yanlarda GND köprüsü kalsın (alan ikiye bölünmesin)
 PROJELER = {'eldiven': ELDIVEN, 'drone_karti': DRONE}
 
 # ---------------- bağlantı listesi ----------------
@@ -174,4 +183,27 @@ for k in ((0, 0, w, 0), (w, 0, w, h), (w, h, 0, h), (0, h, 0, 0)):
 
 cikti = os.path.join(KLASOR, PROJE, PROJE + '.kicad_pcb')
 pcbnew.SaveBoard(cikti, kart)
-print(f'{cikti}: {len(parcalar)} parça, {len(aglar)} ağ, kart {w}x{h} mm (yollar çizilmedi)')
+
+# Bakır alanlar ve bakır alan yasak bölgeleri (anten altı). KiCad 10'un Python'unda birden çok
+# alan ya da kural bölgesi eklemek kaydederken çöküyor; bu yüzden kaydedilen dosyanın sonuna
+# doğrudan metin olarak eklenir. Doldurma yol_ciz.py'de kicad-cli ile yapılır.
+def _poligon(x0, y0, x1, y1):
+    return f'(polygon (pts (xy {x0} {y0}) (xy {x1} {y0}) (xy {x1} {y1}) (xy {x0} {y1})))'
+
+if ayar.get('alanlar') or ayar.get('bakirsiz'):
+    import uuid
+    metin = open(cikti, encoding='utf-8').read().rstrip()
+    assert metin.endswith(')')
+    ek = ''
+    for ag_adi, katman in ayar.get('alanlar', []):
+        # Termal bağlantı: pedler alana ince kollarla bağlanır, lehimlemesi kolay olur.
+        ek += (f'\t(zone (net "{ag_adi}") (layer "{katman}") (uuid "{uuid.uuid4()}") (name "{ag_adi}")'
+               f' (hatch edge 0.5) (connect_pads (clearance 0.25)) (min_thickness 0.25) (filled_areas_thickness no)'
+               f' (fill (thermal_gap 0.4) (thermal_bridge_width 0.4)) {_poligon(0, 0, w, h)})\n')
+    for x0, y0, x1, y1 in ayar.get('bakirsiz', []):
+        ek += (f'\t(zone (layers "F.Cu" "B.Cu") (uuid "{uuid.uuid4()}") (name "anten")'
+               f' (hatch edge 0.5) (connect_pads (clearance 0)) (min_thickness 0.25) (filled_areas_thickness no)'
+               f' (keepout (tracks allowed) (vias allowed) (pads allowed) (copperpour not_allowed) (footprints allowed))'
+               f' (placement (enabled no) (sheetname "")) (fill (thermal_gap 0.5) (thermal_bridge_width 0.5))'
+               f' {_poligon(x0, y0, x1, y1)})\n')
+    open(cikti, 'w', encoding='utf-8').write(metin[:-1] + ek + ')\n')
