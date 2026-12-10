@@ -446,7 +446,7 @@ def supermini_fp():
     kenar = [(-w, -h - 1.2, w, -h - 1.2), (w, -h - 1.2, w, h - 1.2), (w, h - 1.2, -w, h - 1.2), (-w, h - 1.2, -w, -h - 1.2)]
     return ('(footprint "ESP32-C3_SuperMini"\n\t(version 20260206)\n\t(generator "sema_uret")\n\t(layer "F.Cu")\n'
             '\t(descr "ESP32-C3 SuperMini, 2x8 pin, 2.54 mm, siralar arasi 15.24 mm. OLCULER KUMPASLA DOGRULANACAK.")\n'
-            f'\t(property "Reference" "U**" (at 0 {-h - 2.5} 0) (layer "F.SilkS") (uuid "{uid()}") (effects (font (size 1 1) (thickness 0.15))))\n'
+            f'\t(property "Reference" "U**" (at 0 0 0) (layer "F.SilkS") (uuid "{uid()}") (effects (font (size 1 1) (thickness 0.15))))\n'
             f'\t(property "Value" "ESP32-C3_SuperMini" (at 0 {h + 0.5} 0) (layer "F.Fab") (uuid "{uid()}") (effects (font (size 1 1) (thickness 0.15))))\n'
             + '\n'.join(cizgi(*k, 'F.SilkS') for k in kenar) + '\n'
             + '\n'.join(cizgi(*k, 'F.CrtYd') for k in kenar) + '\n'

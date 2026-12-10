@@ -2,7 +2,7 @@
 	(version 20260306)
 	(generator "eeschema")
 	(generator_version "10.0")
-	(uuid e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e)
+	(uuid b19142f6-836a-4bf1-89db-f9d4f2f90004)
 	(paper "A4")
 	(title_block
 		(title "Eldiven kumandası: ESP32-C3 + MPU6050 + OLED + ARM/DURDUR")
@@ -2169,7 +2169,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "f6e2148c-4cb1-4433-bb2f-f1daea513351")
+		(uuid "2637828b-5c5c-4335-a2f7-3193b0e5b65f")
 	)
 	(symbol
 		(lib_id "Device:Battery_Cell")
@@ -2179,7 +2179,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c91dfd24-31de-4128-a271-e05e93a6b67b")
+		(uuid "360e9551-607a-49f8-b4c9-ad85cbec575b")
 		(property "Reference" "BT1"
 			(at 38.1 54.61 0)
 			(effects
@@ -2226,14 +2226,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "22e79a7e-fb3b-47b8-befb-dc0d7f5c5324")
+			(uuid "efa82c8d-ef85-4c6d-8725-9fc885f34301")
 		)
 		(pin "2"
-			(uuid "f6113a7d-eed0-4df1-8730-6cf62b3d21ac")
+			(uuid "a9e442ed-2893-422f-97f8-d34b221d14f2")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "BT1")
 					(unit 1)
 				)
@@ -2249,7 +2249,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "9d445317-23fa-4d8c-9737-3d772d083dda")
+		(uuid "9ce8c8a5-8ebf-406a-8c7b-bfa1e69efccf")
 	)
 	(label "VBAT_HAM"
 		(at 33.02 48.26 90)
@@ -2259,7 +2259,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "d245e9d5-3560-4a77-a58c-cf60081daded")
+		(uuid "c7b63453-f210-4113-86f5-514ef1c07a40")
 	)
 	(wire
 		(pts
@@ -2270,7 +2270,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "9fdba5ee-c871-4e86-a068-3d8b157c5db2")
+		(uuid "0de5eb4d-060e-474f-8eae-13168449a92d")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -2280,7 +2280,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "796c9caa-e7cb-41ec-b489-6d11afb5639c")
+		(uuid "704774e8-79f6-410d-8cd5-9f7adfa5c6d2")
 		(property "Reference" "#PWR01"
 			(at 33.02 60.96 0)
 			(hide yes)
@@ -2326,11 +2326,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "5459a82c-a4b8-495f-a608-35ffaa7fd0fa")
+			(uuid "c9af220c-3fa9-465a-b891-657e06ec79f8")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "#PWR01")
 					(unit 1)
 				)
@@ -2345,7 +2345,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "bbb7d893-7943-4bf8-a1f3-ef7e2267fc44")
+		(uuid "0d36bf07-e715-40fe-8deb-9c77f3d8c93d")
 		(property "Reference" "SW1"
 			(at 54.61 36.83 0)
 			(effects
@@ -2392,14 +2392,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "1b8adaeb-4df3-4488-99d4-51be1130a4ec")
+			(uuid "d571c1d1-52b2-42c9-bd32-6576f4b6b0cf")
 		)
 		(pin "2"
-			(uuid "81f62eaf-b6f3-4aac-9d6f-595941802a9a")
+			(uuid "5d237fcd-1ac9-4715-af57-2bca9bd0ebec")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "SW1")
 					(unit 1)
 				)
@@ -2415,7 +2415,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "61c04f40-ce30-4392-9c23-5c8e216bd963")
+		(uuid "d625d45d-97fb-4eeb-9194-2a5ddf51ce58")
 	)
 	(label "VBAT_HAM"
 		(at 50.8 45.72 180)
@@ -2425,7 +2425,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "84b40929-ecf8-418a-8a26-42e2aede455f")
+		(uuid "c4561bd1-7345-44b9-ab16-1fd5ab8b8fd7")
 	)
 	(wire
 		(pts
@@ -2436,7 +2436,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "872bbc2a-b49f-42bc-904e-564c66dca53e")
+		(uuid "7e5bc2f5-8363-482f-821d-1e84d84a29e5")
 	)
 	(symbol
 		(lib_id "power:+BATT")
@@ -2446,7 +2446,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "95b0119d-92a4-4e19-914a-20974b7aeb58")
+		(uuid "68ee4823-a73d-468a-bc23-064bce3bd5d4")
 		(property "Reference" "#PWR02"
 			(at 76.2 45.72 90)
 			(hide yes)
@@ -2493,11 +2493,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "dbd79eea-3b41-4d26-b610-c4296766c06f")
+			(uuid "650847ee-9f1d-4822-ac85-60b208edccd8")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "#PWR02")
 					(unit 1)
 				)
@@ -2513,7 +2513,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "bcd45cc1-4a49-44ab-b28f-a818ad881a02")
+		(uuid "29c37742-8e35-41f2-91e5-f2e7fbcc2b80")
 	)
 	(symbol
 		(lib_id "power:+BATT")
@@ -2523,7 +2523,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "3085eb47-b12f-4179-a666-2db8f884936f")
+		(uuid "c1e10252-7199-46c5-8468-0b46637be719")
 		(property "Reference" "#PWR03"
 			(at 83.82 40.64 0)
 			(hide yes)
@@ -2569,11 +2569,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "ac6f615c-d1ca-4508-b648-84f47ea8c1b0")
+			(uuid "5bb4467f-be37-456f-87ef-11548eab42e2")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "#PWR03")
 					(unit 1)
 				)
@@ -2589,7 +2589,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "f87b2649-88cf-486f-a18e-2f964aa63ac9")
+		(uuid "29df7680-73ab-4023-b0b1-5066f38319b6")
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
@@ -2599,7 +2599,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "f6fa5495-5120-4242-acb0-503ffd91bfd6")
+		(uuid "b3a93e02-4cca-47f4-ab38-540407943bd9")
 		(property "Reference" "#FLG01"
 			(at 96.52 33.02 0)
 			(hide yes)
@@ -2645,11 +2645,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "ad49a4d9-4cf1-4fef-9996-366e911d53ed")
+			(uuid "9e39c670-6425-40f8-9a52-47f6a90ef15d")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "#FLG01")
 					(unit 1)
 				)
@@ -2664,7 +2664,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "3dcca1d8-54df-44f2-a56f-1a0a70e4fcc8")
+		(uuid "18303f5a-af42-4fa6-a490-385afec7c44c")
 		(property "Reference" "#PWR04"
 			(at 83.82 66.04 0)
 			(hide yes)
@@ -2710,11 +2710,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "adeac987-591d-45c2-b9ba-1f62cb5a6f7a")
+			(uuid "410b88d3-cd70-4b39-a7cf-97685072f11f")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "#PWR04")
 					(unit 1)
 				)
@@ -2730,7 +2730,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "de71ebfc-35f9-405f-a348-79ea5710d1ea")
+		(uuid "bcff9088-a347-458f-b4a4-fa7614e9f81c")
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
@@ -2740,7 +2740,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "326c601c-f8cf-4908-bf90-0044b22c895d")
+		(uuid "3f871b39-33c6-4794-9e40-73c6416a46e1")
 		(property "Reference" "#FLG02"
 			(at 96.52 58.42000000000001 0)
 			(hide yes)
@@ -2786,11 +2786,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "ce0190ae-8da1-48be-a18b-0a94248467fa")
+			(uuid "1ace80e7-a25a-466a-96ff-3667dbfb80b3")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "#FLG02")
 					(unit 1)
 				)
@@ -2807,7 +2807,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "0ae96f65-41d4-4b4d-a8bb-f34b7032b2b8")
+		(uuid "cfac686b-18ee-4593-b6e1-e470364dbd0f")
 	)
 	(symbol
 		(lib_id "telefon_drone:ESP32-C3_SuperMini")
@@ -2817,7 +2817,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f7458150-649b-4a7b-a513-509b3d282405")
+		(uuid "7140cfc2-b3d4-4caa-8247-47e624e7c6b3")
 		(property "Reference" "U1"
 			(at 48.260000000000005 104.14 0)
 			(effects
@@ -2864,56 +2864,56 @@
 			)
 		)
 		(pin "1"
-			(uuid "b1bdca0b-aaf2-43dd-b85f-9ef8cc3bb439")
+			(uuid "35f82124-77b4-4154-bb90-f76787ab934d")
 		)
 		(pin "2"
-			(uuid "45ccf489-7db1-45af-870f-a2ec6162149b")
+			(uuid "c58eb2bc-636f-4121-bdb9-d7c01caa77ea")
 		)
 		(pin "3"
-			(uuid "f4fce1b4-9cc5-410e-8108-ee43780f1e00")
+			(uuid "c8c1b4f3-ee4d-4755-a4a5-d2f67fda27a8")
 		)
 		(pin "4"
-			(uuid "e37e8966-78c7-4021-a030-fcd16c8e313d")
+			(uuid "95eab396-540c-40d1-a638-f6204ef48daa")
 		)
 		(pin "5"
-			(uuid "1037130e-3cc7-4161-b44c-b08098aa6ac3")
+			(uuid "83580530-5675-4378-bfc3-36b0d0577e3f")
 		)
 		(pin "6"
-			(uuid "8b40db3a-0b27-40be-95ea-ba6fbd8af24c")
+			(uuid "16133166-f6d4-47dd-aee1-9f7eb842c3cb")
 		)
 		(pin "7"
-			(uuid "4596952e-7568-469d-a639-2f5f4ba052fb")
+			(uuid "9454a58f-cb90-4dd8-82b6-9f2862c04aa1")
 		)
 		(pin "8"
-			(uuid "a42672d9-acd4-474d-9b9c-9a216b75465f")
+			(uuid "509d87f3-d993-4595-9292-21441d5c57a6")
 		)
 		(pin "9"
-			(uuid "eb2f7d5a-386e-4d7c-a324-bfcad322ed72")
+			(uuid "c7e6b76a-0767-4da5-ad19-64f294544f97")
 		)
 		(pin "10"
-			(uuid "447f4cdc-a37d-4181-b66f-28b54fa87a21")
+			(uuid "f9a95e15-2f4a-42fe-81d5-de55e57cd43c")
 		)
 		(pin "11"
-			(uuid "43f3d29d-5871-47be-a3ee-b2dfea934c8b")
+			(uuid "acd75faf-0964-43a2-8030-de3d22a5f359")
 		)
 		(pin "12"
-			(uuid "18b03ec0-48aa-44ae-a2ab-1a7825dab490")
+			(uuid "4e8dec25-a638-4161-96a9-53b7a1b6b230")
 		)
 		(pin "13"
-			(uuid "7b98f5bd-6a44-42ef-9c4d-8ba4ecad991a")
+			(uuid "d545e326-e34d-46a6-9179-36f5a7f6c9df")
 		)
 		(pin "14"
-			(uuid "b893b014-6f13-4d41-8cfe-8b7b15d5cbff")
+			(uuid "03ab1558-6bbe-4ed9-9a39-1845f331da49")
 		)
 		(pin "15"
-			(uuid "fb88f440-84a1-4b86-aef2-ede9756997c9")
+			(uuid "6a6b3f65-d0f6-4168-b2c9-63f659126f51")
 		)
 		(pin "16"
-			(uuid "2d99d7b1-e3a9-4e95-b944-0a6d07c14704")
+			(uuid "8824959d-43cd-4b43-8e2c-c363a131edac")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "U1")
 					(unit 1)
 				)
@@ -2929,7 +2929,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "06a29458-952a-43f6-9076-84567df6d8f9")
+		(uuid "52f36674-de9e-4dd3-97e1-0bb0dc0d5c91")
 	)
 	(symbol
 		(lib_id "power:+BATT")
@@ -2939,7 +2939,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "7b0302d1-6244-4554-bd25-ad3b6089db3e")
+		(uuid "cde0cd62-957e-439c-9cd0-22329e1e43c3")
 		(property "Reference" "#PWR05"
 			(at 30.48 110.49 270)
 			(hide yes)
@@ -2986,11 +2986,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "ce2359d9-1b6b-435f-8181-35dc699cd743")
+			(uuid "8a2e2c8e-824d-4eb6-a61e-b94613ad7faa")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "#PWR05")
 					(unit 1)
 				)
@@ -3006,7 +3006,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "307f343e-6b28-4891-9df8-c4dd5d8e6bf6")
+		(uuid "97f50397-922e-4d74-9711-d5fe93e913e8")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -3016,7 +3016,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "851a55a2-6a72-4af7-b439-9af1016eacca")
+		(uuid "d040e4ef-bd14-4c53-878e-ed60d4c6df17")
 		(property "Reference" "#PWR06"
 			(at 40.64 113.03 90)
 			(hide yes)
@@ -3063,11 +3063,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "79e169ae-a628-43c0-9c8a-4cb404b49ba1")
+			(uuid "0d95e98f-5b87-4c52-b1b2-002278a593ac")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "#PWR06")
 					(unit 1)
 				)
@@ -3083,7 +3083,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "93b02eaf-ac71-46cc-a762-456f6f901fbc")
+		(uuid "a330b0ec-04dc-489c-b129-780160fee370")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -3093,7 +3093,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "ecdfa843-41e3-440a-9b12-1c7db6740e78")
+		(uuid "ccf7fbcb-c87b-4a94-8a7c-22d943367179")
 		(property "Reference" "#PWR07"
 			(at 30.48 115.57 270)
 			(hide yes)
@@ -3140,11 +3140,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "ffc4ef5b-13ad-4ed4-a99a-0fb360333c74")
+			(uuid "047d0ea3-32e4-4a34-a034-5a1498a6eaea")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "#PWR07")
 					(unit 1)
 				)
@@ -3153,7 +3153,7 @@
 	)
 	(no_connect
 		(at 43.18 128.27)
-		(uuid "167180ce-fa54-4c4f-b895-45adb497c4f8")
+		(uuid "59684f38-eae0-4156-8d6b-08c01b97968f")
 	)
 	(wire
 		(pts
@@ -3164,7 +3164,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "903af87b-3ec3-4dc3-bf88-3fba967eb103")
+		(uuid "79652de6-397b-4a5e-b7ea-068d57eccb7b")
 	)
 	(label "GAZ"
 		(at 40.64 125.73 180)
@@ -3174,11 +3174,11 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "52361e87-d7d8-4324-aa81-4d456339417e")
+		(uuid "b530e670-57bb-4dad-b9fd-7e71b2d74243")
 	)
 	(no_connect
 		(at 43.18 123.19)
-		(uuid "bc6b4bc1-5189-42b7-8bdf-7092d854d491")
+		(uuid "1119fbe7-c3a5-4ba2-9c4d-6bcd56de2f60")
 	)
 	(wire
 		(pts
@@ -3189,7 +3189,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "28c72eda-1336-4a24-99b8-09abd3a0cf66")
+		(uuid "2a2dbe17-8e4d-4207-be34-089498867bfc")
 	)
 	(label "ARM_BTN"
 		(at 40.64 120.65 180)
@@ -3199,7 +3199,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "61f7f91a-dd17-4b70-8cad-35f2343dcaa2")
+		(uuid "24951d49-4b8f-441a-b514-3000bcb585e1")
 	)
 	(wire
 		(pts
@@ -3210,7 +3210,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "f7acd920-99a3-4e81-9c97-f9ccf581cf8a")
+		(uuid "e265147e-9684-4ad5-a7ec-87e9310e3888")
 	)
 	(label "SDA"
 		(at 40.64 118.11 180)
@@ -3220,7 +3220,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "757e4f24-f15e-4298-b9c8-3ffeb07c4433")
+		(uuid "68b0c97c-7590-47b0-b0ae-71fd6eb790b6")
 	)
 	(wire
 		(pts
@@ -3231,7 +3231,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "082490df-6518-4c45-a731-784e37d1b047")
+		(uuid "7077c0fb-72cb-47c1-8d4b-e8ec877bc8c3")
 	)
 	(label "SCL"
 		(at 71.12 110.49 0)
@@ -3241,11 +3241,11 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "aae14fd5-b8a6-47d7-87ce-de2b89e07973")
+		(uuid "2691ab25-bd18-4b61-ab61-d8b453b97399")
 	)
 	(no_connect
 		(at 68.58 113.03)
-		(uuid "442f36e0-90bd-4bee-80b7-81001c05dcad")
+		(uuid "c9720b05-cf27-4320-a5a9-365ed3bad0a2")
 	)
 	(wire
 		(pts
@@ -3256,7 +3256,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "b8ab3da2-0dc8-4b0c-99a9-d9f589d1a4bb")
+		(uuid "645588f3-b0ac-4ea9-a792-018970147326")
 	)
 	(label "DURDUR_BTN"
 		(at 71.12 115.57 0)
@@ -3266,27 +3266,27 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "e3e18cb1-394e-4186-ab2c-f1db750968ce")
+		(uuid "e53d8fe7-56c2-49ec-bc88-503d54c85133")
 	)
 	(no_connect
 		(at 68.58 118.11)
-		(uuid "f9721b08-9eff-4a87-b285-73f5a6586a27")
+		(uuid "744e8ed3-b7eb-4200-9e8c-b0e873d8d33b")
 	)
 	(no_connect
 		(at 68.58 120.65)
-		(uuid "630e0271-5958-4c97-9267-18312657d373")
+		(uuid "1c4704a8-abde-4943-8bee-2a5033377c02")
 	)
 	(no_connect
 		(at 68.58 123.19)
-		(uuid "c766bf2d-7408-4b47-b597-4eee39b99608")
+		(uuid "6af6ac0e-b3f0-4e28-a6e8-211c14a3af33")
 	)
 	(no_connect
 		(at 68.58 125.73)
-		(uuid "de268262-23cc-41da-a02c-cbb4e3a95e5d")
+		(uuid "5731c1cf-8bae-44e7-b7e7-c098cf2644ab")
 	)
 	(no_connect
 		(at 68.58 128.27)
-		(uuid "4c5b1e71-1dbc-4219-9f30-4b2d71369385")
+		(uuid "d43d822e-6d59-4ccd-9168-5b4b942281ea")
 	)
 	(symbol
 		(lib_id "telefon_drone:GY-521_MPU6050")
@@ -3296,7 +3296,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "9f577450-ed33-4078-89f3-816623a466e1")
+		(uuid "b81be764-edc8-4a3e-81bc-e5affa087d44")
 		(property "Reference" "U2"
 			(at 119.38 104.14 0)
 			(effects
@@ -3343,32 +3343,32 @@
 			)
 		)
 		(pin "1"
-			(uuid "20a99062-79fe-43a6-8026-654ac0deb7a0")
+			(uuid "7668c61a-5181-4f56-9822-d9e4bb720071")
 		)
 		(pin "2"
-			(uuid "bf97c4e2-f0ea-4700-93ad-1b29257e62e0")
+			(uuid "d76fdfa9-a076-4983-ae56-4b17b2789e70")
 		)
 		(pin "3"
-			(uuid "60949ecc-d68e-4c5e-b166-072b833bda32")
+			(uuid "3c7f1784-5c40-4a7e-8639-dea1994b1712")
 		)
 		(pin "4"
-			(uuid "171c53bc-1cea-4428-a963-bf81f9a2d2f4")
+			(uuid "06b7f340-1bb6-4a23-9c3f-1e4c8828a822")
 		)
 		(pin "5"
-			(uuid "b0286f9d-c5a3-48d6-bd3b-00669a4dab07")
+			(uuid "ad353817-cfa8-43a3-9a0d-f8d217e7cb45")
 		)
 		(pin "6"
-			(uuid "df410333-2cc5-44f1-9b2c-001134a00298")
+			(uuid "21f79573-49fe-43b8-b214-816e99e7c6ef")
 		)
 		(pin "7"
-			(uuid "a5089995-430e-462f-886b-d64a9352c699")
+			(uuid "3c041073-96d2-4f79-9cfa-1bccea39b8ad")
 		)
 		(pin "8"
-			(uuid "bdee3ffa-9f87-4feb-a8c7-9c41f2effb7c")
+			(uuid "74581e51-2443-42e6-9f21-64de8ea54ae8")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "U2")
 					(unit 1)
 				)
@@ -3384,7 +3384,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "2e974d5a-29ba-4956-9d3d-d367cd39ebdc")
+		(uuid "fdc88c7b-8943-4cfe-b943-25494e91e263")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -3394,7 +3394,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "fc08447d-ec76-41ad-bdf5-b5a5a0f6caac")
+		(uuid "d6137e63-be2e-4e1a-a536-8566ccc714a8")
 		(property "Reference" "#PWR08"
 			(at 101.6 110.49 270)
 			(hide yes)
@@ -3441,11 +3441,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "124eafe4-0518-4876-a59c-ef2c7fe9239d")
+			(uuid "28f4f1b8-0eb5-4f65-a5d7-16c254c0099b")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "#PWR08")
 					(unit 1)
 				)
@@ -3461,7 +3461,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "c1d01c61-c6dd-4025-846b-d06c5b41a995")
+		(uuid "61b42775-3b64-4ea2-a53a-74010bed5852")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -3471,7 +3471,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "1c5678e8-2b73-4b15-a2f4-a8522d44615f")
+		(uuid "7a26bddf-ab17-4484-9ee1-d1bb324ce364")
 		(property "Reference" "#PWR09"
 			(at 111.76 113.03 90)
 			(hide yes)
@@ -3518,11 +3518,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "5e7eca12-c071-4ed1-b7bb-89be7e3e1a00")
+			(uuid "f19a4df2-c7cf-432a-89a4-30ec58b74e58")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "#PWR09")
 					(unit 1)
 				)
@@ -3538,7 +3538,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "3b713ecc-d96d-48b3-a133-9b731b4c7158")
+		(uuid "9333a688-fab5-49cd-9898-d2b4737ee3ae")
 	)
 	(label "SCL"
 		(at 111.76 115.57 180)
@@ -3548,7 +3548,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "5cd434e1-1c7c-4c76-b457-8ed752bac13d")
+		(uuid "a9045dac-0546-40b5-a468-b0a459fca456")
 	)
 	(wire
 		(pts
@@ -3559,7 +3559,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "d6b5bf04-8e8c-432c-b5e0-d37edf942832")
+		(uuid "e2ddf3e5-f345-46f9-9a30-d94752a89fa9")
 	)
 	(label "SDA"
 		(at 111.76 118.11 180)
@@ -3569,23 +3569,23 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "5dbd1d97-0712-482b-aa3a-e0b6d3442c3a")
+		(uuid "0e5ad5a0-eaa4-4447-ac2d-3e48cdf5fae8")
 	)
 	(no_connect
 		(at 114.3 120.65)
-		(uuid "8de0b301-c998-4cb0-a801-a415e7ee8e2a")
+		(uuid "2855b647-1a0d-42a4-9954-2ee0dd61a12a")
 	)
 	(no_connect
 		(at 114.3 123.19)
-		(uuid "e37456dc-862f-44b1-840a-a877b6c4cddd")
+		(uuid "a9dc5a64-16a2-4c60-adb1-825952f5501e")
 	)
 	(no_connect
 		(at 114.3 125.73)
-		(uuid "2ad0c698-4278-4d46-b333-8b629f1b3f14")
+		(uuid "35b2e9b3-f011-41be-914a-dcb5c4e21698")
 	)
 	(no_connect
 		(at 114.3 128.27)
-		(uuid "48daf727-ae99-436a-a2a4-eb087f883a30")
+		(uuid "3e59a433-5463-44d8-9fa0-b49edc5bc1af")
 	)
 	(text "GİRİŞLER"
 		(exclude_from_sim no)
@@ -3597,7 +3597,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "5fb39ddc-f2e7-4263-b275-637c1272167a")
+		(uuid "1d3b4964-9df1-4a22-bceb-a8de9ff94b4b")
 	)
 	(symbol
 		(lib_id "Switch:SW_Push")
@@ -3607,7 +3607,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "5a337040-71b8-40b8-9968-c236c2d4ae85")
+		(uuid "60c3c3b1-babd-4aae-8cc1-ed6c00083ebe")
 		(property "Reference" "SW2"
 			(at 181.61 53.34 0)
 			(effects
@@ -3654,14 +3654,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "dbdc62da-2cf8-4655-b42d-f0b385b1928b")
+			(uuid "05b228d4-f292-4dd2-88ff-244f8ebeb128")
 		)
 		(pin "2"
-			(uuid "5d22e2e6-a243-414a-b11c-7ab31c810b09")
+			(uuid "7862b536-ffd1-4db3-8532-be694cd17c8b")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "SW2")
 					(unit 1)
 				)
@@ -3677,7 +3677,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "a204935a-a025-46d7-a454-bc33e85f9245")
+		(uuid "52fc667f-dbc5-4d86-b430-9c35bd028e1a")
 	)
 	(label "ARM_BTN"
 		(at 177.8 58.42 180)
@@ -3687,7 +3687,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "26b48e81-2356-450d-8abc-5b1d741c1c47")
+		(uuid "af95fae1-feea-491f-8171-3837621f3a50")
 	)
 	(wire
 		(pts
@@ -3698,7 +3698,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "39bb886a-4670-4780-a203-a3d6f191c6a4")
+		(uuid "d027cabb-13cb-49bb-84dc-52d6be27de23")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -3708,7 +3708,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "73b95ec3-c09a-44cd-9bd5-c811f05a1bb7")
+		(uuid "a6fe74ae-6469-4d7f-9642-cd39f8ad9e10")
 		(property "Reference" "#PWR10"
 			(at 193.04 58.42 270)
 			(hide yes)
@@ -3755,11 +3755,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "0ccc4294-c490-4e31-9798-2997e1c83f4a")
+			(uuid "7ed2479e-901e-44be-8b36-8e6442eb2d8b")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "#PWR10")
 					(unit 1)
 				)
@@ -3774,7 +3774,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4a943617-5a5c-4f38-bb5f-d661193b73c7")
+		(uuid "54a2d634-22d2-4a0e-b4a3-a7f473dcf8b4")
 		(property "Reference" "SW3"
 			(at 232.41 53.34 0)
 			(effects
@@ -3821,14 +3821,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "a298c0da-a183-4413-bcf8-ba9c998b0a1c")
+			(uuid "cc6a9358-5230-43ca-8d65-f0d65aa31c4e")
 		)
 		(pin "2"
-			(uuid "e02d9b80-e55f-478e-aff9-ae94aedfc065")
+			(uuid "43cdff81-606e-4196-8d65-5b6a9953ea3d")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "SW3")
 					(unit 1)
 				)
@@ -3844,7 +3844,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "26e43d96-a920-4d3f-8ed7-6363d8039daf")
+		(uuid "7aca7810-5b4b-4a7d-bd5f-40bacd815511")
 	)
 	(label "DURDUR_BTN"
 		(at 228.6 58.42 180)
@@ -3854,7 +3854,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "dea7678c-b53f-413d-b630-07311c7e7240")
+		(uuid "eaaf92eb-676f-425b-af0d-0da3c3f0bd97")
 	)
 	(wire
 		(pts
@@ -3865,7 +3865,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "fef72ee9-1c42-40a1-a882-96089224d625")
+		(uuid "56e8461d-0074-47d8-930c-c84c813cfe6a")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -3875,7 +3875,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "3104d5ad-f431-45df-8360-097966c9aee8")
+		(uuid "7d64854e-96a3-4b97-a990-5a1da6e73743")
 		(property "Reference" "#PWR11"
 			(at 243.84 58.42 270)
 			(hide yes)
@@ -3922,11 +3922,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "2a50dde7-d80d-4c0c-ba8a-399f2a55b063")
+			(uuid "8326182b-266b-4f00-b34e-6029baf49a39")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "#PWR11")
 					(unit 1)
 				)
@@ -3942,7 +3942,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "5aa17455-c0e4-49a5-947a-51f363fb6068")
+		(uuid "50240fa1-4230-44b3-a359-9927cbfa0175")
 	)
 	(symbol
 		(lib_id "Device:R_Potentiometer")
@@ -3952,7 +3952,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "997f17cb-e994-448b-b0f6-e24542ee7ce6")
+		(uuid "089ca566-d4a1-4260-ac77-55868cf4f371")
 		(property "Reference" "RV1"
 			(at 190.5 104.14 0)
 			(effects
@@ -3999,17 +3999,17 @@
 			)
 		)
 		(pin "1"
-			(uuid "23f3e3f0-dfd1-41eb-b557-641a91bfcebc")
+			(uuid "835c3744-cd99-4512-9c84-e1948ea3ee7c")
 		)
 		(pin "2"
-			(uuid "dbf8f46a-18ee-4c00-b8ae-b7d852386355")
+			(uuid "854860a6-23a7-4f45-a762-75acbc9d896c")
 		)
 		(pin "3"
-			(uuid "51159a62-4b55-4ae9-b676-22b4d3f36d39")
+			(uuid "d6222445-5fa4-4ce0-9d79-7a5eae8e0c7a")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "RV1")
 					(unit 1)
 				)
@@ -4025,7 +4025,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "0d95d60e-9d9d-41f2-8959-0b4cbb6497a1")
+		(uuid "342a6d76-40fd-4706-ac9e-7eccd228eaaf")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -4035,7 +4035,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "fa38395e-d8eb-4fc5-bb96-37e9add78643")
+		(uuid "f04dca65-da63-4e30-98ce-0734ca0eb2bf")
 		(property "Reference" "#PWR12"
 			(at 185.42 90.17 0)
 			(hide yes)
@@ -4081,11 +4081,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "3cda88b4-e0ff-4c76-99ae-e55bdb162c2f")
+			(uuid "0d8a05cd-f088-46f6-87dc-f739b983f4a9")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "#PWR12")
 					(unit 1)
 				)
@@ -4101,7 +4101,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "4780f46c-568f-402d-aa82-890979e73240")
+		(uuid "4eba0884-b16e-49ba-852d-274145a6af42")
 	)
 	(label "GAZ"
 		(at 191.77 96.52 0)
@@ -4111,7 +4111,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "2ef75f81-7341-4dd6-9042-fb012d866c64")
+		(uuid "b5f82a68-cc7e-40d6-984f-f52be1f376d1")
 	)
 	(wire
 		(pts
@@ -4122,7 +4122,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "11592f55-4797-4f54-a914-c376f3806295")
+		(uuid "52ea5a75-b011-4325-85fb-4705c71cc28c")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -4132,7 +4132,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "d9bd085d-dce0-412f-9e4f-15446864b1ec")
+		(uuid "56262c1e-2ac7-44f3-8f8c-1f4c0ee31dc8")
 		(property "Reference" "#PWR13"
 			(at 185.42 102.87 0)
 			(hide yes)
@@ -4178,11 +4178,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "9a52942b-5f72-440b-bb60-f5dff4986881")
+			(uuid "57974918-be52-4e4f-838f-ffdc8563c56f")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "#PWR13")
 					(unit 1)
 				)
@@ -4197,7 +4197,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "afd78abd-535f-4b1b-8161-30accb374b02")
+		(uuid "be46de95-d138-40ae-b5be-41b7faef200c")
 		(property "Reference" "C1"
 			(at 218.44 95.25 0)
 			(effects
@@ -4244,14 +4244,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "6f3444aa-6035-4998-bb21-c70c41803203")
+			(uuid "59d143e4-6e51-4bf3-b6c5-6f26f4cec406")
 		)
 		(pin "2"
-			(uuid "c8c85ea4-7da0-4346-8dd8-b1f4e8c0309f")
+			(uuid "1c3fad87-5ee1-4982-b3a9-64611465c1de")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "C1")
 					(unit 1)
 				)
@@ -4267,7 +4267,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "eeb6639c-dae6-47a2-99f1-d29e7ffc5270")
+		(uuid "534ef8b4-7e88-4658-8a50-d24adf8b59f8")
 	)
 	(label "GAZ"
 		(at 213.36 90.17 90)
@@ -4277,7 +4277,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "6cb0f13d-3e52-4664-939a-e7432f58cd43")
+		(uuid "3601d3b2-058d-4d73-8340-828d258d0a00")
 	)
 	(wire
 		(pts
@@ -4288,7 +4288,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "d80234f6-b7b6-4d3b-b5bc-6bc06f1373b6")
+		(uuid "2433491d-7325-4fca-873f-04481b933f4a")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -4298,7 +4298,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "499f4433-4f70-4c7d-bae0-d126c80cfdae")
+		(uuid "2f978c53-3be8-4485-b726-152d9e048b9f")
 		(property "Reference" "#PWR14"
 			(at 213.36 102.87 0)
 			(hide yes)
@@ -4344,11 +4344,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "41544cf7-b39b-4fae-93ce-ba01a54e6998")
+			(uuid "e52f1f9a-d99c-4d2d-b5ce-e17b0197bbe1")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "#PWR14")
 					(unit 1)
 				)
@@ -4364,7 +4364,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "cc6c71a4-d8a8-47ab-b381-1faa26c43ccd")
+		(uuid "1f95479d-1fd0-4b7b-b00f-8d5e31daef29")
 	)
 	(text "EKRAN"
 		(exclude_from_sim no)
@@ -4376,7 +4376,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "446c2620-56fe-4d0f-863d-5263f3d84194")
+		(uuid "a9662144-aca9-4970-88b4-c347f94c1596")
 	)
 	(symbol
 		(lib_id "telefon_drone:OLED_SSD1306_I2C")
@@ -4386,7 +4386,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "9f5feb96-a926-4ae6-89b3-92765d65b2c0")
+		(uuid "35094f8d-932c-4f26-affa-06511c9195f6")
 		(property "Reference" "U3"
 			(at 185.42 137.16 0)
 			(effects
@@ -4433,20 +4433,20 @@
 			)
 		)
 		(pin "1"
-			(uuid "16bb4875-92cb-48f9-8dbf-a83182278f2b")
+			(uuid "3f9aa393-929a-42fb-9c73-cc496350e154")
 		)
 		(pin "2"
-			(uuid "d0d267ea-53e2-45da-9c95-c9de06525ffc")
+			(uuid "e45e3550-a7a4-422b-95eb-706778182ac1")
 		)
 		(pin "3"
-			(uuid "0a3ee49a-b238-4817-ae8e-f37c0ed17686")
+			(uuid "33443623-eb1a-44dd-a45d-62ebe3917230")
 		)
 		(pin "4"
-			(uuid "03850e05-3fb3-483d-a2af-80db10e565ba")
+			(uuid "bc9f1dbe-248a-4d69-a071-af3a85b4ed04")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "U3")
 					(unit 1)
 				)
@@ -4462,7 +4462,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "940279dd-6f03-445b-8f61-dd272a33afe8")
+		(uuid "139e4046-d6da-43a0-8d18-8844a69d2610")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -4472,7 +4472,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "947df976-5f39-48af-b23e-a764025ade42")
+		(uuid "59df8dce-fd51-46a7-b330-0bb9cb619a84")
 		(property "Reference" "#PWR15"
 			(at 177.8 143.51 90)
 			(hide yes)
@@ -4519,11 +4519,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "0b953d81-e7c6-442f-972a-b30e9d236d72")
+			(uuid "551bb581-c10e-4a3d-86e7-7d4544cc8f74")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "#PWR15")
 					(unit 1)
 				)
@@ -4539,7 +4539,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "55d9f535-0cd4-448a-808c-c08fb3604887")
+		(uuid "0c2b8dcf-1c79-44a1-a5bb-addb68f5d56f")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -4549,7 +4549,7 @@
 		(in_bom no)
 		(on_board no)
 		(dnp no)
-		(uuid "3d8bf2a8-e899-417d-8b05-62ba5f01524f")
+		(uuid "3a199a60-bb54-4cea-8a04-9c247428206f")
 		(property "Reference" "#PWR16"
 			(at 167.64 146.05 270)
 			(hide yes)
@@ -4596,11 +4596,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "f05a41e4-0f2a-46ab-be32-5fe9cee61ebc")
+			(uuid "fc68c692-3cb2-4ccd-be9f-58525e85552d")
 		)
 		(instances
 			(project "eldiven"
-				(path "/e1d8ff58-3bf5-48d7-a6c8-dfdbd46c8c9e"
+				(path "/b19142f6-836a-4bf1-89db-f9d4f2f90004"
 					(reference "#PWR16")
 					(unit 1)
 				)
@@ -4616,7 +4616,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "22519989-0f70-455f-a50f-014c956cfe14")
+		(uuid "f2049e22-b35d-480c-938d-74d991903931")
 	)
 	(label "SCL"
 		(at 177.8 148.59 180)
@@ -4626,7 +4626,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "e8e7a1e6-534a-42cf-bc8a-d03cdefbff0c")
+		(uuid "e1e01cec-ef6e-4156-a59a-834ee93afdda")
 	)
 	(wire
 		(pts
@@ -4637,7 +4637,7 @@
 			(width 0)
 			(type solid)
 		)
-		(uuid "96a65b77-35f3-4410-9863-4aea838904c4")
+		(uuid "85f4e751-d83d-424b-a12b-0dfc5f7d8f07")
 	)
 	(label "SDA"
 		(at 177.8 151.13 180)
@@ -4647,7 +4647,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "20328e22-f505-4980-bc0a-6a1bf4c78c43")
+		(uuid "53f47ed8-ab23-42e5-b2e1-6c744c094fab")
 	)
 	(text "ARM durumu, gaz %, bağlantı,\ndrone pil voltajı gösterilir.\nModülde I2C pull-up dirençleri\nhazır var (GY-521de de)."
 		(exclude_from_sim no)
@@ -4658,7 +4658,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "22a607e8-b535-44c8-a851-fee9aa2ddf92")
+		(uuid "1042f95d-832f-44ee-8655-e80525d2f936")
 	)
 	(text "NOTLAR\n1) SuperMini pin sırası satıcıya göre değişebilir: kartın arkasındaki yazıyla karşılaştır.\n2) Eldiven az akım çeker; küçük bir 1S LiPo veya powerbank (USB-C) yeterli.\n3) Bu şema bilgisayarla üretildi: her bağlantıyı elle kontrol et."
 		(exclude_from_sim no)
@@ -4669,7 +4669,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "b18096bc-18df-4e7d-9326-caf23b424540")
+		(uuid "4b21bfb5-cae5-47fd-b738-cc48e5728bd3")
 	)
 	(sheet_instances
 		(path "/"
