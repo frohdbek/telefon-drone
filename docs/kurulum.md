@@ -6,14 +6,14 @@
 
 Uygulama statik bir site; kurulum gerekmez. Telefon sensörleri yalnızca HTTPS üzerinden çalışır.
 
-- **Yayınlanmış adres:** henüz yayınlanmadı (GitHub Pages ile yayınlanacak).
+- **Yayınlanmış adres:** https://frohdbek.github.io/telefon-drone/app/ (GitHub Pages)
 - **Kendi bilgisayarından:** aşağıdaki "Geliştirici modu"ndaki sunucuyu aç, telefonda `https://<bilgisayarın IP'si>:8443/app/` adresine git.
 
 Telefonda **Chrome** kullan. Brave sensörleri engelliyor. iPhone'da sensör izni istenir, bu akış henüz gerçek iPhone'da denenmedi.
 
 ### İki cihaz modu: telefon kumanda, bilgisayar ekran
 
-1. Bilgisayarda `app/ekran.html` aç. QR kodu ve 6 harfli kod çıkar.
+1. Bilgisayarda https://frohdbek.github.io/telefon-drone/app/ekran.html adresini aç. QR kodu ve 6 harfli kod çıkar.
 2. Telefonla QR'ı okut, ya da telefonda uygulamayı açıp kodu yaz.
 3. Bağlantı doğrudan kurulur. İki cihazın aynı ağda olması gerekmez: farklı internetlerde de denendi. Bazı kurumsal ve otel ağlarında kurulamayabilir.
 

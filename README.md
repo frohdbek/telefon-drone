@@ -30,9 +30,11 @@ Telefonun ya da eldivenin hareketiyle kontrol edilen drone projesi. İki parças
 
 ## Nasıl kullanılır
 
-**Tek cihaz:** Telefonda Chrome ile uygulamayı aç. *(Yayın adresi henüz yok; şimdilik yerel sunucuyla, bkz. [kurulum](docs/kurulum.md).)*
+**Uygulama:** https://frohdbek.github.io/telefon-drone/app/
 
-**İki cihaz:** Bilgisayarda `app/ekran.html` aç, telefonla QR kodu okut ya da 6 harfli kodu yaz.
+**Tek cihaz:** Telefonda Chrome ile yukarıdaki adresi aç.
+
+**İki cihaz:** Bilgisayarda https://frohdbek.github.io/telefon-drone/app/ekran.html adresini aç, telefonla QR kodu okut ya da 6 harfli kodu yaz.
 
 | Kontrol | Hareket | Yedek |
 |---|---|---|
@@ -103,7 +105,7 @@ MIT, bkz. [LICENSE](LICENSE). Dışarıdan alınan kütüphaneler (Three.js, Pee
 
 A drone controlled by phone or glove motion.
 
-- **Virtual drone (working):** a 3D course in the browser. You fly it by tilting and turning the phone and flicking your hand up or down for throttle.
+- **Virtual drone (working):** a 3D course in the browser: https://frohdbek.github.io/telefon-drone/app/ You fly it by tilting and turning the phone and flicking your hand up or down for throttle.
   - Single-device mode: the phone is both controller and screen.
   - Two-device mode: the phone is the controller, the computer is the screen, paired by QR code over WebRTC.
   - Tested on a real Android phone.
