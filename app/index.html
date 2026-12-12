@@ -74,6 +74,7 @@
        text-align:center;padding:110px 16px 230px;box-sizing:border-box;gap:8px}
  #uzakBaglanti{font-size:18px;color:var(--turuncu)}
  #uzakBaglanti.var{color:#7fd8b5}
+ #oyuncuBilgi{font-size:22px;font-weight:bold;border-left:10px solid var(--renk,#888);padding:2px 12px;border-radius:4px;background:#0006}
  #uzakGaz{font-size:64px;font-weight:bold;font-variant-numeric:tabular-nums}
  #uzakEgim{font-size:16px;color:#ccc;font-variant-numeric:tabular-nums}
  #kameraMod{font-size:16px;padding:12px 16px;background:#444;margin-top:6px}
@@ -135,6 +136,7 @@
   <div id="sahne"></div>
   <div id="uzak">
     <div id="uzakBaglanti" role="status" aria-live="polite"></div>
+    <div id="oyuncuBilgi" hidden></div>
     <div data-t>Gaz</div><div id="uzakGaz">0%</div>
     <div id="uzakEgim"></div>
     <button id="kameraMod" hidden></button>
@@ -228,7 +230,15 @@ let pist = null, egim = null, gaz = 0, yaw = 0, armli = false, oyunda = false;
 
 // --- İki cihaz modu: adreste ?ekran=KOD varsa pist bilgisayarda, telefon yalnızca kumanda ---
 const ekranKodu = kodTemizle(new URLSearchParams(location.search).get('ekran'));
-let gonder = null, bagli = false, sira = 0, sonEkran = -Infinity, uzakYaris = null;
+let gonder = null, bagli = false, sira = 0, sonEkran = -Infinity, uzakYaris = null, dolu = false;
+// Bu sekmenin oyuncu kimliği. Bilgisayar yeniden bağlanan telefonu bununla tanır,
+// kendi drone'unu geri verir. Sayfa yenilense de sekme açık kaldıkça aynı kalır.
+let oyuncuKimlik = null;
+try { oyuncuKimlik = sessionStorage.getItem('oyuncuKimlik'); } catch {}
+if (!oyuncuKimlik) {
+  oyuncuKimlik = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+  try { sessionStorage.setItem('oyuncuKimlik', oyuncuKimlik); } catch {}
+}
 if (ekranKodu) {
   $('eslesBilgi').hidden = false;
   $('eslesKod').textContent = ekranKodu;
@@ -236,7 +246,7 @@ if (ekranKodu) {
   $('haritaBolum').hidden = true;        // harita bilgisayarda seçilir
   $('grafikAyar').hidden = $('sesAyar').hidden = true;
   // Bilgisayara bağlı değilken motor açılmasın: drone'u gören ekran orada.
-  kumanda.armEngeli = () => bagli ? null : 'bilgisayara bağlı değil';
+  kumanda.armEngeli = () => !bagli ? 'bilgisayara bağlı değil' : dolu ? 'ekran dolu' : null;
 }
 $('ekranAdresi').textContent = new URL('ekran.html', location.href.split('?')[0]).href;
 $('kodBagla').onclick = () => {
@@ -392,8 +402,22 @@ if (ekranKodu && navigator.xr) {
 }
 
 function ekranMesaji(d){
+  // Bilgisayarda yer yok (en çok 4 telefon): bağlantı kapanır, telefon arada bir yeniden dener.
+  if (d && d.tip === 'dolu') {
+    dolu = true;
+    $('uzakBaglanti').textContent = t('Ekran dolu: en çok 4 telefon oynayabilir. Biri çıkınca otomatik katılırsın.');
+    $('uzakBaglanti').className = '';
+    return;
+  }
   if (!d || d.tip !== 'ekran') return;
+  dolu = false;
   sonEkran = saniye();
+  // Hangi drone'un benim olduğu: numara ve renk (ekrandaki kartla aynı).
+  if (Number.isInteger(d.oyuncu) && /^#[0-9a-f]{6}$/i.test(d.renk || '')) {
+    $('oyuncuBilgi').hidden = false;
+    $('oyuncuBilgi').textContent = `${t('Oyuncu')} ${d.oyuncu} · ${t(String(d.renkAd || ''))}`;
+    $('oyuncuBilgi').style.setProperty('--renk', d.renk);
+  }
   const once = yaris();
   uzakYaris = d;
   if (d.bitti && !once.bitti) titret([60, 40, 60, 40, 200]);
@@ -603,9 +627,10 @@ $('basla').onclick = async () => {
     // Pist bilgisayarda: telefonda çizmeyiz (pil ve ısı).
     $('sahne').style.display = 'none';
     $('uzak').style.display = 'flex';
-    gonder = kumandaBagla({kod: ekranKodu, mesaj: ekranMesaji, durum: (yazi, var_mi) => {
+    gonder = kumandaBagla({kod: ekranKodu, kimlik: oyuncuKimlik, mesaj: ekranMesaji, durum: (yazi, var_mi) => {
       if (var_mi && !bagli) sonEkran = saniye();   // ilk "buradayım" gelene kadar süre tanı
       bagli = var_mi;
+      if (dolu) return;                    // "ekran dolu" yazısı kalsın
       $('uzakBaglanti').textContent = t(yazi);
       $('uzakBaglanti').className = var_mi ? 'var' : '';
     }});
@@ -625,7 +650,7 @@ $('basla').disabled = false;
 dilYenile();
 
 // Testler ve hata ayıklama için: sayfanın dışından durum okunabilsin.
-window.durum = () => ({kumanda: kumanda.komut(saniye()), gaz, egim, bagli, uzakYaris, ayar,
+window.durum = () => ({kumanda: kumanda.komut(saniye()), gaz, egim, bagli, dolu, uzakYaris, ayar, oyuncuKimlik,
                        ucus: pist && {x: pist.ucus.x, y: pist.ucus.y, z: pist.ucus.z, yon: pist.ucus.yon, carpma: pist.ucus.carpma},
                        harita: pist?.harita, gecilen: yaris().gecilen, kalan: yaris().kalan});
 </script></body></html>

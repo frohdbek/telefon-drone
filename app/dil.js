@@ -83,6 +83,17 @@ const SOZLUK = {
   'Telefonun kamerasıyla QR kodu okut. Ya da telefonda uygulamayı aç, <b>Bilgisayar ekranında oyna</b> bölümüne bu kodu yaz:':
     'Scan the QR code with your phone camera. Or open the app on the phone and type this code under <b>Play on a computer screen</b>:',
   'Eşleşme kodu': 'Pairing code', 'Eşleşme kodunu göster': 'Show pairing code',
+  // --- Çok oyuncu ---
+  'Oyuncu': 'Player', 'Mavi': 'Blue', 'Pembe': 'Pink', 'Yeşil': 'Green', 'Sarı': 'Yellow',
+  'bağlı': 'connected', 'bağlantı yok': 'disconnected', 'Bağlı telefon': 'Phones connected',
+  'Katılmak için kod:': 'Code to join:', 'Telefon ekle (QR kodu göster)': 'Add phone (show QR code)',
+  'Eşleşme sunucusuna bağlı': 'Connected to pairing server',
+  'Aynı kodla en çok 4 telefon katılabilir, her biri kendi drone\'unu uçurur.':
+    'Up to 4 phones can join with the same code, each flies its own drone.',
+  'ekran dolu': 'screen is full',
+  'Ekranı böl': 'Split screen',
+  'Ekran dolu: en çok 4 telefon oynayabilir. Biri çıkınca otomatik katılırsın.':
+    'Screen is full: up to 4 phones can play. You will join automatically when someone leaves.',
   'Bağlantı telefonla bu bilgisayar arasında doğrudan kurulur. Eşleşme sunucusu (PeerJS) yalnızca ilk tanışmada aracılık eder; eğim verisi ondan geçmez.':
     'The connection runs directly between the phone and this computer. The pairing server (PeerJS) only helps them find each other; tilt data does not pass through it.',
   'Bu sayfa localhost ile açıldı: telefon QR\'daki adrese ulaşamaz. Bilgisayarda https://<bilgisayarın IP>:8443/app/ekran.html adresini aç.':

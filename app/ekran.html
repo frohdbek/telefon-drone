@@ -12,18 +12,28 @@
  button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sari);outline-offset:2px}
  .kutu{position:fixed;background:#000b;padding:14px 18px;border-radius:12px;line-height:1.7;font-size:16px}
  .kutu span.d{float:right;font-variant-numeric:tabular-nums;margin-left:24px}
- #panel{left:16px;top:16px;min-width:240px}
+ #panel{left:16px;top:16px;min-width:260px;max-height:calc(100vh - 110px);overflow:auto;padding:10px 12px}
+ .oyuncu{border-left:6px solid var(--renk);padding:4px 0 6px 10px;margin:4px 0 10px;line-height:1.45}
+ .oyuncu .ad{font-weight:bold;display:flex;gap:8px;align-items:center}
+ .oyuncu .ad .bag{font-weight:normal;font-size:13px;color:#7fd8b5;margin-left:auto}
+ .oyuncu .ad .bag.yok{color:var(--turuncu)}
+ .oyuncu .durumYazi{font-size:18px;font-weight:bold;color:#7fd8b5}
+ .oyuncu .durumYazi.acik{color:#ffb38a}
+ .oyuncu .durumYazi.acik::before{content:"● "}
+ .oyuncu .neden{color:#c8c8c8;font-size:13px;max-width:260px}
+ .oyuncu .yarisYazi{font-size:18px;font-variant-numeric:tabular-nums}
+ .oyuncu .ayrinti{font-size:13px;color:#c0c8d0;font-variant-numeric:tabular-nums}
+ .oyuncu .az{color:#fff;background:var(--kirmizi);border-radius:6px;padding:0 4px}
+ #bos{color:#c0c8d0;font-size:15px}
+ /* Bölünmüş ekran: her kart kendi bölmesinin sol üst köşesinde */
+ body.bolunmus #yaris{top:auto;bottom:64px}   /* sağ üst köşe 2. oyuncunun kartı */
+ #panel.bolunmus{background:none;padding:0;min-width:0;max-height:none;overflow:visible}
+ #panel.bolunmus .oyuncu{position:fixed;background:#000b;border-radius:10px;padding:6px 12px;margin:0;min-width:210px}
+ .oyuncu .mesajYazi{font-size:20px;font-weight:bold;color:var(--sari);white-space:pre-line;max-width:320px}
+ #katil{font-size:14px;color:#c0c8d0;margin-top:6px}
+ #katil b{font-family:ui-monospace,monospace;letter-spacing:2px;color:#fff;font-size:16px}
  #yaris{right:16px;top:16px;min-width:200px}
  #haritaAdi{font-size:14px;color:#c0c8d0}
- #kapi,#sure{font-size:26px;font-weight:bold;font-variant-numeric:tabular-nums}
- #kalanSatir{font-size:24px;font-weight:bold;color:var(--sari)}
- #kalan.az{color:#fff;background:var(--kirmizi);border-radius:6px;padding:0 6px}
- #arm{font-size:22px;font-weight:bold;color:#7fd8b5}
- #arm.acik{color:#ffb38a}
- #arm.acik::before{content:"● "}
- #neden{color:#c8c8c8;font-size:14px;margin-bottom:6px;max-width:280px}
- #baglanti{font-size:14px;color:var(--turuncu)}
- #baglanti.var{color:#7fd8b5}
  #mesaj{position:fixed;left:0;right:0;top:22%;text-align:center;font-size:34px;font-weight:bold;
         text-shadow:0 2px 8px #000;white-space:pre-line;pointer-events:none}
  #arac{left:16px;bottom:16px;display:flex;gap:14px;align-items:center;padding:10px 14px;line-height:1.2;font-size:15px}
@@ -45,28 +55,23 @@
  #uyari{color:#ffb38a;font-size:14px}
 </style></head><body>
 <div id="panel" class="kutu">
-  <div id="arm">KAPALI</div><div id="neden" role="status" aria-live="polite"></div>
-  <span data-t>Gaz</span> <span class="d" id="g">0%</span><br>
-  <span data-t>yükseklik</span> <span class="d" id="h">0.0 m</span><br>
-  <span data-t>hız</span> <span class="d" id="v">0.0</span><br>
-  pitch <span class="d" id="p">0°</span><br>roll <span class="d" id="r">0°</span><br>
-  <span data-t>dönüş</span> <span class="d" id="y">0°</span><br>
-  <div id="baglanti" role="status" aria-live="polite"></div>
+  <div id="bos" data-t>Telefon bekleniyor</div>
+  <div id="liste"></div>
 </div>
 <div id="yaris" class="kutu">
   <div id="haritaAdi"></div>
-  <div id="kapi"></div><div id="sure"></div>
-  <div id="kalanSatir" hidden><span data-t>kalan</span> <span id="kalan"></span></div>
   <span data-t>en iyi</span> <span class="d" id="eniyi">-</span>
+  <div id="katil"><span data-t>Katılmak için kod:</span> <b id="kodKucuk"></b><br><span id="sayi"></span></div>
 </div>
 <div id="mesaj" aria-live="polite"></div>
 <div id="arac" class="kutu">
   <label><span data-t>Harita</span> <select id="haritaSec"></select></label>
   <label><input type="checkbox" id="ses"> <span data-t>Ses</span></label>
   <label><input type="checkbox" id="dusuk"> <span data-t>Düşük grafik</span></label>
+  <label><input type="checkbox" id="bol"> <span data-t>Ekranı böl</span></label>
   <button id="dilDugme" aria-label="Language / Dil">EN</button>
 </div>
-<button id="kucuk" data-t>Eşleşme kodunu göster</button>
+<button id="kucuk" data-t>Telefon ekle (QR kodu göster)</button>
 
 <div id="esles">
   <div id="kart">
@@ -75,6 +80,7 @@
     <div id="qr" aria-hidden="true"></div>
     <div id="kod" data-t-aria="Eşleşme kodu"></div>
     <div id="eslesDurum" role="status" aria-live="polite"></div>
+    <p data-t>Aynı kodla en çok 4 telefon katılabilir, her biri kendi drone'unu uçurur.</p>
     <p id="uyari"></p>
     <p style="font-size:13px" data-t>Bağlantı telefonla bu bilgisayar arasında doğrudan kurulur. Eşleşme sunucusu (PeerJS) yalnızca ilk tanışmada aracılık eder; eğim verisi ondan geçmez.</p>
   </div>
@@ -92,7 +98,7 @@ const $ = id => document.getElementById(id);
 const saniye = () => performance.now() / 1000;
 
 // --- Bu bilgisayarın tercihleri (yalnızca burada saklanır) ---
-const ayar = {harita: 'yaris', ses: false, dusuk: false};
+const ayar = {harita: 'yaris', ses: false, dusuk: false, bol: true};
 try { Object.assign(ayar, JSON.parse(localStorage.getItem('ekranAyar') || '{}')); } catch {}
 const istenen = new URLSearchParams(location.search).get('harita');
 if (HARITALAR[istenen]) ayar.harita = istenen;
@@ -116,6 +122,7 @@ function koduGoster(yeni){
   resim.alt = '';
   $('qr').appendChild(resim);
   $('kod').textContent = kod;
+  $('kodKucuk').textContent = kod;
   uyariYaz();
 }
 // Geliştirici modunda bilgisayar "localhost" ile açılmışsa telefon o adrese gidemez.
@@ -125,42 +132,112 @@ function uyariYaz(){
 }
 koduGoster(kod);
 
-// --- Telefon bağlantısı ---
-const alici = new Alici();
-let bagli = false, kartAcik = true, baglantiYazi = 'Eşleşme sunucusuna bağlanıyor...';
-function kartGoster(acik){ kartAcik = acik; $('esles').classList.toggle('gizli', !acik); }
-$('kucuk').onclick = () => kartGoster(true);
-$('esles').onclick = e => { if (bagli && e.target === $('esles')) kartGoster(false); };
-addEventListener('keydown', e => { if (e.key === 'Escape' && bagli) kartGoster(false); });
+// --- Pist: her telefona bir drone ---
+const pist = pistKur({harita: ayar.harita, dusuk: ayar.dusuk, yalniz: false, olay: (tur, b) => {
+  const o = oyuncular.liste.find(x => x.drone === b.oyuncu);
+  if (!o) return;
+  // Birden çok oyuncu varken mesajın kime ait olduğu yazılsın.
+  if (tur === 'kapi') return oyuncuMesaj(o, b.gecilen === 1 ? t('Süre başladı!') : `${t('Kapı')} ${b.gecilen}`, 1);
+  if (tur === 'carpma') return oyuncuMesaj(o, t('Çarptın!'), 0.8);
+  // Tek oyuncuda bitiş yazısı ekranda kalır; çok oyuncuda başkaları uçarken kısa gösterilir.
+  const kalsin = oyuncular.liste.length > 1 ? 4 : 1e6;
+  if (tur === 'sure') return oyuncuMesaj(o, `${t('SÜRE BİTTİ')}: ${t('Kapı')} ${b.gecilen}\n${t('Yeni tur için durdur, sonra ARM yap')}`, kalsin);
+  oyuncuMesaj(o, `${t('BİTTİ')}: ${b.sure.toFixed(1)} ${t('sn')}${b.rekor ? '  (' + t('En iyi süre!') + ')' : ''}\n${t('Yeni tur için durdur, sonra ARM yap')}`, kalsin);
+}});
 
+// --- Telefon bağlantıları ---
+const oyuncular = new Oyuncular();
+const oyuncuAdi = o => `${t('Oyuncu')} ${o.no} · ${t(o.renk.ad)}`;
+// Bölünmüş ekranda mesaj oyuncunun kendi kartında, yoksa ekranın ortasında (çok oyuncuda adıyla).
+function oyuncuMesaj(o, yazi, sn){
+  if (pist.bolmeler()) { o.mesaj = yazi; o.mesajSonu = performance.now() + sn * 1000; return; }
+  mesaj((oyuncular.liste.length > 1 ? oyuncuAdi(o) + ': ' : '') + yazi, sn);
+}
+let kartAcik = true, kartElle = false, sunucuYazi = 'Eşleşme sunucusuna bağlanıyor...';
+// elle: kullanıcı "Telefon ekle" ile açtı; yeni telefon katılınca kendiliğinden kapanmasın
+// (bir sonraki telefon da okutabilsin).
+function kartGoster(acik, elle = false){ kartAcik = acik; kartElle = acik && elle; $('esles').classList.toggle('gizli', !acik); }
+$('kucuk').onclick = () => kartGoster(true, true);
+$('esles').onclick = e => { if (oyuncular.bagliSayisi && e.target === $('esles')) kartGoster(false); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && oyuncular.bagliSayisi) kartGoster(false); });
+
+// Yuvalarla pistteki drone'ları eşitle: yeni yuvaya drone, boşalan yuvanın drone'u silinir.
+let kartDegisti = true, oncekiBagli = 0;
+function esitle(){
+  for (const o of oyuncular.temizle(saniye())) { pist.oyuncuCikar(o.drone); kartDegisti = true; }
+  for (const o of oyuncular.liste) if (!o.drone) {
+    o.drone = pist.oyuncuEkle({renk: o.renk.hex, yer: o.no - 1});
+    o.armli = false;
+    kartDegisti = true;
+  }
+}
 const gonder = ekranAc({
-  kod,
-  mesaj: d => { if (d && d.tip === 'komut') alici.al(d, saniye()); },
-  yeniTelefon: () => alici.yeniTelefon(),
-  kodDegisti: koduGoster,
-  durum: (yazi, var_mi) => {
-    if (bagli && !var_mi) kartGoster(true);   // telefon gitti: kodu yeniden göster
-    bagli = var_mi;
-    baglantiYazi = yazi;
-    if (var_mi) kartGoster(false);
+  kod, oyuncular,
+  mesaj: (o, d) => { if (o && d && d.tip === 'komut') o.alici.al(d, saniye()); },
+  degisti: () => {
+    esitle();
+    kartDegisti = true;
+    const n = oyuncular.bagliSayisi;
+    if (n === 0) kartGoster(true);                       // herkes gitti: kodu yeniden göster
+    else if (oncekiBagli === 0 || (kartAcik && !kartElle)) kartGoster(false);
+    oncekiBagli = n;
   },
+  kodDegisti: koduGoster,
+  durum: yazi => { sunucuYazi = yazi; },
 });
 
-// Telefona saniyede 10 kez durum: hem yarış bilgisi hem "buradayım" işareti.
+// Her telefona saniyede 10 kez kendi durumu: hem yarış bilgisi hem "buradayım" işareti.
 // "kilit": bilgisayar failsafe ile motoru kesti, telefon da durdursun.
 setInterval(() => {
-  const y = pist.yaris;
-  gonder({tip: 'ekran', kilit: alici.kilit, harita: pist.harita, gecilen: y.gecilen, toplam: y.kapilar.length,
-          sure: y.sure, bitti: y.bitti, kalan: y.kalan, enIyi: pist.enIyi, carpma: pist.ucus.carpma});
+  for (const o of oyuncular.liste) {
+    if (!o.bagli || !o.drone) continue;
+    const {yaris: y, ucus} = o.drone;
+    gonder(o, {tip: 'ekran', oyuncu: o.no, renk: o.renk.hex, renkAd: o.renk.ad, oyuncuSayisi: oyuncular.bagliSayisi,
+               kilit: o.alici.kilit, harita: pist.harita, gecilen: y.gecilen, toplam: y.kapilar.length,
+               sure: y.sure, bitti: y.bitti, kalan: y.kalan, enIyi: pist.enIyi, carpma: ucus.carpma});
+  }
 }, 100);
 
-// --- Pist ---
-const pist = pistKur({harita: ayar.harita, dusuk: ayar.dusuk, olay: (tur, b) => {
-  if (tur === 'kapi') return mesaj(b.gecilen === 1 ? t('Süre başladı!') : `${t('Kapı')} ${b.gecilen}`, 1);
-  if (tur === 'carpma') return mesaj(t('Çarptın!'), 0.8);
-  if (tur === 'sure') return mesaj(`${t('SÜRE BİTTİ')}: ${t('Kapı')} ${b.gecilen}\n${t('Yeni tur için durdur, sonra ARM yap')}`, 1e6);
-  mesaj(`${t('BİTTİ')}: ${b.sure.toFixed(1)} ${t('sn')}${b.rekor ? '  (' + t('En iyi süre!') + ')' : ''}\n${t('Yeni tur için durdur, sonra ARM yap')}`, 1e6);
-}});
+// Oyuncu kartları: yuva değişince yeniden kurulur, her karede yalnızca yazılar güncellenir.
+function kartlariKur(){
+  $('liste').innerHTML = '';
+  for (const o of oyuncular.liste) {
+    const d = document.createElement('div');
+    d.className = 'oyuncu';
+    d.style.setProperty('--renk', o.renk.hex);
+    d.innerHTML = '<div class="ad"><span class="isim"></span><span class="bag"></span></div>' +
+      '<div class="durumYazi"></div><div class="neden"></div><div class="yarisYazi"></div><div class="ayrinti"></div>' +
+      '<div class="mesajYazi" aria-live="polite"></div>';
+    o.kart = d;
+    $('liste').appendChild(d);
+  }
+  kartDegisti = false;
+}
+function kartYaz(o, k){
+  const q = s => o.kart.querySelector(s), {ucus, yaris} = o.drone, sn = t('sn');
+  q('.isim').textContent = oyuncuAdi(o);
+  q('.bag').textContent = t(o.bagli ? 'bağlı' : 'bağlantı yok');
+  q('.bag').className = 'bag' + (o.bagli ? '' : ' yok');
+  q('.durumYazi').textContent = t(k.arm ? 'MOTORLAR AÇIK' : 'KAPALI');
+  q('.durumYazi').className = 'durumYazi' + (k.arm ? ' acik' : '');
+  q('.neden').textContent = t(k.neden);
+  let yazi = `${t('Kapı')} ${yaris.gecilen}/${yaris.kapilar.length} · ${yaris.sure.toFixed(1)} ${sn}`;
+  if (yaris.kalan !== null) yazi += ` · ${t('kalan')} <span class="${yaris.kalan < 5 && yaris.gecilen > 0 ? 'az' : ''}">${yaris.kalan.toFixed(1)} ${sn}</span>`;
+  q('.yarisYazi').innerHTML = yazi;
+  q('.ayrinti').textContent = `${t('Gaz')} ${k.gaz.toFixed(0)}% · ${ucus.y.toFixed(1)} m · ${ucus.hiz.toFixed(1)} ${t('m/sn')}`;
+  const m = o.mesaj && performance.now() < o.mesajSonu ? o.mesaj : '';
+  if (q('.mesajYazi').textContent !== m) q('.mesajYazi').textContent = m;
+}
+// Bölünmüş ekranda kartı kendi bölmesine taşı.
+function kartYerlestir(bolmeler){
+  $('panel').classList.toggle('bolunmus', !!bolmeler);
+  document.body.classList.toggle('bolunmus', !!bolmeler);
+  oyuncular.liste.forEach((o, i) => {
+    const r = bolmeler && bolmeler[i];
+    o.kart.style.left = r ? r.x + 10 + 'px' : '';
+    o.kart.style.top = r ? r.y + 10 + 'px' : '';
+  });
+}
 
 // --- Araç çubuğu ---
 function haritaListesi(){
@@ -183,6 +260,9 @@ $('ses').onchange = () => { ayar.ses = $('ses').checked; ayarSakla(); pist.sesAc
 if (ayar.ses) addEventListener('pointerdown', () => { if (ayar.ses) pist.sesAc(true); }, {once: true});
 $('dusuk').checked = ayar.dusuk;
 $('dusuk').onchange = () => { ayar.dusuk = $('dusuk').checked; ayarSakla(); pist.dusukGrafik(ayar.dusuk); };
+$('bol').checked = ayar.bol;
+pist.bolunmus(ayar.bol);
+$('bol').onchange = () => { ayar.bol = $('bol').checked; ayarSakla(); pist.bolunmus(ayar.bol); };
 function dilYenile(){
   dilUygula();
   $('dilDugme').textContent = dilNe() === 'tr' ? 'EN' : 'TR';
@@ -198,45 +278,48 @@ function mesaj(yazi, sn){ $('mesaj').textContent = yazi; mesajSonu = performance
 let onceki = performance.now(), armli = false;
 function kare(zaman){
   requestAnimationFrame(kare);
-  const k = alici.komut(saniye());
-  if (k.arm && !armli) {                 // her ARM yeni bir tur
-    pist.bastan();
-    mesaj(t('Gazı %50 üstüne çıkar, turuncu kapıdan geç'), 4);
+  const simdi = saniye();
+  esitle();
+  if (kartDegisti) kartlariKur();
+  const liste = oyuncular.liste.map(o => ({o, oyuncu: o.drone, k: o.alici.komut(simdi)}));
+  for (const {o, k} of liste) {
+    if (k.arm && !o.armli) {             // her ARM o oyuncu için yeni bir tur
+      o.drone.bastan();
+      oyuncuMesaj(o, t('Gazı %50 üstüne çıkar, turuncu kapıdan geç'), 4);
+    }
+    o.armli = k.arm;
   }
-  armli = k.arm;
+  armli = liste.some(x => x.k.arm);      // biri uçarken harita değişmez
   $('haritaSec').disabled = armli;
-  pist.kare(k, (zaman - onceki) / 1000);
+  pist.kareCoklu(liste, (zaman - onceki) / 1000);
   onceki = zaman;
 
-  const {ucus, yaris} = pist, sn = t('sn');
-  $('arm').textContent = t(k.arm ? 'MOTORLAR AÇIK' : 'KAPALI');
-  $('arm').className = k.arm ? 'acik' : '';
-  $('neden').textContent = t(k.neden);
-  $('baglanti').textContent = t(baglantiYazi);
-  $('baglanti').className = bagli ? 'var' : '';
-  $('eslesDurum').textContent = t(baglantiYazi);
-  $('p').textContent = k.pitch.toFixed(0) + '°';
-  $('r').textContent = k.roll.toFixed(0) + '°';
-  $('g').textContent = k.gaz.toFixed(0) + '%';
-  $('y').textContent = `${k.yaw.toFixed(0)}°/${sn}`;
-  $('h').textContent = ucus.y.toFixed(1) + ' m';
-  $('v').textContent = `${ucus.hiz.toFixed(1)} ${t('m/sn')}`;
+  kartYerlestir(pist.bolmeler());
+  for (const {o, k} of liste) kartYaz(o, k);
+  const n = oyuncular.bagliSayisi;
+  $('bos').hidden = liste.length > 0;
+  $('eslesDurum').textContent = n ? `${t('Bağlı telefon')}: ${n} / ${oyuncular.enCok}` : t(sunucuYazi === 'Eşleşme sunucusuna bağlı' ? 'Telefon bekleniyor' : sunucuYazi);
+  $('sayi').textContent = `${t('Bağlı telefon')}: ${n} / ${oyuncular.enCok}`;
   $('haritaAdi').textContent = HARITALAR[pist.harita].ad[dilNe()];
-  $('kapi').textContent = `${t('Kapı')} ${yaris.gecilen} / ${yaris.kapilar.length}`;
-  $('sure').textContent = `${yaris.sure.toFixed(1)} ${sn}`;
-  $('kalanSatir').hidden = yaris.kalan === null;
-  if (yaris.kalan !== null) {
-    $('kalan').textContent = `${yaris.kalan.toFixed(1)} ${sn}`;
-    $('kalan').classList.toggle('az', yaris.kalan < 5 && yaris.gecilen > 0);
-  }
-  $('eniyi').textContent = pist.enIyi === null ? '-' : `${pist.enIyi.toFixed(1)} ${sn}`;
+  $('eniyi').textContent = pist.enIyi === null ? '-' : `${pist.enIyi.toFixed(1)} ${t('sn')}`;
   $('kucuk').style.display = kartAcik ? 'none' : '';
   if (performance.now() > mesajSonu)
-    $('mesaj').textContent = k.arm || yaris.gecilen ? '' : bagli ? t('Başlamak için telefondan ARM yap') : '';
+    $('mesaj').textContent = armli || liste.some(x => x.oyuncu.yaris.gecilen) ? '' : n ? t('Başlamak için telefondan ARM yap') : '';
 }
 requestAnimationFrame(kare);
-window.droneDurumu = () => ({x: pist.ucus.x, y: pist.ucus.y, z: pist.ucus.z, yon: pist.ucus.yon, hiz: pist.ucus.hiz,
-                             kod, bagli, harita: pist.harita, gecilen: pist.yaris.gecilen, sure: pist.yaris.sure,
-                             bitti: pist.yaris.bitti, komut: alici.komut(saniye()),
-                             sonKomutMs: Math.round((saniye() - alici.son) * 1000), sira: alici.sira});
+// Testler için: ilk oyuncunun durumu (eski biçim) ve bütün oyuncular.
+function oyuncuDurumu(o){
+  const {ucus, yaris} = o.drone, k = o.alici.komut(saniye());
+  return {no: o.no, renk: o.renk.ad, bagli: o.bagli, x: ucus.x, y: ucus.y, z: ucus.z, yon: ucus.yon, hiz: ucus.hiz,
+          gecilen: yaris.gecilen, sure: yaris.sure, bitti: yaris.bitti, komut: k,
+          sonKomutMs: Math.round((saniye() - o.alici.son) * 1000), sira: o.alici.sira};
+}
+window.droneDurumu = () => {
+  const hepsi = oyuncular.liste.filter(o => o.drone).map(oyuncuDurumu);
+  const ilk = hepsi[0] || {x: 0, y: 0, z: 0, yon: 0, hiz: 0, gecilen: 0, sure: 0, bitti: false,
+                           komut: {...KAPALI_KOMUT, neden: 'Telefon bekleniyor'}, sonKomutMs: null, sira: -1};
+  return {...ilk, kod, bagli: oyuncular.bagliSayisi > 0, bagliSayisi: oyuncular.bagliSayisi, harita: pist.harita,
+          oyuncular: hepsi, kartAcik, bolmeler: pist.bolmeler(),
+          kartlar: oyuncular.liste.map(o => o.kart && (r => ({x: Math.round(r.left), y: Math.round(r.top)}))(o.kart.getBoundingClientRect()))};
+};
 </script></body></html>

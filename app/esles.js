@@ -1,4 +1,4 @@
-// İki cihaz modu: telefon kumanda, bilgisayar ekran. Bağlantı eşler arası (WebRTC).
+// İki cihaz modu: telefonlar kumanda (en çok 4), bilgisayar ortak ekran. Bağlantı eşler arası (WebRTC).
 //
 // Neden PeerJS: iki tarayıcı birbirini ilk kez bulmak için bir aracıya muhtaçtır.
 // PeerJS'in ücretsiz genel sunucusu (0.peerjs.com) bu işi kurulum olmadan yapar.
@@ -74,41 +74,112 @@ class Alici {
   }
 }
 
+// --- Çok oyuncu: her telefona bir yuva (numara, renk, kendi failsafe'i) ---
+// Telefon her bağlantıda aynı "kimlik"i yollar (sekme açık kaldıkça aynı kalır).
+// Böylece Wi-Fi takılıp yeniden bağlanan telefon kendi drone'una geri döner,
+// başkasının yuvasına geçemez. Her yuvanın kendi Alici'si var: A koparsa
+// yalnızca A'nın motoru kesilir. Zaman birimi saniye.
+const OYUNCU_RENK = [
+  {ad: 'Mavi', hex: '#56b4e9'}, {ad: 'Pembe', hex: '#cc79a7'},
+  {ad: 'Yeşil', hex: '#009e73'}, {ad: 'Sarı', hex: '#f0e442'},
+];
+ESLES.EN_COK = OYUNCU_RENK.length;  // aynı anda en çok bu kadar telefon
+ESLES.BIRAK = 10;                   // saniye. Bağlantısı bu kadar dönmeyen telefonun yuvası boşalır.
+
+class Oyuncular {
+  constructor(enCok = ESLES.EN_COK) { this.enCok = enCok; this.liste = []; }
+
+  // Telefon bağlandı. Yuvasını (yoksa yenisini) verir; yer yoksa null.
+  katil(kimlik, simdi) {
+    let o = this.bul(kimlik);
+    if (o) {
+      o.alici.yeniTelefon();               // yeni bağlantının sırası baştan başlar
+    } else {
+      if (this.liste.length >= this.enCok) return null;
+      let no = 1;
+      while (this.liste.some(x => x.no === no)) no++;   // boşalan en küçük numara
+      o = {no, kimlik, renk: OYUNCU_RENK[no - 1], alici: new Alici()};
+      this.liste.push(o);
+      this.liste.sort((a, b) => a.no - b.no);
+    }
+    o.bagli = true;
+    o.son = simdi;
+    return o;
+  }
+
+  bul(kimlik) { return this.liste.find(o => o.kimlik === kimlik) || null; }
+
+  ayril(kimlik, simdi) {
+    const o = this.bul(kimlik);
+    if (o) { o.bagli = false; o.son = simdi; }
+  }
+
+  // Uzun süredir dönmeyen telefonların yuvasını boşaltır. Silinenleri döner.
+  // Motoru açık olan silinmez (zaten 1 sn'de kesilir; önce kesilsin).
+  temizle(simdi) {
+    const giden = this.liste.filter(o => !o.bagli && simdi - o.son > ESLES.BIRAK && !o.alici.komut(simdi).arm);
+    this.liste = this.liste.filter(o => !giden.includes(o));
+    return giden;
+  }
+
+  get bagliSayisi() { return this.liste.filter(o => o.bagli).length; }
+}
+
 // --- PeerJS bağlantıları (yalnızca tarayıcıda) ---
 // durum(yazi, bagli): ekranda gösterilecek bağlantı durumu.
 
-// Bilgisayar: kodla kayıt olur, telefonun bağlanmasını bekler.
-// mesaj(veri): telefondan veri geldi.  yeniTelefon(): telefon bağlandı.
-// Geri verdiği fonksiyon telefona veri yollar.
-function ekranAc({kod, mesaj, yeniTelefon, durum, kodDegisti}) {
-  let peer = null, aktif = null, sonVeri = -Infinity, deneme = 0;
+// Bilgisayar: kodla kayıt olur, telefonların bağlanmasını bekler.
+// oyuncular: Oyuncular nesnesi (yuvaları bu fonksiyon doldurur, boşaltır).
+// mesaj(oyuncu, veri): telefondan veri geldi.  degisti(): biri katıldı ya da ayrıldı.
+// durum(yazi): eşleşme sunucusu durumu.
+// Geri verdiği gonder(oyuncu, veri) o telefona veri yollar.
+function ekranAc({kod, oyuncular, mesaj, degisti, durum, kodDegisti}) {
+  let peer = null, deneme = 0;
+  const saniye = () => performance.now() / 1000;
+  const baglantilar = new Map();          // kimlik -> {conn, son (ms)}
+
+  function birak(kimlik, conn) {
+    const b = baglantilar.get(kimlik);
+    if (!b || (conn && b.conn !== conn)) return;
+    baglantilar.delete(kimlik);
+    try { b.conn.close(); } catch {}
+    oyuncular.ayril(kimlik, saniye());
+    degisti();
+  }
 
   function kaydol() {
     peer = new Peer(ESLES.ONEK + kod, {config: {iceServers: ESLES.ICE}, debug: 0});
-    peer.on('open', () => { deneme = 0; durum('Telefon bekleniyor', false); });
+    peer.on('open', () => { deneme = 0; durum('Eşleşme sunucusuna bağlı'); });
     peer.on('connection', baglanti => {
-      // Başka bir telefon, çalışan kumandayı elinden alamasın.
-      if (aktif && aktif.open && performance.now() - sonVeri < ESLES.KES * 1000) {
-        baglanti.on('open', () => baglanti.close());
-        return;
-      }
+      const m = baglanti.metadata && baglanti.metadata.oyuncu;
+      const kimlik = typeof m === 'string' && m.length > 0 && m.length <= 64 ? m : baglanti.peer;
       baglanti.on('open', () => {
-        if (aktif && aktif !== baglanti) aktif.close();
-        aktif = baglanti;
-        sonVeri = performance.now();
-        yeniTelefon();
-        durum('Telefon bağlandı', true);
+        // Aynı telefonun hâlâ konuşan eski bağlantısı varsa yenisi onu elinden alamasın
+        // (aynı sekmenin kopyası olabilir). Eski bağlantı susunca yenisi girer.
+        const eski = baglantilar.get(kimlik);
+        if (eski && eski.conn !== baglanti && eski.conn.open && performance.now() - eski.son < ESLES.KES * 1000) {
+          baglanti.close();
+          return;
+        }
+        const o = oyuncular.katil(kimlik, saniye());
+        if (!o) {                            // yer yok: telefona söyle, sonra kapat
+          try { baglanti.send({tip: 'dolu', enCok: oyuncular.enCok}); } catch {}
+          setTimeout(() => baglanti.close(), 500);
+          return;
+        }
+        if (eski && eski.conn !== baglanti) try { eski.conn.close(); } catch {}
+        baglantilar.set(kimlik, {conn: baglanti, son: performance.now()});
+        degisti();
       });
       baglanti.on('data', d => {
-        if (baglanti !== aktif) return;
-        sonVeri = performance.now();
-        mesaj(d);
+        const b = baglantilar.get(kimlik);
+        if (!b || b.conn !== baglanti) return;
+        b.son = performance.now();
+        mesaj(oyuncular.bul(kimlik), d);
       });
-      baglanti.on('close', () => {
-        if (baglanti === aktif) { aktif = null; durum('Telefon ayrıldı, yeniden bağlanması bekleniyor', false); }
-      });
+      baglanti.on('close', () => birak(kimlik, baglanti));
     });
-    // Eşleşme sunucusuyla bağlantı gitti. Kurulu telefon bağlantısı bundan etkilenmez,
+    // Eşleşme sunucusuyla bağlantı gitti. Kurulu telefon bağlantıları bundan etkilenmez,
     // ama yeni telefon bağlanamaz: sessizce yeniden dene.
     peer.on('disconnected', () => setTimeout(() => { if (!peer.destroyed) peer.reconnect(); }, 2000));
     peer.on('error', e => {
@@ -118,39 +189,36 @@ function ekranAc({kod, mesaj, yeniTelefon, durum, kodDegisti}) {
         if (++deneme > 3) { kod = yeniKod(); kodDegisti(kod); deneme = 0; }
         setTimeout(kaydol, 3000);
       } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) {
-        durum('Eşleşme sunucusuna ulaşılamıyor, yeniden deneniyor...', false);
+        durum('Eşleşme sunucusuna ulaşılamıyor, yeniden deneniyor...');
       } else if (e.type === 'browser-incompatible') {
-        durum('Bu tarayıcı WebRTC desteklemiyor', false);
+        durum('Bu tarayıcı WebRTC desteklemiyor');
       }
     });
   }
   kaydol();
   // WebRTC, telefonun gittiğini her zaman hemen söylemez. Uzun sessizlik = ayrıldı.
-  // (Motor zaten 1 sn'de kesilir; bu yalnızca ekrandaki "bağlı" yazısı ve yeni telefon için.)
+  // (Motor zaten 1 sn'de kesilir; bu ekrandaki "bağlı" yazısı ve yuvanın boşalması için.)
   setInterval(() => {
-    if (aktif && performance.now() - sonVeri > 3000) {
-      const eski = aktif;
-      aktif = null;
-      try { eski.close(); } catch {}
-      durum('Telefondan veri gelmiyor, yeniden bağlanması bekleniyor', false);
-    }
+    for (const [kimlik, b] of baglantilar) if (performance.now() - b.son > 3000) birak(kimlik);
   }, 500);
-  return veri => {
-    if (!aktif || !aktif.open) return false;
-    try { aktif.send(veri); return true; } catch { return false; }
+  return (o, veri) => {
+    const b = o && baglantilar.get(o.kimlik);
+    if (!b || !b.conn.open) return false;
+    try { b.conn.send(veri); return true; } catch { return false; }
   };
 }
 
 // Telefon: koda bağlanır, koparsa kendiliğinden yeniden bağlanır.
 // Bilgisayar sürekli konuştuğu için sessizlik = kopma (kablosuz ağ gidince
 // tarayıcı bunu hemen söylemez).
-function kumandaBagla({kod, mesaj, durum}) {
+// kimlik: bu sekmenin oyuncu kimliği (bilgisayar yuvayı buna göre tutar).
+function kumandaBagla({kod, kimlik, mesaj, durum}) {
   let peer = null, conn = null, son = 0, bekle = 500, kuruldu = false;
 
   function baglan() {
     if (!peer || peer.destroyed) return;
     if (peer.disconnected) { peer.reconnect(); return; }    // 'open' gelince yeniden çağrılır
-    const bu = conn = peer.connect(ESLES.ONEK + kod, {reliable: false, serialization: 'json'});
+    const bu = conn = peer.connect(ESLES.ONEK + kod, {reliable: false, serialization: 'json', metadata: {oyuncu: kimlik}});
     son = performance.now();
     kuruldu = false;
     bu.on('open', () => { if (bu !== conn) return; kuruldu = true; son = performance.now(); bekle = 500; durum('Bilgisayara bağlandı', true); });
@@ -197,4 +265,4 @@ function kumandaBagla({kod, mesaj, durum}) {
   };
 }
 
-if (typeof module !== 'undefined') module.exports = {ESLES, yeniKod, kodTemizle, Alici, KAPALI_KOMUT};
+if (typeof module !== 'undefined') module.exports = {ESLES, yeniKod, kodTemizle, Alici, KAPALI_KOMUT, Oyuncular, OYUNCU_RENK};

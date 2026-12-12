@@ -1,4 +1,4 @@
-// İki cihaz modu uçtan uca: bir pencere bilgisayar (ekran.html), bir pencere telefon (?ekran=KOD).
+// İki cihaz modu uçtan uca: bir pencere bilgisayar (ekran.html), iki pencere telefon (?ekran=KOD).
 // Gerçek PeerJS eşleşme sunucusunu kullanır (internet gerekir). Edge gerekir.
 // Kullanım: node test_iki_cihaz.mjs [tr|en]   (kendi sunucusunu açar)
 import {spawn} from 'node:child_process';
@@ -54,14 +54,14 @@ async function bekleKadar(f, ms = 15000) { const t0 = Date.now(); while (Date.no
 // --- Bilgisayar ---
 const pc = await sekme('pc', KOK + 'ekran.html');
 const pcDurum = () => pc.js('JSON.stringify(droneDurumu())').then(JSON.parse);
-const kayitli = await bekleKadar(async () => (await pc.js(`document.getElementById('baglanti').textContent`)) === BEKLENIYOR);
+const kayitli = await bekleKadar(async () => (await pc.js(`document.getElementById('eslesDurum').textContent`)) === BEKLENIYOR);
 const kod = (await pcDurum()).kod;
 kontrol('bilgisayar eşleşme sunucusuna kaydoldu', kayitli, 'kod=' + kod);
 kontrol('QR çizildi', await pc.js(`!!document.querySelector('#qr img')?.naturalWidth`));
 
 // --- Telefon ---
-async function telefonAc(k) {
-  const tel = await sekme('tel', KOK + '?ekran=' + k);
+async function telefonAc(k, ad = 'tel') {
+  const tel = await sekme(ad, KOK + '?ekran=' + k);
   await tel.js(`window.__s = {b: 0, g: 0, a: 100};
     setInterval(() => { const t = performance.now(), s = window.__s;
       dispatchEvent(new DeviceOrientationEvent('deviceorientation', {beta: s.b + 0.3 * Math.sin(t / 90), gamma: s.g, alpha: s.a}));
@@ -100,10 +100,44 @@ d = await pcDurum();
 kontrol('bilgisayardaki drone kalktı ve ileri gitti', d.y > 1 && d.z < -2, `y=${d.y.toFixed(1)} z=${d.z.toFixed(1)}`);
 await egim(0);
 
+// --- İkinci telefon aynı koda katılır: ayrı numara, ayrı drone ---
+const tel2 = await telefonAc(kod, 'tel2');
+const tel2Durum = () => tel2.js('JSON.stringify(durum())').then(JSON.parse);
+kontrol('ikinci telefon bağlandı', await bekleKadar(async () => (await tel2Durum()).uzakYaris?.oyuncu === 2),
+        await tel2.js(`document.getElementById('oyuncuBilgi').textContent`));
+d = await pcDurum();
+kontrol('bilgisayarda iki oyuncu', d.bagliSayisi === 2 && d.oyuncular.map(o => o.no).join() === '1,2', JSON.stringify(d.oyuncular.map(o => o.no)));
+kontrol('ilk telefon hâlâ 1. oyuncu', (await telDurum()).uzakYaris?.oyuncu === 1);
+kontrol('kod kartı ikinci telefonla kapandı', !d.kartAcik);
+await tel2.js(`document.getElementById('arm').click(); true`);
+kontrol('ikinci telefonda ARM -> yalnızca 2. drone açık', await bekleKadar(async () => (await pcDurum()).oyuncular[1]?.komut.arm, 3000));
+// Kaydırıcı motor kapalıyken 0'da kilitli: telefonun ekranı ARM'ı işleyene kadar bekle.
+await bekleKadar(async () => !(await tel2.js(`document.getElementById('gaz').disabled`)), 3000);
+await tel2.js(`const g = document.getElementById('gaz'); g.value = 70; g.dispatchEvent(new Event('input')); true`);
+await bekle(2000);
+d = await pcDurum();
+kontrol('iki drone ayrı yerde, ikisi de havada', d.oyuncular[0].y > 1 && d.oyuncular[1].y > 1 && Math.abs(d.oyuncular[0].x - d.oyuncular[1].x) > 0.5,
+        d.oyuncular.map(o => `${o.no}: x=${o.x.toFixed(1)} y=${o.y.toFixed(1)} z=${o.z.toFixed(1)} gaz=${o.komut.gaz} arm=${o.komut.arm} (${o.komut.neden})`).join(' | ') +
+        ` tel2: gaz=${(await tel2Durum()).gaz} kaydırıcı=${await tel2.js("document.getElementById('gaz').disabled")}`);
+// Bölünmüş ekran (varsayılan açık): iki bölme yan yana, her kart kendi bölmesinde.
+d = await pcDurum();
+kontrol('ekran ikiye bölündü, kartlar kendi bölmesinde', d.bolmeler?.length === 2 && d.bolmeler[1].x > 400 &&
+        d.kartlar[0].x < d.bolmeler[1].x && d.kartlar[1].x >= d.bolmeler[1].x, JSON.stringify({b: d.bolmeler, k: d.kartlar}));
+let r = await pc.cdp('Page.captureScreenshot', {format: 'png'});
+writeFileSync(join(tmpdir(), 'telefon-drone-pc-iki.png'), Buffer.from(r.result.data, 'base64'));
+await pc.js(`document.getElementById('bol').click(); true`);
+await bekle(300);
+d = await pcDurum();
+kontrol('"Ekranı böl" kapatınca tek görüntü', d.bolmeler === null);
+r = await pc.cdp('Page.captureScreenshot', {format: 'png'});
+writeFileSync(join(tmpdir(), 'telefon-drone-pc-tek.png'), Buffer.from(r.result.data, 'base64'));
+await pc.js(`document.getElementById('bol').click(); true`);
+
 // Telefon 1,5 sn donsun: bilgisayar motoru kesmeli, telefon dönünce de kapalı kalmalı.
 await tel.js(`const t0 = performance.now(); while (performance.now() - t0 < 1500) {} true`);
 d = await pcDurum();
 kontrol('telefon donunca bilgisayar motorları kesti', !d.komut.arm, d.komut.neden);
+kontrol('öbür telefonun drone\'u uçmaya devam etti', d.oyuncular[1].komut.arm, d.oyuncular[1].komut.neden);
 await bekle(2500);
 const td = await telDurum();
 d = await pcDurum();
@@ -119,6 +153,12 @@ kontrol('DURDUR bilgisayara ulaştı', await bekleKadar(async () => !(await pcDu
 // Gerçek dokunuş: önce pointerdown, sonra click.
 await tel.js(`const b = document.getElementById('arm'); b.dispatchEvent(new PointerEvent('pointerdown')); b.click(); true`);
 kontrol('ikinci dokunuşla yeniden ARM', await bekleKadar(async () => (await pcDurum()).komut.arm, 3000));
+// İkinci telefon önce durdurup ayrılır.
+await tel2.js(`document.getElementById('arm').dispatchEvent(new PointerEvent('pointerdown')); true`);
+kontrol('ikinci telefon DURDUR', await bekleKadar(async () => !(await pcDurum()).oyuncular[1]?.komut.arm, 3000));
+await tel2.cdp('Page.navigate', {url: 'about:blank'});
+kontrol('ikinci telefon gidince yalnızca o "bağlantı yok"', await bekleKadar(async () => {
+  const x = await pcDurum(); return x.bagliSayisi === 1 && x.oyuncular[0].bagli && !x.oyuncular[1].bagli; }, 6000));
 const t0 = Date.now();
 await tel.cdp('Page.navigate', {url: 'about:blank'});
 console.log('  navigate döndü:', Date.now() - t0, 'ms; telefon adresi:', await tel.js('location.href'));
@@ -131,11 +171,15 @@ d = await pcDurum();
 kontrol('telefon gidince 1 sn içinde motorlar kesildi', !d.komut.arm, d.komut.neden);
 
 kontrol('telefon gidince bilgisayar kodu yeniden gösterdi', await bekleKadar(async () =>
-  !(await pcDurum()).bagli && await pc.js(`!document.getElementById('esles').classList.contains('gizli')`), 6000),
-  await pc.js(`document.getElementById('baglanti').textContent`));
-const r = await pc.cdp('Page.captureScreenshot', {format: 'png'});
+  !(await pcDurum()).bagli && await pc.js(`!document.getElementById('esles').classList.contains('gizli')`), 6000));
+// Arka plandaki sekmede tarayıcı kareleri durdurabilir: yazıyı okumadan önce öne getir.
+await pc.cdp('Page.bringToFront');
+await bekle(500);
+kontrol('kod kartında "Telefon bekleniyor"', await pc.js(`document.getElementById('eslesDurum').textContent`) === BEKLENIYOR,
+  await pc.js(`document.getElementById('eslesDurum').textContent`));
+r = await pc.cdp('Page.captureScreenshot', {format: 'png'});
 writeFileSync(join(tmpdir(), 'telefon-drone-pc.png'), Buffer.from(r.result.data, 'base64'));
-kontrol('JavaScript hatası yok', pc.hatalar.length + tel.hatalar.length === 0, [...pc.hatalar, ...tel.hatalar].join(' | '));
+kontrol('JavaScript hatası yok', pc.hatalar.length + tel.hatalar.length + tel2.hatalar.length === 0, [...pc.hatalar, ...tel.hatalar, ...tel2.hatalar].join(' | '));
 edge.kill();
 console.log(sonuc.every(Boolean) ? 'HEPSİ GEÇTİ' : 'HATA VAR');
 sunucu.kapat();
