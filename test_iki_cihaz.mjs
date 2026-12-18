@@ -61,7 +61,7 @@ kontrol('QR çizildi', await pc.js(`!!document.querySelector('#qr img')?.natural
 
 // --- Telefon ---
 async function telefonAc(k, ad = 'tel') {
-  const tel = await sekme(ad, KOK + '?ekran=' + k);
+  const tel = await sekme(ad, KOK + '?oda=' + k);
   await tel.js(`window.__s = {b: 0, g: 0, a: 100};
     setInterval(() => { const t = performance.now(), s = window.__s;
       dispatchEvent(new DeviceOrientationEvent('deviceorientation', {beta: s.b + 0.3 * Math.sin(t / 90), gamma: s.g, alpha: s.a}));
@@ -71,7 +71,7 @@ async function telefonAc(k, ad = 'tel') {
 }
 
 // Yanlış kodla: ARM olmamalı.
-const yanlis = await telefonAc('ZZZZZZ');
+const yanlis = await telefonAc('ZZZZZ');
 await bekle(2000);
 await yanlis.js(`document.getElementById('arm').click(); true`);
 await bekle(300);

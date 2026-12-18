@@ -79,6 +79,7 @@
     <p data-t>Telefonun kamerasıyla QR kodu okut. Ya da telefonda uygulamayı aç, <b>Bilgisayar ekranında oyna</b> bölümüne bu kodu yaz:</p>
     <div id="qr" aria-hidden="true"></div>
     <div id="kod" data-t-aria="Eşleşme kodu"></div>
+    <p id="oda" style="font-size:14px;word-break:break-all;user-select:all"></p>
     <div id="eslesDurum" role="status" aria-live="polite"></div>
     <p data-t>Aynı kodla en çok 4 telefon katılabilir, her biri kendi drone'unu uçurur.</p>
     <p id="uyari"></p>
@@ -122,6 +123,9 @@ function koduGoster(yeni){
   resim.alt = '';
   $('qr').appendChild(resim);
   $('kod').textContent = kod;
+  // Kendi alan adında (Pages 404.html yönlendirmesi var) yazılan adres kısa olsun: alanadi/KOD.
+  const ozel = !/^(localhost|127\.|\d+\.\d+\.\d+\.\d+$)|github\.io$/.test(location.hostname);
+  $('oda').textContent = ozel ? location.host + '/' + kod : adres;
   $('kodKucuk').textContent = kod;
   uyariYaz();
 }

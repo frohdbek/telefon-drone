@@ -15,17 +15,17 @@ class Telefon {
 }
 const ucan = () => { const f = new Telefon(); f.yolla(1, {arm: true, pitch: 10, roll: -5, gaz: 60, yaw: 30}); return f; };
 
-test('kod: 6 harf, karışan harf yok', () => {
+test('kod: 5 harf, karışan harf yok', () => {
   for (let i = 0; i < 200; i++) {
     const k = yeniKod();
-    assert.equal(k.length, 6);
+    assert.equal(k.length, 5);
     assert.equal(kodTemizle(k), k);
     assert.ok(!/[01OIL]/.test(k));
   }
 });
 test('kod: elle yazılanı düzeltir, yanlışı reddeder', () => {
-  assert.equal(kodTemizle(' ab2 c-de '), 'AB2CDE');
-  assert.equal(kodTemizle('ABCDE'), null);
+  assert.equal(kodTemizle(' ab2 c-d '), 'AB2CD');
+  assert.equal(kodTemizle('ABCDEF'), null);
   assert.equal(kodTemizle('ABCDE!'), null);
   assert.equal(kodTemizle(null), null);
 });

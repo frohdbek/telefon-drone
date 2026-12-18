@@ -10,7 +10,7 @@
 const ESLES = {
   ONEK: 'telefon-drone-',                    // genel sunucuda başka uygulamalarla çakışmasın
   HARFLER: 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', // 0/O, 1/I/L gibi karışanlar yok
-  UZUNLUK: 6,
+  UZUNLUK: 5,                                  // 31^5 ≈ 28 milyon oda kodu
   // Kumandadaki iki aşamalı failsafe'in aynısı (KUMANDA_AYAR ile aynı tut).
   DUZLE: 0.3,        // saniye. Bu kadar komut gelmezse drone düz durur, gaz aynı kalır.
   KES: 1.0,          // saniye. Bu kadar komut gelmezse motorlar kesilir.
@@ -18,6 +18,18 @@ const ESLES = {
   ICE: [{urls: 'stun:stun.l.google.com:19302'}],
 };
 
+
+// Kendi sunucumuz hazır olunca yalnızca burası değişir (kod aynı kalır).
+//   SUNUCU: null  -> PeerJS'in genel sunucusu (geliştirme için)
+//   SUNUCU: {host: 'eslesme.ornek.com', port: 443, path: '/', secure: true, key: 'peerjs'}
+//   TURN:   [{urls: 'turn:turn.ornek.com:3478', username: '...', credential: '...'}]
+// TURN eklenirse veri o sunucudan geçebilir (DTLS ile şifreli, içeriği okunamaz);
+// gizlilik metinlerini de buna göre güncelle.
+ESLES.SUNUCU = null;
+ESLES.TURN = [];
+function peerAyar() {
+  return {...(ESLES.SUNUCU || {}), config: {iceServers: [...ESLES.ICE, ...ESLES.TURN]}, debug: 0};
+}
 function yeniKod() {
   const sayilar = crypto.getRandomValues(new Uint32Array(ESLES.UZUNLUK));
   return Array.from(sayilar, s => ESLES.HARFLER[s % ESLES.HARFLER.length]).join('');
@@ -148,7 +160,7 @@ function ekranAc({kod, oyuncular, mesaj, degisti, durum, kodDegisti}) {
   }
 
   function kaydol() {
-    peer = new Peer(ESLES.ONEK + kod, {config: {iceServers: ESLES.ICE}, debug: 0});
+    peer = new Peer(ESLES.ONEK + kod, peerAyar());
     peer.on('open', () => { deneme = 0; durum('Eşleşme sunucusuna bağlı'); });
     peer.on('connection', baglanti => {
       const m = baglanti.metadata && baglanti.metadata.oyuncu;
@@ -237,7 +249,7 @@ function kumandaBagla({kod, kimlik, mesaj, durum}) {
     bekle = Math.min(bekle * 2, 2000);
   }
 
-  peer = new Peer({config: {iceServers: ESLES.ICE}, debug: 0});
+  peer = new Peer(peerAyar());
   peer.on('open', () => { if (!conn) baglan(); });
   peer.on('disconnected', () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
   peer.on('error', e => {

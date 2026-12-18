@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telefon Drone</title>
+<style>body{font-family:system-ui,sans-serif;background:#0e151d;color:#e8eef5;text-align:center;padding:12vh 20px}a{color:#7cc4ff}</style>
+</head><body>
+<!-- Kısa oda adresi: /7QHBH  ->  app/?oda=7QHBH  (GitHub Pages bilinmeyen yolda bu sayfayı verir) -->
+<p id="yazi">Yönlendiriliyor...</p>
+<script>
+// Alt klasörde (github.io/telefon-drone/KOD) ve kendi alan adında (/KOD) aynı çalışsın.
+const m = location.pathname.match(/^(\/telefon-drone)?\/([A-Za-z0-9]{5})\/?$/);
+if (m) location.replace((m[1] || '') + '/app/?oda=' + m[2].toUpperCase());
+else document.getElementById('yazi').innerHTML = 'Sayfa bulunamadı. <a href="' + (location.pathname.startsWith('/telefon-drone/') ? '/telefon-drone' : '') + '/app/">Uygulamaya git</a>';
+</script>
+</body></html>

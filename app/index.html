@@ -229,7 +229,8 @@ const gazHareketi = new GazHareketi(), sallama = new Sallama();
 let pist = null, egim = null, gaz = 0, yaw = 0, armli = false, oyunda = false;
 
 // --- İki cihaz modu: adreste ?ekran=KOD varsa pist bilgisayarda, telefon yalnızca kumanda ---
-const ekranKodu = kodTemizle(new URLSearchParams(location.search).get('ekran'));
+const adresParam = new URLSearchParams(location.search);
+const ekranKodu = kodTemizle(adresParam.get('oda') || adresParam.get('ekran'));   // 'ekran' eski bağlantılar için
 let gonder = null, bagli = false, sira = 0, sonEkran = -Infinity, uzakYaris = null, dolu = false;
 // Bu sekmenin oyuncu kimliği. Bilgisayar yeniden bağlanan telefonu bununla tanır,
 // kendi drone'unu geri verir. Sayfa yenilense de sekme açık kaldıkça aynı kalır.
@@ -251,8 +252,8 @@ if (ekranKodu) {
 $('ekranAdresi').textContent = new URL('ekran.html', location.href.split('?')[0]).href;
 $('kodBagla').onclick = () => {
   const kod = kodTemizle($('kodGir').value);
-  if (!kod) { $('girisDurum').textContent = t('Kod 6 karakter olmalı (bilgisayar ekranındaki gibi).'); return; }
-  location.search = '?ekran=' + kod;
+  if (!kod) { $('girisDurum').textContent = t('Kod 5 karakter olmalı (bilgisayar ekranındaki gibi).'); return; }
+  location.search = '?oda=' + kod;
 };
 $('kodGir').onkeydown = e => { if (e.key === 'Enter') $('kodBagla').click(); };
 

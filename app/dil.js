@@ -23,7 +23,7 @@ const SOZLUK = {
     'Open this address on the computer. Scan the QR code with your phone or type the code here:',
   'Bağlan': 'Connect', 'KOD': 'CODE', 'Bilgisayardaki eşleşme kodu': 'Pairing code from the computer',
   'Bilgisayar ekranına bağlanılacak:': 'Will connect to computer screen:',
-  'Kod 6 karakter olmalı (bilgisayar ekranındaki gibi).': 'The code has 6 characters (as shown on the computer).',
+  'Kod 5 karakter olmalı (bilgisayar ekranındaki gibi).': 'The code has 5 characters (as shown on the computer).',
   'Sayfa güvenli (https) açılmadı, telefon sensörleri çalışmaz.': 'Page is not secure (https); phone sensors will not work.',
   'Bu tarayıcıda hareket sensörü yok. Telefonda Chrome ya da Safari ile aç.': 'This browser has no motion sensors. Open in Chrome or Safari on a phone.',
   'Hareket sensörü izni verilmedi.': 'Motion sensor permission was not granted.',
