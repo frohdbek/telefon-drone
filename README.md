@@ -22,6 +22,7 @@ Telefonun ya da eldivenin hareketiyle kontrol edilen drone projesi. İki parças
 | Hareketle 4 kontrol (eğim, yaw, gaz, ARM) ve acil durdurma | Çalışıyor | Gerçek telefon |
 | İki aşamalı failsafe | Çalışıyor | Gerçek telefon (Wi-Fi kapatma, uygulamayı arka plana alma) + otomatik test |
 | 4 harita, ayarlar, kalibrasyon, Türkçe/İngilizce | Çalışıyor | Gerçek telefonda açıldı |
+| Eğlence katmanı: 3-2-1, hayalet, nitro, toplanabilirler, 7 yeni harita, 4 drone çeşidi, kamera modları, rüzgâr, sensör sihirbazı | Kod hazır | Otomatik testler (fizik, tarayıcı, iki cihaz). **Gerçek telefonla henüz denenmedi** |
 | iPhone sensör izni | Denenmedi | — |
 | PID açı kontrolü | Simülasyonda | `pid_sim.py`, `app/pid.js` |
 | Drone ve eldiven kartı (KiCad) | Tasarım | ERC 0 hata. Eldiven DRC 0 hata. Drone kartı prototip: 1 bağlantı eksik, ölçüler doğrulanmadı |
@@ -76,7 +77,7 @@ Ayrıntı: [docs/guvenlik.md](docs/guvenlik.md).
 ## Gizlilik
 
 - Uygulama veri toplamaz. Çerez, analiz ya da hesap yok.
-- Ayarlar, dil seçimi ve en iyi süreler yalnızca telefonun tarayıcısında saklanır.
+- Ayarlar, dil seçimi, en iyi 5 süre, hayalet kaydı ve yıldızlar yalnızca telefonun (ya da bilgisayarın) tarayıcısında saklanır.
 - Tek cihaz modunda sensör verisi telefondan çıkmaz.
 - İki cihaz modunda sensör verisi telefondan bilgisayara doğrudan (WebRTC) gider. İki sunucu yalnızca bağlantıyı kurarken kullanılır ve bu sırada cihazların IP adresini görür:
   - PeerJS eşleşme sunucusu (`0.peerjs.com`),

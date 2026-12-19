@@ -95,7 +95,7 @@ await egim(40); await bekle(600); await egim(0); await bekle(2600);
 d = await pcDurum();
 kontrol('telefonda ARM -> bilgisayarda motorlar açık', d.komut.arm, d.komut.neden);
 await tel.js(`const g = document.getElementById('gaz'); g.value = 60; g.dispatchEvent(new Event('input')); true`);
-await egim(-20); await bekle(3000);
+await egim(-20); await bekle(6000);   // 3 sn geri sayım + 3 sn uçuş
 d = await pcDurum();
 kontrol('bilgisayardaki drone kalktı ve ileri gitti', d.y > 1 && d.z < -2, `y=${d.y.toFixed(1)} z=${d.z.toFixed(1)}`);
 await egim(0);
@@ -114,7 +114,7 @@ kontrol('ikinci telefonda ARM -> yalnızca 2. drone açık', await bekleKadar(as
 // Kaydırıcı motor kapalıyken 0'da kilitli: telefonun ekranı ARM'ı işleyene kadar bekle.
 await bekleKadar(async () => !(await tel2.js(`document.getElementById('gaz').disabled`)), 3000);
 await tel2.js(`const g = document.getElementById('gaz'); g.value = 70; g.dispatchEvent(new Event('input')); true`);
-await bekle(2000);
+await bekle(5500);   // 3 sn geri sayım + 2,5 sn uçuş
 d = await pcDurum();
 kontrol('iki drone ayrı yerde, ikisi de havada', d.oyuncular[0].y > 1 && d.oyuncular[1].y > 1 && Math.abs(d.oyuncular[0].x - d.oyuncular[1].x) > 0.5,
         d.oyuncular.map(o => `${o.no}: x=${o.x.toFixed(1)} y=${o.y.toFixed(1)} z=${o.z.toFixed(1)} gaz=${o.komut.gaz} arm=${o.komut.arm} (${o.komut.neden})`).join(' | ') +

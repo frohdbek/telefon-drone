@@ -1,7 +1,7 @@
 // Pist fiziği ve kapı sayacının testleri.  Çalıştır:  node test_ucus.js
 const test = require('node:test');
 const assert = require('node:assert');
-const {UCUS, HARITALAR, KAPILAR, KAPI_EN, Ucus, Yaris, kapidanGecti} = require('./app/ucus.js');
+const {UCUS, OYUN, PROFILLER, HARITALAR, KAPILAR, KAPI_EN, Ucus, Yaris, Toplama, kapidanGecti, kapiSapma, yolUret, gunlukHarita} = require('./app/ucus.js');
 const {DonenEksen} = require('./app/pid.js');
 
 const DT = 1 / 60;
@@ -60,8 +60,8 @@ test('kapılar sırayla sayılır, süre ilk kapıda başlar', () => {
 });
 
 // Basit otomatik pilot: yalnızca telefonun verebileceği komutları kullanır.
-function otomatikPilot(harita, sinir = 180) {
-  const u = new Ucus(harita), y = new Yaris(harita);
+function otomatikPilot(harita, sinir = 180, ucak = null) {
+  const u = ucak || new Ucus(harita), y = new Yaris(harita);
   for (let t = 0; t < sinir && !y.bitti; t += DT) {
     const k = harita.kapilar[y.gecilen], r = k.yon * Math.PI / 180;
     // Önce kapının 4,5 m önüne, hizaya gelince kapının içinden ileriye nişan al.
@@ -86,9 +86,11 @@ function otomatikPilot(harita, sinir = 180) {
 for (const [id, h] of Object.entries(HARITALAR)) {
   test(`otomatik pilot "${id}" haritasını çarpmadan bitirir`, () => {
     const {u, y} = otomatikPilot(h);
-    assert.ok(y.bitti && !y.basarisiz, `${y.gecilen}/${h.kapilar.length} kapıda kaldı, kalan süre ${y.kalan}`);
+    // Hayatta kal haritasında süre bilerek yetmez (yavaş pilot): en az 8 kapı yeter.
+    if (h.skor === 'kapi') assert.ok(y.gecilen >= 8, `${y.gecilen} kapı`);
+    else assert.ok(y.bitti && !y.basarisiz, `${y.gecilen}/${h.kapilar.length} kapıda kaldı, kalan süre ${y.kalan}`);
     assert.equal(u.carpma, 0, 'çarptı');
-    console.log(`  ${id}: ${y.sure.toFixed(1)} sn${y.kalan !== null ? `, kalan ${y.kalan.toFixed(1)} sn` : ''}`);
+    console.log(`  ${id}: ${y.gecilen} kapı, ${y.sure.toFixed(1)} sn${y.kalan !== null ? `, kalan ${y.kalan.toFixed(1)} sn` : ''}`);
   });
 }
 test('haritalar: kapılar alanın içinde ve engellere değmiyor', () => {
@@ -135,4 +137,121 @@ test('PID: istenen açıya 1,5 sn içinde oturur, en fazla %30 aşar', () => {
   for (let t = 0; t < 1.5; t += DT) tepe = Math.max(tepe, e.adim(20, DT));
   assert.ok(Math.abs(e.aci - 20) < 1, `açı ${e.aci}`);
   assert.ok(tepe < 26, `tepe ${tepe}`);
+});
+
+// --- Eğlence katmanı ---
+test('günlük pist: aynı tarih aynı pist, farklı tarih farklı; 40 farklı günde de bitirilebilir', () => {
+  assert.deepEqual(gunlukHarita(20261219).kapilar, gunlukHarita(20261219).kapilar);
+  assert.notDeepEqual(gunlukHarita(20261219).kapilar, gunlukHarita(20261220).kapilar);
+  for (let g = 1; g <= 40; g++) {
+    const h = gunlukHarita(20260100 + g), {u, y} = otomatikPilot(h);
+    assert.ok(y.bitti && !y.basarisiz && u.carpma === 0, `gün ${g}: ${y.gecilen}/8`);
+    for (const k of h.kapilar) assert.ok(Math.abs(k.x) < h.alan.xMax && Math.abs(k.z) < h.alan.zMax);
+  }
+});
+test('nitro: eğimde daha hızlı, enerji biter, bitince kilitlenir ve dolunca açılır', () => {
+  const normal = uc(havada(), K({pitch: -15}), 3), nitro = uc(havada(), K({pitch: -15, nitro: true}), 3);
+  assert.ok(nitro.hiz > normal.hiz * 1.3, `${nitro.hiz} / ${normal.hiz}`);
+  const u = havada();
+  uc(u, K({pitch: -15, nitro: true}), 2);
+  assert.ok(u.nitro > 0 && u.nitroAktif);
+  uc(u, K({pitch: -15, nitro: true}), 2);                    // toplam 4 sn > 100/35
+  assert.equal(u.nitro, 0); assert.ok(!u.nitroAktif && u.nitroKilit);
+  uc(u, K({pitch: -15, nitro: true}), 1);                    // basılı tutmak doldurmaz, açmaz
+  assert.ok(!u.nitroAktif);
+  uc(u, K({pitch: -15}), 2.5);                               // bırakınca dolar (10 %/sn): >= 20'de kilit açılır
+  assert.ok(!u.nitroKilit && u.nitro >= OYUN.NITRO_KILIT);
+  u.nitroDoldur(500); assert.equal(u.nitro, 100);
+});
+test('nitro yerdeyken ve motor kapalıyken çalışmaz', () => {
+  const u = new Ucus();
+  uc(u, K({nitro: true, gaz: 0}), 0.2);
+  assert.ok(!u.nitroAktif);
+  uc(havada(), {arm: false, pitch: 0, roll: 0, gaz: 0, yaw: 0, nitro: true}, 1);
+});
+test('drone çeşitleri: yarış daha hızlı çıkar ve gider, kargo daha yavaş; hepsinin PID\'si oturur', () => {
+  const al = ad => Object.assign(new Ucus(HARITALAR.yaris, ad), {y: 5});
+  const yaris = uc(al('yaris'), K({gaz: 100}), 2), tracker = uc(al('tracker'), K({gaz: 100}), 2), kargo = uc(al('kargo'), K({gaz: 100}), 2);
+  assert.ok(yaris.y > tracker.y && tracker.y > kargo.y);
+  assert.ok(uc(al('yaris'), K({pitch: -15}), 3).hiz > uc(al('kargo'), K({pitch: -15}), 3).hiz);
+  for (const [ad, p] of Object.entries(PROFILLER)) {
+    const e = new DonenEksen(); e.etki = p.tepki;
+    let tepe = 0;
+    for (let t = 0; t < 2.5; t += DT) tepe = Math.max(tepe, e.adim(20, DT));
+    assert.ok(Math.abs(e.aci - 20) < 1 && tepe < 28, `${ad}: açı ${e.aci.toFixed(1)}, tepe ${tepe.toFixed(1)}`);
+    const o = otomatikPilotProfil(HARITALAR.yaris, ad);
+    assert.ok(o.y.bitti && o.u.carpma === 0, `${ad} yarış haritasını bitiremedi (${o.y.gecilen}/8)`);
+  }
+});
+function otomatikPilotProfil(harita, profil) {   // ortak pilot, farklı drone
+  const taklit = new Ucus(harita, profil);
+  return otomatikPilot(harita, 180, taklit);
+}
+test('gerçek itki modu: %50 asılı kalır, %55 hızlanarak çıkar, %45 alçalır', () => {
+  const al = () => Object.assign(new Ucus(HARITALAR.yaris, 'tracker', {gercek: true}), {y: 8});
+  assert.ok(Math.abs(uc(al(), K(), 3).y - 8) < 1e-6);
+  const yukari = uc(al(), K({gaz: 55}), 2);
+  assert.ok(yukari.y > 9 && yukari.vy > 1);
+  assert.ok(uc(al(), K({gaz: 45}), 2).y < 7);
+});
+test('rüzgâr: havadaki drone rüzgâr yönüne sürüklenir, ruzgarKat 0 ise sürüklenmez, yerde etkilemez', () => {
+  const h = HARITALAR.kanyon;                                  // ruzgarYon 90: +x
+  const al = kat => Object.assign(new Ucus(h, 'tracker', {ruzgarKat: kat}), {y: 5, x: 0, z: -5});
+  assert.ok(uc(al(1), K(), 4).x > 1.5);
+  assert.ok(uc(al(2), K(), 4).x > uc(al(1), K(), 4).x * 1.5);
+  assert.ok(Math.abs(uc(al(0), K(), 4).x) < 1e-6);
+  const yerde = new Ucus(h); yerde.x = 0; yerde.z = -5;
+  uc(yerde, {arm: false, pitch: 0, roll: 0, gaz: 0, yaw: 0}, 3);
+  assert.equal(yerde.x, 0);
+  const tersi = uc(al(1), K({roll: -10}), 6);                  // rüzgâra karşı eğilince sürüklenme azalır
+  assert.ok(tersi.x < uc(al(1), K(), 6).x);
+});
+test('hassas geçiş: ortadan geçince bonus, kenardan geçince bonus yok; çarpma ceza ekler', () => {
+  const kapilar = [{x: 0, y: 2, z: -5, yon: 0}, {x: 0, y: 2, z: -10, yon: 0}, {x: 0, y: 2, z: -15, yon: 0}, {x: 0, y: 2, z: -20, yon: 0}];
+  const y = new Yaris(kapilar), p = (x, z) => ({x, y: 2, z});
+  assert.equal(y.adim(p(0, -4), p(0, -6), 1), 'kapi');         // 1. kapı: süre başlar, bonus sayılmaz
+  assert.equal(y.bonus, 0);
+  assert.equal(y.adim(p(0, -9), p(0, -11), 1), 'kapi');        // 2. kapı tam ortadan
+  assert.ok(y.sonHassas && Math.abs(y.bonus - OYUN.HASSAS_BONUS) < 1e-9);
+  assert.equal(y.adim(p(1.6, -14), p(1.6, -16), 1), 'kapi');   // 3. kapı kenardan (1.6 / 1.7 = 0.94)
+  assert.ok(!y.sonHassas && Math.abs(y.bonus - OYUN.HASSAS_BONUS) < 1e-9);
+  y.cezaEkle(); y.cezaEkle();
+  assert.equal(y.adim(p(0, -19), p(0, -21), 1), 'bitti');
+  assert.ok(Math.abs(y.sonuc - (y.sure - OYUN.HASSAS_BONUS * 2 + 2 * OYUN.CARPMA_CEZA)) < 1e-9, `${y.sonuc}`);
+  y.cezaEkle(); assert.equal(y.ceza, 2 * OYUN.CARPMA_CEZA);    // bitince ceza eklenmez
+  assert.equal(kapiSapma(kapilar[0], p(0, -6), p(0, -4)), null);   // ters yönden geçmez
+});
+test('ceza ilk kapıdan önce işlemez (süre başlamadı)', () => {
+  const y = new Yaris([{x: 0, y: 2, z: -5, yon: 0}, {x: 0, y: 2, z: -10, yon: 0}]);
+  y.cezaEkle(); assert.equal(y.ceza, 0);
+});
+test('toplanabilir: yaklaşınca bir kez alınır, sıfırlayınca yeniden; zaman halkası süre verir', () => {
+  const h = {toplanabilir: [{x: 0, y: 2, z: -10, tur: 'turbo'}, {x: 0, y: 2, z: -20, tur: 'zaman'}]};
+  const t = new Toplama(h);
+  assert.deepEqual(t.adim({x: 5, y: 2, z: -10}), []);
+  assert.equal(t.adim({x: 0.5, y: 2, z: -10})[0].tur, 'turbo');
+  assert.deepEqual(t.adim({x: 0.5, y: 2, z: -10}), []);
+  t.sifirla(); assert.equal(t.adim({x: 0, y: 2.5, z: -10}).length, 1);
+  const zaman = new Yaris(HARITALAR.zaman), kalan = zaman.kalan;
+  zaman.zamanHalkasi(); assert.equal(zaman.kalan, kalan + OYUN.ZAMAN_BONUS);
+  const yaris = new Yaris(HARITALAR.yaris);
+  yaris.zamanHalkasi(); assert.equal(yaris.bonus, OYUN.ZAMAN_BONUS_YARIS);
+});
+test('hayatta kal: her kapı bir öncekinden az süre verir, en az 3 sn', () => {
+  const h = HARITALAR.hayatta, y = new Yaris(h);
+  const gec = i => {
+    const k = h.kapilar[i], r = k.yon * Math.PI / 180, s = Math.sin(r), c = Math.cos(r);
+    return y.adim({x: k.x - s * 0.1, y: k.y, z: k.z + c * 0.1}, {x: k.x + s * 0.1, y: k.y, z: k.z - c * 0.1}, 0);
+  };
+  gec(0);
+  const ekler = [];
+  for (let i = 1; i < 30; i++) { const once = y.kalan; gec(i); ekler.push(y.kalan - once); }
+  assert.ok(ekler[0] > ekler[10] && ekler[10] > ekler[20]);
+  assert.equal(Math.min(...ekler), 3);
+  assert.ok(h.kapilar[29].z !== h.kapilar[1].z);
+});
+test('yol üretici: aynı tohum aynı yol, kapılar arası mesafe istenen aralıkta', () => {
+  const a = yolUret(3, 12, {aralik: 12}), b = yolUret(3, 12, {aralik: 12});
+  assert.deepEqual(a, b);
+  for (let i = 1; i < a.length; i++) assert.ok(Math.abs(Math.hypot(a[i].x - a[i - 1].x, a[i].z - a[i - 1].z) - 12) < 0.2);
 });

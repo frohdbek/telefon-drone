@@ -69,6 +69,7 @@
   <label><input type="checkbox" id="ses"> <span data-t>Ses</span></label>
   <label><input type="checkbox" id="dusuk"> <span data-t>Düşük grafik</span></label>
   <label><input type="checkbox" id="bol"> <span data-t>Ekranı böl</span></label>
+  <button id="kameraBtn" data-t-aria="Kamera görünümü (C)">C</button>
   <button id="dilDugme" aria-label="Language / Dil">EN</button>
 </div>
 <button id="kucuk" data-t>Telefon ekle (QR kodu göster)</button>
@@ -99,7 +100,7 @@ const $ = id => document.getElementById(id);
 const saniye = () => performance.now() / 1000;
 
 // --- Bu bilgisayarın tercihleri (yalnızca burada saklanır) ---
-const ayar = {harita: 'yaris', ses: false, dusuk: false, bol: true};
+const ayar = {harita: 'yaris', ses: false, dusuk: false, bol: true, kamera: 'takip'};
 try { Object.assign(ayar, JSON.parse(localStorage.getItem('ekranAyar') || '{}')); } catch {}
 const istenen = new URLSearchParams(location.search).get('harita');
 if (HARITALAR[istenen]) ayar.harita = istenen;
@@ -141,12 +142,22 @@ const pist = pistKur({harita: ayar.harita, dusuk: ayar.dusuk, yalniz: false, ola
   const o = oyuncular.liste.find(x => x.drone === b.oyuncu);
   if (!o) return;
   // Birden çok oyuncu varken mesajın kime ait olduğu yazılsın.
-  if (tur === 'kapi') return oyuncuMesaj(o, b.gecilen === 1 ? t('Süre başladı!') : `${t('Kapı')} ${b.gecilen}`, 1);
-  if (tur === 'carpma') return oyuncuMesaj(o, t('Çarptın!'), 0.8);
+  if (tur === 'geri') return oyuncuMesaj(o, b.n > 0 ? String(b.n) : t('BAŞLA!'), b.n > 0 ? 1.05 : 0.8);
+  if (tur === 'topla') return oyuncuMesaj(o, b.tur === 'turbo' ? t('TURBO! Nitro doldu') : b.kalan !== null ? `+${OYUN.ZAMAN_BONUS} ${t('sn')}` : `−${OYUN.ZAMAN_BONUS_YARIS} ${t('sn')}`, 1);
+  if (tur === 'kapi') {
+    const ilk = b.gecilen === 1;
+    return oyuncuMesaj(o, (ilk ? t('Süre başladı!') : `${t('Kapı')} ${b.gecilen}`) + (b.hassas && !ilk ? ` · ${t('Tam ortadan!')} −${OYUN.HASSAS_BONUS} ${t('sn')}` : ''), 1);
+  }
+  if (tur === 'carpma') return oyuncuMesaj(o, t('Çarptın!') + (o.drone.yaris.gecilen > 0 && !o.drone.yaris.bitti ? ` +${OYUN.CARPMA_CEZA} ${t('sn')}` : ''), 0.8);
   // Tek oyuncuda bitiş yazısı ekranda kalır; çok oyuncuda başkaları uçarken kısa gösterilir.
-  const kalsin = oyuncular.liste.length > 1 ? 4 : 1e6;
-  if (tur === 'sure') return oyuncuMesaj(o, `${t('SÜRE BİTTİ')}: ${t('Kapı')} ${b.gecilen}\n${t('Yeni tur için durdur, sonra ARM yap')}`, kalsin);
-  oyuncuMesaj(o, `${t('BİTTİ')}: ${b.sure.toFixed(1)} ${t('sn')}${b.rekor ? '  (' + t('En iyi süre!') + ')' : ''}\n${t('Yeni tur için durdur, sonra ARM yap')}`, kalsin);
+  const kalsin = oyuncular.liste.length > 1 ? 4 : 1e6, yeniTur = t('Yeni tur için durdur, sonra ARM yap');
+  const kapiSkoru = HARITALAR[pist.harita].skor === 'kapi';
+  const siralama = b.liste.map((v, i) => `${i + 1}. ${kapiSkoru ? `${v} ${t('kapı')}` : `${v.toFixed(1)} ${t('sn')}`}`).join('   ');
+  const sira = b.rekor ? t('En iyi süre!') : b.sira ? `${t('Sıra')}: ${b.sira}` : '';
+  if (kapiSkoru) return oyuncuMesaj(o, [`${t('SKOR')}: ${b.gecilen} ${t('kapı')}`, sira, siralama, yeniTur].filter(Boolean).join('\n'), kalsin);
+  if (tur === 'sure') return oyuncuMesaj(o, `${t('SÜRE BİTTİ')}: ${t('Kapı')} ${b.gecilen}\n${yeniTur}`, kalsin);
+  const ayrinti = b.bonus || b.ceza ? `(${t('süre')} ${b.sure.toFixed(1)}${b.bonus ? ` − ${b.bonus.toFixed(1)} ${t('bonus')}` : ''}${b.ceza ? ` + ${b.ceza.toFixed(1)} ${t('ceza')}` : ''})` : '';
+  oyuncuMesaj(o, [`${t('BİTTİ')}: ${b.sonuc.toFixed(1)} ${t('sn')}`, ayrinti, sira, siralama, yeniTur].filter(Boolean).join('\n'), kalsin);
 }});
 
 // --- Telefon bağlantıları ---
@@ -198,7 +209,8 @@ setInterval(() => {
     const {yaris: y, ucus} = o.drone;
     gonder(o, {tip: 'ekran', oyuncu: o.no, renk: o.renk.hex, renkAd: o.renk.ad, oyuncuSayisi: oyuncular.bagliSayisi,
                kilit: o.alici.kilit, harita: pist.harita, gecilen: y.gecilen, toplam: y.kapilar.length,
-               sure: y.sure, bitti: y.bitti, kalan: y.kalan, enIyi: pist.enIyi, carpma: ucus.carpma});
+               sure: y.sure, bitti: y.bitti, kalan: y.kalan, enIyi: pist.enIyi, carpma: ucus.carpma,
+               nitro: Math.round(ucus.nitro), nitroAktif: ucus.nitroAktif, hiz: Math.round(ucus.hiz * 10) / 10});
   }
 }, 100);
 
@@ -274,6 +286,14 @@ function dilYenile(){
   uyariYaz();
 }
 $('dilDugme').onclick = () => { dilSec(dilNe() === 'tr' ? 'en' : 'tr'); dilYenile(); };
+// Kamera: arkadan, FPV, yüksekten. C tuşu ya da düğme. Bölünmüş ekranda herkes kendi drone'unun gözünden görür.
+function kameraDegis(){
+  ayar.kamera = pist.kameraDegis(); ayarSakla();
+  mesaj(`${t('Kamera')}: ${t({takip: 'Arkadan', fpv: 'FPV', tepe: 'Yüksekten'}[ayar.kamera])}`, 1.5);
+}
+$('kameraBtn').onclick = kameraDegis;
+addEventListener('keydown', e => { if ((e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.metaKey && !e.altKey) kameraDegis(); });
+pist.ayarla({kamera: ayar.kamera});
 dilYenile();
 
 let mesajSonu = 0;
@@ -305,7 +325,7 @@ function kare(zaman){
   $('eslesDurum').textContent = n ? `${t('Bağlı telefon')}: ${n} / ${oyuncular.enCok}` : t(sunucuYazi === 'Eşleşme sunucusuna bağlı' ? 'Telefon bekleniyor' : sunucuYazi);
   $('sayi').textContent = `${t('Bağlı telefon')}: ${n} / ${oyuncular.enCok}`;
   $('haritaAdi').textContent = HARITALAR[pist.harita].ad[dilNe()];
-  $('eniyi').textContent = pist.enIyi === null ? '-' : `${pist.enIyi.toFixed(1)} ${t('sn')}`;
+  $('eniyi').textContent = pist.enIyi === null ? '-' : HARITALAR[pist.harita].skor === 'kapi' ? `${pist.enIyi} ${t('kapı')}` : `${pist.enIyi.toFixed(1)} ${t('sn')}`;
   $('kucuk').style.display = kartAcik ? 'none' : '';
   if (performance.now() > mesajSonu)
     $('mesaj').textContent = armli || liste.some(x => x.oyuncu.yaris.gecilen) ? '' : n ? t('Başlamak için telefondan ARM yap') : '';

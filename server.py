@@ -16,6 +16,8 @@ UYGULAMA = HERE / "app"
 MAKS_ACI = 30.0    # derece. Komut bunu asla gecmez.
 OLU_BOLGE = 3.0    # derece. Bundan kucuk egim 0 sayilir.
 YUMUSATMA = 0.10   # saniye. Buyurse daha sakin ama daha gecikmeli olur.
+EGRI = 1.0         # 1 = dogrusal. 1'den buyukse ortada yumusak, ucta sert (ustel): acemi icin.
+OLCEK = 1.0        # Egim bununla carpilir: rahat egim araligi kucuk olan biri 1'den buyuk yapar.
 
 # --- Adim 3 ayarlari ---
 # Iki asamali failsafe. Neden: kisa bir Wi-Fi takilmasi drone'u dusurmesin,
@@ -79,7 +81,7 @@ def olu_bolge(aci):
     if abs(aci) <= OLU_BOLGE:
         return 0.0
     oran = (abs(aci) - OLU_BOLGE) / (MAKS_ACI - OLU_BOLGE)
-    return math.copysign(oran * MAKS_ACI, aci)
+    return math.copysign(oran ** EGRI * MAKS_ACI, aci)
 
 
 class Eksen:
@@ -189,8 +191,8 @@ class Kumanda:
             self.uzun_sayisi += bosluk > 0.1
         self.son = simdi
         ham_pitch, ham_roll = egim_coz(b, g)
-        self.pitch = self.eksen_p.guncelle(ham_pitch, simdi)
-        self.roll = self.eksen_r.guncelle(ham_roll, simdi)
+        self.pitch = self.eksen_p.guncelle(ham_pitch * OLCEK, simdi)
+        self.roll = self.eksen_r.guncelle(ham_roll * OLCEK, simdi)
         self.gaz = max(0.0, min(100.0, gaz))
         yon = None if a is None else yon_coz(a, b)
         if yon is not None:

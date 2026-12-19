@@ -34,7 +34,8 @@ class PID {
 class DonenEksen {
   constructor() { this.sifirla(); }
 
-  sifirla() { this.aci = 0; this.hiz = 0; this.fark = 0; this.pid = new PID(); }
+  // etki: motorların gücü (1 = normal). Drone çeşitleri bununla hızlı ya da yavaş tepki verir.
+  sifirla() { this.aci = 0; this.hiz = 0; this.fark = 0; this.pid = new PID(); this.etki = this.etki ?? 1; }
 
   // hedef: istenen açı (derece). dt kadar ilerler (küçük adımlarla).
   adim(hedef, dt) {
@@ -44,7 +45,7 @@ class DonenEksen {
       const d = Math.max(-A.MAKS_DUZELTME, Math.min(A.MAKS_DUZELTME, this.pid.hesapla(hedef, this.aci, this.hiz, h)));
       // Bir motor +d, öteki -d: fark 2d'ye gecikmeyle yaklaşır.
       this.fark += (2 * d - this.fark) * (1 - Math.exp(-h / A.MOTOR_GECIKME));
-      this.hiz += (A.MOTOR_ETKI * this.fark - A.SURTUNME * this.hiz) * h;
+      this.hiz += (A.MOTOR_ETKI * this.etki * this.fark - A.SURTUNME * this.hiz) * h;
       this.aci += this.hiz * h;
     }
     return this.aci;

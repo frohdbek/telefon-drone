@@ -7,6 +7,8 @@ const KUMANDA_AYAR = {
   MAKS_ACI: 30,      // derece. Komut bunu asla geçmez.
   OLU_BOLGE: 3,      // derece. Bundan küçük eğim 0 sayılır.
   YUMUSATMA: 0.10,   // saniye. Büyürse daha sakin ama daha gecikmeli olur.
+  EGRI: 1,           // 1 = doğrusal. 1'den büyükse ortada yumuşak, uçta sert (üstel): acemi için.
+  OLCEK: 1,          // Eğim bununla çarpılır: rahat eğim aralığı küçük olan biri 1'den büyük yapar.
   // İki aşamalı failsafe. Neden: kısa bir takılma drone'u düşürmesin,
   // ama gerçek kopmada motorlar yine dursun.
   DUZLE: 0.3,        // saniye. Bu kadar veri gelmezse drone düz durur, gaz aynı kalır.
@@ -57,7 +59,8 @@ const sinirla = aci => Math.max(-KUMANDA_AYAR.MAKS_ACI, Math.min(KUMANDA_AYAR.MA
 function oluBolge(aci) {
   const {OLU_BOLGE, MAKS_ACI} = KUMANDA_AYAR;
   if (Math.abs(aci) <= OLU_BOLGE) return 0;
-  return Math.sign(aci) * (Math.abs(aci) - OLU_BOLGE) / (MAKS_ACI - OLU_BOLGE) * MAKS_ACI;
+  const oran = (Math.abs(aci) - OLU_BOLGE) / (MAKS_ACI - OLU_BOLGE);
+  return Math.sign(aci) * Math.pow(oran, KUMANDA_AYAR.EGRI) * MAKS_ACI;
 }
 
 // Tek eksenin (pitch veya roll) filtresi. Önceki değeri hatırlar.
@@ -161,8 +164,8 @@ class Kumanda {
     }
     this.son = simdi;
     const [hamPitch, hamRoll] = egimCoz(b, g);
-    this.pitch = this.eksenP.guncelle(hamPitch, simdi);
-    this.roll = this.eksenR.guncelle(hamRoll, simdi);
+    this.pitch = this.eksenP.guncelle(hamPitch * KUMANDA_AYAR.OLCEK, simdi);
+    this.roll = this.eksenR.guncelle(hamRoll * KUMANDA_AYAR.OLCEK, simdi);
     this.gaz = Math.max(0, Math.min(100, gaz));
     const yon = a === null ? null : yonCoz(a, b);
     if (yon !== null) {

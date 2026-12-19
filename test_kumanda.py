@@ -208,5 +208,26 @@ class DuzTutarakArm(unittest.TestCase):
         self.assertFalse(self.tut(f, 10)["arm"])
 
 
+class EgriVeOlcek(unittest.TestCase):
+    """test_kumanda.js ile ayni sayilar: iki surum ayni kalmali."""
+
+    def egimde(self, b, **ayar):
+        eski = (server.EGRI, server.OLCEK)
+        server.EGRI, server.OLCEK = ayar.get("EGRI", 1.0), ayar.get("OLCEK", 1.0)
+        try:
+            return Telefon().yolla(b=b)["pitch"]
+        finally:
+            server.EGRI, server.OLCEK = eski
+
+    def test_egri(self):
+        self.assertAlmostEqual(self.egimde(15), 13.33, delta=0.1)
+        self.assertAlmostEqual(self.egimde(15, EGRI=2.0), 5.93, delta=0.1)
+        self.assertAlmostEqual(self.egimde(45, EGRI=2.0), 30, delta=0.01)
+
+    def test_olcek(self):
+        self.assertAlmostEqual(self.egimde(20, OLCEK=1.5), 30, delta=0.01)
+        self.assertLessEqual(self.egimde(40, OLCEK=1.5), server.MAKS_ACI)
+
+
 if __name__ == "__main__":
     unittest.main()

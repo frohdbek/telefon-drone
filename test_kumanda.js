@@ -172,3 +172,19 @@ test('dış engel varken ARM olmaz, kalkınca olur', () => {
   engel = null;
   assert.ok(f.arm());
 });
+
+// Duyarlılık eğrisi ve ölçek (test_kumanda.py ile aynı sayılar).
+function egimde(b, ayar) {
+  const eski = {EGRI: A.EGRI, OLCEK: A.OLCEK};
+  Object.assign(A, ayar);
+  try { return new Telefon().yolla(1, {b}).pitch; } finally { Object.assign(A, eski); }
+}
+test('eğri: varsayılan doğrusal, EGRI=2 ortada yumuşak, uçta aynı', () => {
+  assert.ok(Math.abs(egimde(15, {}) - 13.33) < 0.1);
+  assert.ok(Math.abs(egimde(15, {EGRI: 2}) - 5.93) < 0.1);
+  assert.ok(Math.abs(egimde(45, {EGRI: 2}) - 30) < 0.01);      // uçta (sınırda) aynı
+});
+test('ölçek: OLCEK 1,5 iken 20° eğim 30° gibi çalışır (sınırı geçmez)', () => {
+  assert.ok(Math.abs(egimde(20, {OLCEK: 1.5}) - 30) < 0.01);
+  assert.ok(egimde(40, {OLCEK: 1.5}) <= A.MAKS_ACI);
+});

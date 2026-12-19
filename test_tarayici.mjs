@@ -60,11 +60,30 @@ await egim(40); await bekle(600); await egim(0); await bekle(2600);
 d = await durum();
 kontrol('eğip düz tutunca ARM oldu', d.kumanda.arm, d.kumanda.neden);
 
-// Gaz düğmesiyle %60, öne eğ: drone kalkıp ileri gitmeli.
+// 3-2-1: ARM'dan sonra drone 3 sn yerde bekler (motorlar açık ama kalkış yok).
+kontrol('ARM sonrası geri sayım başladı', d.geriSayim > 0, `kalan ${d.geriSayim}`);
 await js(`const g = document.getElementById('gaz'); g.value = 60; g.dispatchEvent(new Event('input')); true`);
-await egim(-20); await bekle(3000);
+await egim(-20); await bekle(1200);
+d = await durum();
+kontrol('geri sayımda drone yerde bekliyor', d.ucus.y === 0 && d.geriSayim > 0, `y=${d.ucus.y.toFixed(2)} sayım=${d.geriSayim.toFixed(1)}`);
+const ekranYazisi = await js(`document.getElementById('mesaj').textContent`);
+kontrol('ekranda sayı görünüyor', /^[123]$/.test(ekranYazisi), JSON.stringify(ekranYazisi));
+
+// Sayım bitince: gaz %60 + öne eğ, drone kalkıp ileri gitmeli.
+await bekle(5000);
 d = await durum();
 kontrol('gaz %60 + öne eğim: yükseldi ve ileri (-z) gitti', d.ucus.y > 1 && d.ucus.z < -2, `y=${d.ucus.y.toFixed(1)} z=${d.ucus.z.toFixed(1)}`);
+
+// Nitro: basılı tutunca hızlanmalı, enerji azalmalı.
+const hizOnce = await js(`pist.ucus.hiz`).catch(() => null);
+await js(`document.getElementById('nitro').dispatchEvent(new PointerEvent('pointerdown', {pointerId: 1})); true`).catch(() => {});
+await bekle(1000);
+d = await durum();
+kontrol('nitro basılıyken aktif ve enerji azalıyor', d.nitro && d.nitro.aktif && d.nitro.seviye < 100, JSON.stringify(d.nitro));
+await js(`document.getElementById('nitro').dispatchEvent(new PointerEvent('pointerup', {pointerId: 1})); true`);
+await bekle(300);
+d = await durum();
+kontrol('nitro bırakılınca kapandı', d.nitro && !d.nitro.aktif);
 
 // Telefonu sağa çevir (alpha azalır): drone sağa dönmeli.
 await egim(0, 0, 60); await bekle(1000);
@@ -88,6 +107,37 @@ kontrol('ARM düğmesi çalıştı', (await durum()).kumanda.arm);
 await js(`document.getElementById('arm').dispatchEvent(new PointerEvent('pointerdown')); true`);
 await bekle(200);
 kontrol('DURDUR düğmesi çalıştı', !(await durum()).kumanda.arm);
+
+// --- Ayarlar: duyarlılık profili, sihirbaz, grafik, drone seçimi ---
+await js(`document.getElementById('oyunAyar').click(); true`);
+await bekle(300);
+kontrol('ayarlar paneli açıldı', await js(`document.getElementById('ayarlar').classList.contains('acik')`));
+await js(`document.querySelector('[data-duyar=acemi]').click(); true`);
+let ka = await js(`JSON.stringify({maks: KUMANDA_AYAR.MAKS_ACI, olu: KUMANDA_AYAR.OLU_BOLGE, egri: KUMANDA_AYAR.EGRI, yum: KUMANDA_AYAR.YUMUSATMA})`).then(JSON.parse);
+kontrol('Acemi profili kumanda ayarlarını değiştirdi', ka.maks === 22 && ka.olu === 4 && ka.egri === 1.6 && Math.abs(ka.yum - 0.16) < 1e-9, JSON.stringify(ka));
+await js(`document.getElementById('maksAci').value = 25; document.getElementById('maksAci').dispatchEvent(new Event('input')); true`);
+kontrol('kaydırıcı açı sınırını değiştirdi, profil "özel" oldu', await js(`KUMANDA_AYAR.MAKS_ACI === 25 && durum().ayar.duyar === 'ozel'`));
+// Canlı grafik: birkaç kare çizildi mi (kanvasta boş olmayan piksel var mı)?
+await egim(-10); await bekle(800);
+kontrol('canlı grafik çiziliyor', await js(`(() => { const c = document.getElementById('grafik'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return true; return false; })()`));
+// Sihirbaz: dört yönde 3 sn.
+await js(`document.getElementById('sihirbaz').click(); true`);
+await egim(-20, 0); await bekle(3100); await egim(20, 0); await bekle(3050);
+await egim(0, 20); await bekle(3050); await egim(0, -20); await bekle(3100); await egim(0, 0);
+await bekle(300);
+const er = await js(`JSON.stringify({erim: durum().ayar.erim, olcek: KUMANDA_AYAR.OLCEK, maks: KUMANDA_AYAR.MAKS_ACI})`).then(JSON.parse);
+kontrol('sihirbaz rahat eğimi ~20° buldu ve ölçeği ayarladı', er.erim > 18 && er.erim < 22 && Math.abs(er.olcek - er.maks / er.erim) < 1e-6, JSON.stringify(er));
+// Oyun ayarları, drone seçimi.
+await js(`document.getElementById('geriSayim').click(); true`);
+kontrol('"3-2-1" kapatılabiliyor', await js(`durum().ayar.geriSayim === false`));
+await js(`document.querySelector('#droneAyar input[value=kargo]').click(); true`);
+kontrol('Kargo drone seçildi', await js(`durum().profil === 'kargo' && durum().ayar.profil === 'kargo'`));
+await js(`document.querySelector('#droneAyar .renkTopu.kilitli').click(); true`);
+kontrol('kilitli renk seçilemiyor, yazı çıktı', await js(`durum().ayar.renk === 'beyaz' && /★/.test(document.querySelector('#droneAyar .yildizYazi').textContent)`));
+await js(`document.querySelector('[data-kamera=tepe]').click(); true`);
+kontrol('kamera modu yüksekten oldu', await js(`pistNesnesi().kamera === 'tepe'`));
+await js(`document.getElementById('ayarKapat').click(); document.getElementById('kameraDugme').click(); true`);
+kontrol('kamera düğmesi modu döndürdü (yüksekten → arkadan)', await js(`pistNesnesi().kamera === 'takip'`));
 
 // Görüntü al.
 const r = await cdp('Page.captureScreenshot', {format: 'png'});

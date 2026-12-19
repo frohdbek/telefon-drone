@@ -96,6 +96,39 @@ const SOZLUK = {
     'Screen is full: up to 4 phones can play. You will join automatically when someone leaves.',
   'Bağlantı telefonla bu bilgisayar arasında doğrudan kurulur. Eşleşme sunucusu (PeerJS) yalnızca ilk tanışmada aracılık eder; eğim verisi ondan geçmez.':
     'The connection runs directly between the phone and this computer. The pairing server (PeerJS) only helps them find each other; tilt data does not pass through it.',
+  // --- Eğlence katmanı: oyun ---
+  'BAŞLA!': 'GO!', 'TURBO! Nitro doldu': 'TURBO! Nitro refilled', 'Tam ortadan!': 'Dead center!',
+  'kapı': 'gates', 'SKOR': 'SCORE', 'süre': 'time', 'bonus': 'bonus', 'ceza': 'penalty', 'Sıra': 'Rank',
+  'Yeni renk açıldı': 'New color unlocked', 'Kamera': 'Camera', 'Arkadan': 'Behind', 'FPV': 'FPV', 'Yüksekten': 'High',
+  'Nitro: basılı tut': 'Nitro: hold', 'Kamera görünümü': 'Camera view', 'Kamera görünümü (C)': 'Camera view (C)',
+  'Kamera: Arkadan': 'Camera: Behind', 'Kamera: FPV': 'Camera: FPV', 'Kamera: Yüksekten': 'Camera: High',
+  // --- Ayarlar: duyarlılık ---
+  'Drone': 'Drone', 'Oyun': 'Game', 'Duyarlılık profili': 'Sensitivity profile',
+  'Acemi': 'Beginner', 'Normal': 'Normal', 'Usta': 'Expert', 'Kapalı': 'Off', 'Güçlü': 'Strong',
+  'Acemi: yumuşak ve geniş ölü bölge, orta eğimde sakin. Usta: hızlı ve keskin.':
+    'Beginner: gentle, wide dead zone, calm at mid tilt. Expert: fast and sharp.',
+  'Açı sınırı': 'Angle limit', 'Yumuşatma': 'Smoothing', 'Eğri': 'Curve', 'Doğrusal': 'Linear', 'Üstel': 'Exponential',
+  'Üstel: ortada yumuşak, uçta sert.': 'Exponential: soft near the middle, sharp at the edge.',
+  'Eğim aralığı sihirbazı': 'Tilt range wizard',
+  'Öne, arkaya, sağa, sola sırayla rahatça eğebildiğin kadar eğ ve tut. Küçük hareket yapan biri de drone\'u tam sürebilsin.':
+    'Tilt forward, back, right, left as far as is comfortable and hold. Even small movements can then fly the drone fully.',
+  'Ölç': 'Measure', 'Rahat eğim': 'Comfortable tilt', 'ölçek': 'scale', 'Ölçülmedi': 'Not measured',
+  'Öne eğ': 'Tilt forward', 'Arkaya eğ': 'Tilt back', 'Sağa eğ': 'Tilt right', 'Sola eğ': 'Tilt left',
+  'Bazı yönlerde yeterince eğmedin (en az 8°), yeniden dene': 'You did not tilt enough in some directions (at least 8°), try again',
+  'Canlı sensör grafiği': 'Live sensor graph', 'Eğim grafiği': 'Tilt graph',
+  'Gri: ham eğim. Renkli: kumandaya giden (ölü bölge, yumuşatma, eğri uygulanmış). Turuncu pitch, mavi roll.':
+    'Gray: raw tilt. Colored: sent to the controller (dead zone, smoothing and curve applied). Orange pitch, blue roll.',
+  'El hareketini öğren': 'Learn the hand flick', 'Öğren': 'Learn',
+  'Eli hızlıca yukarı çekmeyi 3 kez yap. Eşik senin hızına göre ayarlanır. (Önce Başlat\'a bas.)':
+    'Flick your hand up quickly 3 times. The threshold adapts to your speed. (Press Start first.)',
+  'Eli hızlıca çek': 'Flick your hand', 'Eşik': 'Threshold', 'Varsayılan eşik': 'Default threshold', 'Önce Başlat\'a bas': 'Press Start first',
+  // --- Ayarlar: oyun ---
+  '3-2-1 başlangıç': '3-2-1 start', 'Hayalet drone (en iyi turun)': 'Ghost drone (your best lap)', 'Işıklı iz': 'Light trail',
+  'Gerçek itki (zor)': 'Real thrust (hard)',
+  'Gerçek itkide gaz hız değil güçtür: %50 havada asılı tutar, fazlası hızlandırarak çıkarır.':
+    'With real thrust, throttle is power, not speed: 50% hovers, more accelerates upward.',
+  'Rüzgâr': 'Wind', 'Yalnızca rüzgârlı haritalarda (Kanyon, Çay tarlası) etkili.': 'Only affects windy maps (Canyon, Tea fields).',
+  'Kilitli: açmak için': 'Locked: needs', 'gerekli': 'to unlock', 'Sıradaki renk': 'Next color',
   'Bu sayfa localhost ile açıldı: telefon QR\'daki adrese ulaşamaz. Bilgisayarda https://<bilgisayarın IP>:8443/app/ekran.html adresini aç.':
     'This page was opened via localhost: the phone cannot reach the QR address. Open https://<computer IP>:8443/app/ekran.html on the computer.',
 };

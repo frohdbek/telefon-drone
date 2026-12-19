@@ -60,7 +60,8 @@ class Alici {
     // Failsafe motoru kestiyse, telefon bir kez "kapalı" demeden yeniden açılmaz:
     // bağlantı geri gelince drone kendiliğinden kalkmasın.
     if (!d.arm) this.kilit = false;
-    this.k = {pitch: d.pitch, roll: d.roll, gaz: d.gaz, yaw: d.yaw, arm: d.arm && !this.kilit,
+    // nitro: telefondaki düğme basılı mı (isteğe bağlı alan; eski telefonlarda yok).
+    this.k = {pitch: d.pitch, roll: d.roll, gaz: d.gaz, yaw: d.yaw, arm: d.arm && !this.kilit, nitro: d.nitro === true,
               neden: this.kilit && d.arm ? 'Bağlantı koptuğu için motorlar kesildi' : String(d.neden || '')};
     this.son = simdi;
     return true;
@@ -77,7 +78,7 @@ class Alici {
       this.k = {...KAPALI_KOMUT, neden: 'Telefondan veri kesildi (failsafe)'};
     }
     if (this.k.arm && bosluk > ESLES.DUZLE)
-      return {...this.k, pitch: 0, roll: 0, yaw: 0, neden: 'Sinyal yok, düz tutuluyor'};
+      return {...this.k, pitch: 0, roll: 0, yaw: 0, nitro: false, neden: 'Sinyal yok, düz tutuluyor'};
     if (!this.k.arm) {
       const neden = bosluk > ESLES.KES && !this.kilit ? 'Telefon bağlı değil' : this.k.neden;
       return {...KAPALI_KOMUT, neden};
