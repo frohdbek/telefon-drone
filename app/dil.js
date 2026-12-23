@@ -185,6 +185,11 @@ const SOZLUK = {
   'Eli hızlıca çek': 'Flick your hand', 'Eşik': 'Threshold', 'Varsayılan eşik': 'Default threshold', 'Önce UÇ\'a bas': 'Press FLY first',
   // --- Ayarlar: oyun ---
   '3-2-1 başlangıç': '3-2-1 start', 'Hayalet drone (en iyi turun)': 'Ghost drone (your best lap)', 'Işıklı iz': 'Light trail',
+  // --- Tank avı ve bodycam ---
+  'Bodycam': 'Bodycam', 'Hedef': 'Target', 'hedef': 'targets', 'Hedef sayısı': 'Targets', 'HEDEF': 'TARGET', 'KAPI': 'GATE',
+  'SİNYAL': 'SIGNAL', 'SİNYAL YOK': 'NO SIGNAL', 'HEDEF VURULDU': 'TARGET HIT', 'Tepeden isabet!': 'Hit from above!', 'Yeni drone hazır': 'New drone ready', 'Görev tamam': 'Mission complete',
+  'Turuncu işaretli tanka uç ve dal.\nTepeden vuruş süre kazandırır': 'Fly to the tank with the orange marker and dive.\nA hit from above saves time',
+  'Turuncu işaretli tanka uç ve dal': 'Fly to the tank with the orange marker and dive',
   'Uçuş modu': 'Flight mode', 'Kolay': 'Easy', 'Gerçekçi': 'Realistic',
   '<b>Gerçekçi mod</b> Gazı sağdaki çubukla verirsin, el hareketi gazı değiştirmez. Gaz burada güçtür: kesersen düşersin, düşüşü durdurmak için %50\'nin üstüne çıkman gerekir.':
     '<b>Realistic mode</b> You control throttle with the lever on the right; hand flicks do not change it. Throttle is power here: cut it and you fall, and stopping a fall takes more than 50%.',

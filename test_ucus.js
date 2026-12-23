@@ -1,7 +1,7 @@
 // Pist fiziği ve kapı sayacının testleri.  Çalıştır:  node test_ucus.js
 const test = require('node:test');
 const assert = require('node:assert');
-const {UCUS, OYUN, PROFILLER, HARITALAR, KAPILAR, KAPI_EN, Ucus, Yaris, Toplama, kapidanGecti, kapiSapma, yolUret, gunlukHarita} = require('./app/ucus.js');
+const {UCUS, OYUN, PROFILLER, HARITALAR, KAPILAR, KAPI_EN, Ucus, Yaris, Toplama, kapidanGecti, kapiSapma, hedefSapma, yolUret, gunlukHarita} = require('./app/ucus.js');
 const {DonenEksen} = require('./app/pid.js');
 
 const DT = 1 / 60;
@@ -83,7 +83,7 @@ function otomatikPilot(harita, sinir = 320, ucak = null) {
   return {u, y};
 }
 
-for (const [id, h] of Object.entries(HARITALAR)) {
+for (const [id, h] of Object.entries(HARITALAR)) if (!h.hedefli) {
   test(`otomatik pilot "${id}" haritasını çarpmadan bitirir`, () => {
     const {u, y} = otomatikPilot(h);
     // Hayatta kal haritasında süre bilerek yetmez (yavaş pilot): en az 8 kapı yeter.
@@ -97,7 +97,7 @@ test('haritalar: kapılar alanın içinde ve engellere değmiyor', () => {
   for (const [id, h] of Object.entries(HARITALAR)) for (const k of h.kapilar) {
     assert.ok(k.x > h.alan.xMin && k.x < h.alan.xMax && k.z > h.alan.zMin && k.z < h.alan.zMax, id);
     assert.ok(k.y + (k.boy ?? 2.8) / 2 < h.tavan, id + ' tavan');
-    for (const e of h.engeller)
+    for (const e of h.engeller) if (!(k.hedef && e.x === k.x && e.z === k.z))      // tankın kendi kutusu
       assert.ok(Math.abs(k.x - e.x) > e.en / 2 + 0.5 || Math.abs(k.z - e.z) > e.derin / 2 + 0.5 ||
                 k.y - (k.boy ?? 2.8) / 2 > e.y + e.boy || k.y + (k.boy ?? 2.8) / 2 < e.y, `${id} kapı engelin içinde`);
   }
@@ -254,4 +254,47 @@ test('yol üretici: aynı tohum aynı yol, kapılar arası mesafe istenen aralı
   const a = yolUret(3, 12, {aralik: 12}), b = yolUret(3, 12, {aralik: 12});
   assert.deepEqual(a, b);
   for (let i = 1; i < a.length; i++) assert.ok(Math.abs(Math.hypot(a[i].x - a[i - 1].x, a[i].z - a[i - 1].z) - 12) < 0.2);
+});
+
+// --- Tank görevi ---
+// Pilot: 9 m'de sıradaki tanka uçar, yaklaşınca dalar. Vuruştan sonra pist.js gibi yeni drone ile sürer.
+function tankPilotu(gercek = false) {
+  const h = HARITALAR.tank, u = new Ucus(h, 'tracker', {gercek}), y = new Yaris(h), sureler = [];
+  y.basladi = true;
+  const lim = (v, m) => Math.max(-m, Math.min(m, v));
+  for (let t = 0, bas = 0; t < 400 && !y.bitti; t += DT) {
+    const k = h.kapilar[y.gecilen], dx = k.x - u.x, dz = k.z - u.z, d = Math.hypot(dx, dz);
+    let fark = Math.atan2(dx, -dz) * 180 / Math.PI - u.yon; fark = ((fark + 180) % 360 + 360) % 360 - 180;
+    const b = u.yon * Math.PI / 180, vsag = u.vx * Math.cos(b) + u.vz * Math.sin(b), hedefY = d < 9 ? 1.3 : 9;
+    const once = {x: u.x, y: u.y, z: u.z}, vy = lim((hedefY - u.y) * 1.2, 3.5);
+    u.adim({arm: true, yaw: lim(fark * 2, 90), roll: lim(-vsag * 8, 20), pitch: Math.abs(fark) < 30 && u.y > 1 ? -20 : 0,
+            gaz: Math.max(0, Math.min(100, gercek ? 50 + (vy - u.vy) * 12 : 50 + vy * 12))}, DT);
+    const olay = y.adim(once, u, DT);
+    if (olay === 'kapi') { sureler.push(+(y.sure - bas).toFixed(1)); bas = y.sure; u.yeniDrone(0, h.kapilar[y.gecilen]); }
+  }
+  return {u, y, sureler};
+}
+for (const gercek of [false, true]) test(`tank avı süre bitmeden tamamlanabilir (${gercek ? 'gerçekçi' : 'kolay'})`, () => {
+  const {u, y, sureler} = tankPilotu(gercek);
+  assert.ok(y.bitti && !y.basarisiz, `${y.gecilen} hedef, kalan ${y.kalan}`);
+  assert.equal(u.carpma, 0, 'isabet çarpma sayıldı ya da yolda engele çarptı');
+  console.log(`  tank: ${y.sure.toFixed(1)} sn, kalan ${y.kalan.toFixed(1)}, hedefler ${sureler}, tepeden ${y.hassas}`);
+});
+test('hedef: yalnız değince vurulur, tepeden vuruş hassas sayılır', () => {
+  const k = {x: 0, y: 1.3, z: 0, en: 3.4, derin: 6.4, boy: 2.6, hedef: true};
+  assert.equal(hedefSapma(k, {x: 0, y: 5, z: 0}), null);
+  assert.equal(hedefSapma(k, {x: 0, y: 3.3, z: 1}), 0);
+  assert.equal(hedefSapma(k, {x: 2.4, y: 1, z: 0}), 1);
+  assert.equal(hedefSapma(k, {x: 6, y: 1, z: 0}), null);
+});
+test('hedefli görevde saat BAŞLA ile işler, süre dolunca biter; öbür haritalarda ilk kapı beklenir', () => {
+  const y = new Yaris(HARITALAR.tank), p = {x: 0, y: 6, z: 0};
+  y.adim(p, p, 1); assert.equal(y.sure, 0);
+  y.basladi = true; y.adim(p, p, 1); assert.equal(y.sure, 1); assert.equal(y.kalan, HARITALAR.tank.zaman.baslangic - 1);
+  assert.equal(y.adim(p, p, 100), 'sure'); assert.ok(y.basarisiz);
+});
+test('yeni drone sıradaki hedefe dönük, havada ve durgun başlar; nitro ve çarpma sayısı korunur', () => {
+  const u = new Ucus(HARITALAR.tank); Object.assign(u, {nitro: 30, carpma: 2, vx: 5});
+  u.yeniDrone(0, {x: 10, z: -10});
+  assert.equal(Math.round(u.yon), 45); assert.equal(u.hiz, 0); assert.equal(u.nitro, 30); assert.equal(u.carpma, 2); assert.ok(u.y > 3);
 });

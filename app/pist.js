@@ -7,12 +7,14 @@ import {birlestir, islemeKur} from './manzara.js';
 import {geceKur} from './manzara_gece.js'; import {kanyonKur} from './manzara_kanyon.js';
 import {sehirKur} from './manzara_sehir.js'; import {ormanKur} from './manzara_orman.js';
 import {salonKur} from './manzara_salon.js'; import {yarisKur} from './manzara_yaris.js';
-import {selaleKur} from './manzara_selale.js';
+import {selaleKur} from './manzara_selale.js'; import {poligonKur} from './manzara_poligon.js';
+import {hedefleriKur} from './tank.js'; import {bodycamKur} from './bodycam.js';
 
 // Haritaların ayrıntılı manzaraları (orta ve yüksek kalitede). Düşük kalitede hepsi yalın görünümde.
-const MANZARALAR = {selale: selaleKur, gece: geceKur, kanyon: kanyonKur, sehir: sehirKur, orman: ormanKur, kapali: salonKur,
+const MANZARALAR = {selale: selaleKur, tank: poligonKur, gece: geceKur, kanyon: kanyonKur, sehir: sehirKur, orman: ormanKur, kapali: salonKur,
                     egitim: yarisKur, yaris: yarisKur, zaman: yarisKur, hayatta: yarisKur, gunluk: yarisKur};
 
+const KAMERALAR = ['takip', 'fpv', 'bodycam', 'tepe'];
 const YER = 0.13;        // drone govdeCubuksinin yerden yüksekliği (m)
 // Renk körlüğüne uygun (Okabe-Ito) renkler. Sıradaki kapı ayrıca parlar ve ok onu gösterir:
 // bilgi yalnızca renge bağlı kalmasın.
@@ -37,7 +39,7 @@ export function bolmeDuzeni(n, en, boy, bosluk = 2) {
 }
 
 // kap: çizimin konacağı öğe.  olay(tur, bilgi): 'kapi', 'bitti', 'sure' (zaman doldu), 'carpma', 'yavas' (kalite düşürüldü),
-// 'anlatim' (belgesel altyazısı, bilgi.metin = {tr, en}).
+// 'yeniden' (tank görevi: sıradaki drone hazır), 'anlatim' (belgesel altyazısı, bilgi.metin = {tr, en}).
 // bilgi.oyuncu olayın hangi oyuncuya ait olduğunu söyler.
 // kalite: 'dusuk' zayıf cihaz için gölgesiz, düşük çözünürlüklü; 'orta' telefon; 'yuksek' bilgisayar
 // (daha çok ayrıntı, parlama ve güneş ışınları).
@@ -60,8 +62,9 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
   let kareNo = 0, agir = 0, agirSure = 0, kaliteElle = false;     // zayıf cihazda düşük kaliteye inme
   // Kameranın en/boy oranı ve görüş açısı. Dar alanda (dik telefon, yan yana bölme)
   // görüş açısını büyüt ki kapılar yine görünsün.
-  function oranAyarla(kam, en, boy){
-    const oran = en / Math.max(boy, 1), fov = oran < 1 ? 75 : 60, far = manzara ? 2200 : 400;
+  // genis: bodycam merceği. Görüntünün ortası büyütülerek bükülür, bu yüzden daha geniş açı gerekir.
+  function oranAyarla(kam, en, boy, genis = false){
+    const oran = en / Math.max(boy, 1), fov = genis ? (oran < 1 ? 104 : 84) : oran < 1 ? 75 : 60, far = manzara ? 2200 : 400;
     if (kam.aspect !== oran || kam.fov !== fov || kam.far !== far) { kam.aspect = oran; kam.fov = fov; kam.far = far; kam.updateProjectionMatrix(); }
   }
   function boyut(){
@@ -326,7 +329,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
   }
 
   // --- Harita: değiştirilince bu grup silinip yeniden kurulur ---
-  let grup = null, kapiMalzeme = [], topMeshler = [];
+  let grup = null, kapiMalzeme = [], topMeshler = [], hedefler = null, an = 0;     // an: pistin saati (sn)
   // yalnizGorsel: kalite değişti, yarış ve drone'lar olduğu yerden sürsün.
   function haritaKur(yalnizGorsel = false){
     const H = HARITALAR[haritaId];
@@ -415,8 +418,9 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
       grup.add(g);
       return g;
     });
-    // Kapılar
-    kapiMalzeme = H.kapilar.map(k => {
+    // Kapılar (hedefli görevde tanklar; işaretleri kapı malzemesi gibi boyanır)
+    hedefler = H.hedefli ? hedefleriKur(grup, H.kapilar, dusuk) : null;
+    kapiMalzeme = hedefler ? hedefler.isaretler : H.kapilar.map(k => {
       const g = new THREE.Group(), malzeme = new THREE.MeshStandardMaterial();
       g.position.set(k.x, 0, k.z);
       g.rotation.y = -k.yon * RAD;
@@ -522,7 +526,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
   // --- Ağaç ve bina görünümü ---
   // Yalın görünümde çok sayıda olan engeller tür tür tek seferde çizilir: Kara Orman'da 550 ağaç var,
   // her biri ayrı çizilse zayıf cihaz (bu görünüm zaten onun için) yetişemezdi.
-  const TOPLU = {agac: 0, duvar: 0x46543f, tas: 0x6d7468, kutuk: 0x5a4330, kemer: 0x59604f, geyik: 0x8a5a34};
+  const TOPLU = {tank: null, yikik: 0x9a9384, beton: 0x85837a, konteyner: 0x6b4436, agac: 0, duvar: 0x46543f, tas: 0x6d7468, kutuk: 0x5a4330, kemer: 0x59604f, geyik: 0x8a5a34};
   function topluCiz(H){
     const m4 = new THREE.Matrix4();
     const ekle = (geo, renk, liste, yer) => {
@@ -533,7 +537,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     };
     for (const tur in TOPLU) {
       const l = H.engeller.filter(e => e.gorsel === tur);
-      if (!l.length) continue;
+      if (!l.length || TOPLU[tur] === null) continue;          // tankları tank.js çizer
       if (tur !== 'agac') { ekle(new THREE.BoxGeometry(1, 1, 1), TOPLU[tur], l, e => m4.makeScale(e.en, e.boy, e.derin).setPosition(e.x, e.y + e.boy / 2, e.z)); continue; }
       // Çarpışma kutusu dar: yapraklar da en fazla 0,9 yarıçapta, görünen şey çarptığın şeydir. Uzun ağaçta taç yukarıdadır.
       const yer = e => m4.makeScale(1, e.boy > 12 ? 2.4 : 1, 1).setPosition(e.x, 0, e.z);
@@ -614,6 +618,10 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
       if (siradaki) m.emissive.set(0x6b4a00); else m.emissive.copy(m.color).multiplyScalar(T.yildiz ? 0.4 : 0);
       m.emissiveIntensity = T.kapiIsik * (manzara ? 2.2 : 1);    // ton eşlemesi parlaklığı kısar
       manzara?.kapi?.(i, m, siradaki);                          // manzara kendi neonunu kullanabilir
+      if (hedefler) {                       // tank: vuran oyuncu(lar)dan en erken vuruşa göre yanar
+        const t = Math.min(...(kimin ? [kimin] : oyuncular).map(o => o.vurus[i] ?? Infinity));
+        hedefler.guncelle(i, t < Infinity, an - t, siradaki, an);
+      }
     });
   }
 
@@ -623,12 +631,13 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     o.ucus.sifirla();
     o.yaris.sifirla();
     o.toplama.sifirla();
-    o.ucus.x = oyuncular.length === 1 && yalniz ? 0 : BASLANGIC_X[o.yer ?? oyuncular.indexOf(o)] ?? 0;
+    o.kalkisX = o.ucus.x = oyuncular.length === 1 && yalniz ? 0 : BASLANGIC_X[o.yer ?? oyuncular.indexOf(o)] ?? 0;
     o.kameraYon = 0;
     o.sonCarpma = 0;
     o.geriSayim = 0; o.sonGeri = -1; o.armOnce = false;     // geri sayım ARM'ın ilk karesinde başlar
     o.tSure = 0; o.kayit = []; o.kayitT = 0; o.anlatimNo = 0;
     o.iz.nokta.length = 0;
+    o.vurus = []; o.patlama = null; o.sarsinti = 0;         // vurus[i]: i. hedefin vurulduğu an
     o.drone.visible = true;
     o.drone.position.set(o.ucus.x, YER, 0);
     kapilariBoya();
@@ -655,7 +664,8 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
   function kapiOlayi(o, tur){
     kapilariBoya();
     const son = tur === 'kapi' ? {} : turBitti(o, tur);
-    if (tur === 'kapi') efekt(o.yaris.sonHassas ? 'hassas' : 'kapi');
+    if (aktif().hedefli && tur !== 'sure') efekt('patlama', Math.hypot(kamera.position.x - o.ucus.x, kamera.position.z - o.ucus.z));
+    else if (tur === 'kapi') efekt(o.yaris.sonHassas ? 'hassas' : 'kapi');
     else efekt(tur === 'bitti' ? 'bitti' : 'sure');
     olay(tur, {gecilen: o.yaris.gecilen, sure: o.yaris.sure, sonuc: o.yaris.sonuc, rekor: !!son.rekor, sira: son.sira || 0,
                skor: son.skor ?? null, liste: liste.slice(), kalan: o.yaris.kalan, oyuncu: o,
@@ -695,7 +705,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     const kalin = ctx.createBiquadFilter(), suKazanc = ctx.createGain();
     kalin.type = 'lowpass'; kalin.frequency.value = 500; suKazanc.gain.value = 0;
     kaynak.connect(kalin).connect(suKazanc).connect(ctx.destination);
-    ses = {ctx, kazanc, osc, nitroKazanc, bant, kalin, suKazanc, kus: 0};
+    ses = {ctx, gurultu, kazanc, osc, nitroKazanc, bant, kalin, suKazanc, kus: 0};
   }
   // Tek bir ses: frekans (Hz) glide ile değişebilir.
   function bip(f1, f2, sure, tip = 'sine', yuksek = 0.12, gecikme = 0){
@@ -707,6 +717,15 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     g.gain.setValueAtTime(yuksek, t); g.gain.exponentialRampToValueAtTime(0.001, t + sure);
     o.connect(g).connect(ses.ctx.destination); o.start(t); o.stop(t + sure + 0.05);
   }
+  // Filtreli gürültü: patlama gövdesi ve kopan görüntünün hışırtısı.
+  function gurle(f1, f2, sure, guc, gecikme = 0, tip = 'lowpass'){
+    if (!ses) return;
+    const t = ses.ctx.currentTime + gecikme, k = ses.ctx.createBufferSource(), f = ses.ctx.createBiquadFilter(), g = ses.ctx.createGain();
+    k.buffer = ses.gurultu; k.loop = true; f.type = tip;
+    f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + sure);
+    g.gain.setValueAtTime(guc, t); g.gain.exponentialRampToValueAtTime(0.001, t + sure);
+    k.connect(f).connect(g).connect(ses.ctx.destination); k.start(t); k.stop(t + sure + 0.05);
+  }
   function efekt(ad, n = 0){
     switch (ad) {
       case 'geri': n > 0 ? bip(520, 520, 0.14, 'square', 0.08) : (bip(880, 880, 0.5, 'square', 0.1), bip(1320, 1320, 0.5, 'sine', 0.08)); break;
@@ -716,6 +735,8 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
       case 'zaman': bip(1000, 1000, 0.12, 'triangle', 0.12); bip(1500, 1500, 0.25, 'triangle', 0.12, 0.1); break;
       case 'bitti': [523, 659, 784, 1047].forEach((f, i) => bip(f, f, 0.3, 'triangle', 0.13, i * 0.12)); break;
       case 'sure': bip(300, 90, 0.7, 'sawtooth', 0.12); break;
+      case 'patlama': gurle(2600, 60, 1.6, 0.5); bip(90, 28, 0.9, 'sine', 0.4); if (kameraMod() === 'bodycam') gurle(3200, 2600, 0.9, 0.09, 0.15, 'highpass'); break;
+      case 'yeniden': bip(740, 740, 0.09, 'square', 0.05); bip(980, 980, 0.14, 'square', 0.05, 0.12); break;
       case 'carpma': bip(140, 40, 0.25, 'square', 0.15); break;
     }
   }
@@ -750,6 +771,25 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
 
   // Bir oyuncunun fiziği ve çizimi.
   const aktif = () => HARITALAR[haritaId];
+  // Tank görevinin kendi varsayılan kamerası var; orada yapılan seçim öbür haritaların ayarını bozmaz.
+  let kameraGorev = null;
+  const kameraMod = () => aktif().kamera ? kameraGorev ?? aktif().kamera : oyun.kamera;
+  function kameraSec(mod){
+    if (!KAMERALAR.includes(mod)) return;
+    if (aktif().kamera) kameraGorev = mod; else oyun.kamera = mod;
+  }
+  // Vuruştan sonra: patlama ve kopan görüntü, sonra yeni drone havada bekler, sonra serbest. Saat durur.
+  function patlamaAdim(o, gecen){
+    const once = o.patlama;
+    o.patlama += gecen;
+    if (o.yaris.bitti) return;                 // son hedef: kamera enkazın çevresinde döner
+    if (once < OYUN.PATLAMA && o.patlama >= OYUN.PATLAMA) {
+      o.ucus.yeniDrone(o.kalkisX, aktif().kapilar[o.yaris.gecilen]);
+      o.kameraYon = o.ucus.yon; o.iz.nokta.length = 0;
+      efekt('yeniden'); olay('yeniden', {oyuncu: o, gecilen: o.yaris.gecilen});
+    }
+    if (o.patlama >= OYUN.YENIDEN) o.patlama = null;
+  }
   const GERI_SAYIM = 3;                        // sn
   function oyuncuAdim(o, k, gecen){
     const {ucus, yaris} = o;
@@ -767,18 +807,25 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
       const n = Math.ceil(o.geriSayim);        // 3, 2, 1, sonra 0 (BAŞLA)
       if (n !== o.sonGeri) { o.sonGeri = n; efekt('geri', n); olay('geri', {n, oyuncu: o}); }
     }
-    const bekliyor = o.geriSayim > 0 || !!o.bekle && k.arm;
+    const donuk = o.patlama !== null;          // vuruş sonrası: fizik ve saat durur
+    if (donuk) patlamaAdim(o, gecen);
+    const bekliyor = donuk || o.geriSayim > 0 || !!o.bekle && k.arm;
+    if (aktif().hedefli && k.arm && !bekliyor) yaris.basladi = true;
     const kf = bekliyor ? {...k, arm: false, nitro: false} : k;   // fizik için: bekleyen drone yerde durur
 
     // Yavaş cihazda da fizik aynı çıksın diye uzun kareyi küçük adımlara böl.
     const n = Math.ceil(gecen / 0.02), dt = gecen / n;
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < n && o.patlama === null && !donuk; i++) {
       const once = {x: ucus.x, y: ucus.y + YER, z: ucus.z};
       ucus.adim(kf, dt);
       const simdi = {x: ucus.x, y: ucus.y + YER, z: ucus.z};
-      const tur = bekliyor ? null : yaris.adim(once, simdi, dt);
+      const tur = bekliyor || !k.arm && aktif().hedefli ? null : yaris.adim(once, simdi, dt);
+      if (aktif().hedefli && (tur === 'kapi' || tur === 'bitti')) {
+        o.vurus[yaris.gecilen - 1] = an + OYUN.KOPMA * 0.6; o.patlama = 0;      // alev, ikinci kamera açılırken büyüsün
+         o.sonCarpma = ucus.carpma;      // isabet çarpma cezası değildir
+      }
       // Her fizik adımında çarpmaya bak: cezası yarışın saatini değil sonucu etkiler.
-      if (ucus.carpma > o.sonCarpma) { o.sonCarpma = ucus.carpma; yaris.cezaEkle(); carpmaSesi(); olay('carpma', {oyuncu: o}); }
+      if (ucus.carpma > o.sonCarpma) { o.sonCarpma = ucus.carpma; o.sarsinti = 1; yaris.cezaEkle(); carpmaSesi(); olay('carpma', {oyuncu: o}); }
       if (tur) kapiOlayi(o, tur);
       // Halkalar: turbo nitroyu doldurur, zaman halkası süre verir (süre başlamadan sayılmaz).
       if (!bekliyor && k.arm && !yaris.bitti)
@@ -801,16 +848,17 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
         o.kayitT += HAYALET_ARALIK;
       }
     }
-    hayaletGuncelle(o, k.arm && !bekliyor && !yaris.bitti);
+    hayaletGuncelle(o, !aktif().hedefli && k.arm && !bekliyor && !yaris.bitti);
     yerGolgeGuncelle(o);
     izGuncelle(o, gecen, k.arm && !bekliyor && (ucus.hiz > 1.5 || ucus.nitroAktif), ucus.nitroAktif);
 
     o.drone.position.set(ucus.x, ucus.y + YER, ucus.z);
     o.drone.rotation.set(ucus.pitch * RAD, -ucus.yon * RAD, -ucus.roll * RAD);
+    if (o.patlama !== null && (o.patlama < OYUN.PATLAMA || yaris.bitti)) { o.drone.position.y = -50; o.yerGolge.visible = false; }     // drone patladı
     for (const [pal] of o.pervaneler) pal.disk.visible = k.arm;
     for (const [pal, yonu] of o.pervaneler) if (k.arm) pal.rotation.y += yonu * (12 + k.gaz * 0.4) * gecen;
     const sirada = HARITALAR[haritaId].kapilar[yaris.gecilen];
-    o.ok.visible = !!sirada;
+    o.ok.visible = !!sirada && !(o.patlama !== null && o.patlama < OYUN.PATLAMA);
     if (sirada) {
       o.ok.position.set(ucus.x, ucus.y + 1.1, ucus.z);
       o.ok.lookAt(sirada.x, sirada.y, sirada.z);
@@ -830,10 +878,33 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
   // Kamera modları (oyun.kamera): 'takip' arkadan, 'fpv' drone'un gözünden (gövdesi gizlenir,
   // gerçek FPV gibi eğimle birlikte yatar), 'tepe' yüksekten bakan geniş görünüm.
   function kameraTek(o, gecen, kamera){
-    const H = HARITALAR[haritaId], {ucus} = o, mod = oyun.kamera;
+    const H = HARITALAR[haritaId], {ucus} = o, mod = kameraMod();
     o.kameraYon += (ucus.yon - o.kameraYon) * (1 - Math.exp(-gecen / 0.25));
-    o.drone.visible = mod !== 'fpv';
+    o.drone.visible = mod !== 'fpv' && mod !== 'bodycam';
     manzara?.bakan?.(o.drone, ucus);
+    if (H.hedefli && o.yaris.bitti && !o.yaris.basarisiz && o.patlama !== null) {       // son tank: çevresinde ağır ağır dön
+      const h = H.kapilar[H.kapilar.length - 1], a = 0.6 + (sakin ? 0 : o.patlama * 0.16);
+      kamera.position.set(h.x + Math.sin(a) * 15, 5.5, h.z + Math.cos(a) * 15); kamera.up.set(0, 1, 0); kamera.lookAt(h.x, 2.6, h.z);
+      return;
+    }
+    if (H.hedefli && o.patlama !== null && o.patlama > OYUN.KOPMA && o.patlama < OYUN.PATLAMA) {       // ikinci kamera: geldiği yönden tanka bakar
+      const h = H.kapilar[o.yaris.gecilen - 1], u = 13.5 - (sakin ? 0 : o.patlama * 0.8), sa = Math.sin((ucus.yon - 24) * RAD), ca = Math.cos((ucus.yon - 24) * RAD);
+      kamera.position.set(h.x - sa * u, 5.2, h.z + ca * u); kamera.up.set(0, 1, 0); kamera.lookAt(h.x, 3.4, h.z);
+      const g = sakin ? 0 : 0.03 * Math.exp(-(o.patlama - OYUN.KOPMA) * 3);            // patlama sarsıntısı
+      kamera.rotateX(g * Math.sin(an * 80)); kamera.rotateZ(g * Math.sin(an * 61));
+      return;
+    }
+    if (mod === 'bodycam') {
+      // Mercek 8° yukarı bakar (gerçek FPV drone'larda da öyle takılır): öne yatınca ufuk kaybolmasın. Motor titreşimi hızla artar.
+      kamera.position.set(...salondaTut(H, [ucus.x, ucus.y + YER + 0.08, ucus.z]));
+      kamera.up.set(0, 1, 0);
+      kamera.quaternion.setFromEuler(new THREE.Euler(ucus.pitch * RAD, -ucus.yon * RAD, -ucus.roll * RAD, 'YXZ'));
+      kamera.rotateX(8 * RAD);
+      o.sarsinti = Math.max(0, o.sarsinti - gecen * 2.2);
+      const g = sakin ? 0 : (ucus.y > 0.05 ? 0.0022 + Math.min(ucus.hiz, 14) * 0.00045 : 0) + (ucus.nitroAktif ? 0.004 : 0) + o.sarsinti * 0.06;
+      kamera.rotateX(g * (Math.sin(an * 91) + Math.sin(an * 57 + 1))); kamera.rotateY(g * Math.sin(an * 73 + 2)); kamera.rotateZ(g * Math.sin(an * 49));
+      return;
+    }
     if (mod === 'fpv') {
       // Kamera drone'la aynı yöne bakar (drone da -Z'ye bakar): gövdenin dönüşünü olduğu gibi al.
       kamera.position.set(...salondaTut(H, [ucus.x, ucus.y + YER + 0.08, ucus.z]));
@@ -926,11 +997,28 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     return false;
   }
 
+  // Bodycam görüntüsü yalnız tek drone'da (bölünmüş ekranda düz FPV). Parazit uzaklıkla artar, vuruşta görüntü kopar.
+  const bodycam = bodycamKur(cizici);
+  let bodycamHazir = 0, parazit = 0;
+  const bodycamda = () => oyuncular.length === 1 && kameraMod() === 'bodycam' && tanitimT === null &&
+    !(aktif().hedefli && oyuncular[0].yaris.bitti && !oyuncular[0].yaris.basarisiz);
+  function bodycamCiz(gecen){
+    const acik = bodycamda();
+    if (!acik && bodycamHazir > 1) return;
+    bodycamHazir++;                            // ilk iki karede kapalıyken de çiz: gölgelendirici uçarken derlenmesin
+    const o = oyuncular[0], p = o?.patlama ?? null;
+    parazit = !o ? 0 : 0.04 + Math.min(0.2, Math.max(0, Math.hypot(o.ucus.x, o.ucus.z) - 50) / 600) +
+      (Math.sin(an * 1.7) * Math.sin(an * 0.61 + 2) > 0.72 ? 0.18 : 0) + (o.sarsinti || 0) * 0.35;
+    if (p !== null) parazit = p < OYUN.KOPMA ? Math.min(1, 0.6 + p * 5) : p < OYUN.PATLAMA ? Math.max(0.1, 0.8 - (p - OYUN.KOPMA) * 5) : Math.max(parazit, 1 - (p - OYUN.PATLAMA) * 2.5);
+    bodycam.ciz(gecen, sakin ? Math.min(parazit, p !== null && p < OYUN.KOPMA ? 0.8 : 0.1) : parazit, acik);
+  }
+
   // liste: [{oyuncu, k}, ...]. k: drone komutu {arm, pitch, roll, gaz, yaw}.
   // gecen: son kareden beri geçen süre (sn).
   function kareCoklu(liste, gecen){
     netlikAyarla(gecen, liste.some(i => i.k?.arm));
     gecen = Math.min(Math.max(gecen, 0), 0.25);
+    an += gecen;
     for (const {oyuncu, k} of liste) oyuncuAdim(oyuncu, k, gecen);
     kapilariBoya();
     if (manzara) manzara.guncelle(gecen);
@@ -966,9 +1054,10 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     else if (oyuncular.length === 1) kameraTek(oyuncular[0], gecen, kamera);
     else if (oyuncular.length > 1) kameraCoklu(gecen, kamera);
     else kameraVitrin(kamera);
-    oranAyarla(kamera, ekranEn, ekranBoy);
+    oranAyarla(kamera, ekranEn, ekranBoy, bodycamda());
     if (isleme) isleme.ciz(sahne, kamera, manzara);
     else cizici.render(sahne, kamera);
+    bodycamCiz(gecen);
   }
 
   // Her oyuncu kendi bölmesinde, kendi drone'unun arkasından görür. Kapılar o oyuncuya
@@ -1047,20 +1136,26 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     get ucus() { return oyuncular[0]?.ucus; }, get yaris() { return oyuncular[0]?.yaris; }, get enIyi() { return enIyi; },
     get liste() { return liste.slice(); }, get hayalet() { return !!hayalet; },
     get geriSayim() { return oyuncular[0]?.geriSayim ?? 0; },
-    get kamera() { return oyun.kamera; },
-    // Oyun ayarları: {geriSayim, hayalet, ruzgar (0-2), gercek, kamera ('takip'|'fpv'|'tepe'), iz}.
+    get kamera() { return kameraMod(); }, kameraSec,
+    // Bodycam yazıları (kroki.js osdYaz): sıradaki hedefin uzaklığı ve burnun ona göre açısı. Bodycam kapalıysa null.
+    get osd() {
+      if (!bodycamda()) return null;
+      const {ucus, yaris, patlama} = oyuncular[0], h = yaris.bitti ? null : aktif().kapilar[yaris.gecilen];
+      return {koptu: patlama !== null && patlama < OYUN.KOPMA, izleme: patlama !== null && patlama < OYUN.PATLAMA, parazit, sure: an, hedefli: !!aktif().hedefli, uzak: h ? Math.hypot(h.x - ucus.x, h.y - ucus.y, h.z - ucus.z) : null,
+              aci: h ? ((Math.atan2(h.x - ucus.x, -(h.z - ucus.z)) / RAD - ucus.yon + 540) % 360 + 360) % 360 - 180 : 0};
+    },
+    // Oyun ayarları: {geriSayim, hayalet, ruzgar (0-2), gercek, kamera ('takip'|'fpv'|'bodycam'|'tepe'), iz}.
     // Fizik ayarları (rüzgâr, gerçek itki) bir sonraki turda geçerli olsun diye yalnızca motor kapalıyken uygulanır.
     ayarla(yeni) {
       Object.assign(oyun, Object.fromEntries(Object.entries(yeni).filter(([k, v]) => k in oyun && v !== undefined)));
-      if (!['takip', 'fpv', 'tepe'].includes(oyun.kamera)) oyun.kamera = 'takip';
+      if (!KAMERALAR.includes(oyun.kamera)) oyun.kamera = 'takip';
       for (const o of oyuncular) { o.ucus.gercek = !!oyun.gercek; o.ucus.ruzgarKat = oyun.ruzgar; }
     },
     // Drone çeşidi ve rengi (tek oyuncuda 0. oyuncu). Yalnızca motorlar kapalıyken.
     droneDegis(secim, o = oyuncular[0]) { if (o) droneDegis(o, secim); },
     kameraDegis() {
-      const sira = ['takip', 'fpv', 'tepe'];
-      oyun.kamera = sira[(sira.indexOf(oyun.kamera) + 1) % sira.length];
-      return oyun.kamera;
+      kameraSec(KAMERALAR[(KAMERALAR.indexOf(kameraMod()) + 1) % KAMERALAR.length]);
+      return kameraMod();
     },
     get harita() { return haritaId; }, get ses() { return !!ses; }, get kalite() { return kalite; },
     haritaSec(id) { if (HARITALAR[id] && id !== haritaId) { haritaId = id; haritaKur(); grafikAyarla(); } },

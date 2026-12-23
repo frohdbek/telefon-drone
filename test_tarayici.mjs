@@ -200,6 +200,25 @@ await js('history.back()'); await bekle(500);
 await js(`document.querySelector('[data-mod=kolay]').click(); true`);
 kontrol('Kolay moda dönünce eski uçuş geri geldi', await js(`pistNesnesi().ucus.gercek === false && pistNesnesi().kamera === 'takip' && document.getElementById('gazSira').clientHeight < 80`));
 
+// Tank avı: tanka değince patlama, saat durur, yeni drone kalkar. Görev kamerası öbür haritaların ayarını bozmaz.
+await js(`{ const k = document.getElementById('kayan'); k.scrollLeft = Object.keys(HARITALAR).indexOf('tank') * k.clientWidth; }`); await bekle(600);
+await js(`document.getElementById('basla').click()`);
+for (let i = 0; i < 100 && await menuGorunur(); i++) await bekle(200);
+await bekle(1000);
+kontrol('tank avı bodycam ile açıldı, ayar aynı kaldı', await js(`pistNesnesi().harita === 'tank' && pistNesnesi().kamera === 'bodycam' && durum().ayar.kamera === 'takip'`));
+await js(`{ const a = document.getElementById('arm'); a.dispatchEvent(new PointerEvent('pointerdown')); a.click(); } true`); await bekle(600);
+kontrol('kalkınca saat işliyor ve bodycam yazıları çıktı', await js(`pistNesnesi().yaris.isliyor && /m$/.test(document.querySelector('.osdHedef span').textContent)`));
+await js(`{ const h = HARITALAR.tank.kapilar[0]; Object.assign(pistNesnesi().ucus, {x: h.x, y: 3.2, z: h.z, vx: 0, vy: -1, vz: 0}); window.__sure = null; } true`);
+for (let i = 0; i < 40 && !(await js(`pistNesnesi().yaris.gecilen`)); i++) await bekle(50);
+const vurus = await js(`JSON.stringify({n: pistNesnesi().yaris.gecilen, sure: pistNesnesi().yaris.sure, ceza: pistNesnesi().yaris.ceza})`).then(JSON.parse);
+kontrol('tank vuruldu, çarpma cezası yazılmadı', vurus.n === 1 && !vurus.ceza, JSON.stringify(vurus));
+await bekle(1000);
+kontrol('patlama sırasında saat durdu', await js(`pistNesnesi().yaris.sure`) === vurus.sure);
+for (let i = 0; i < 100 && await js(`pistNesnesi().yaris.sure`) === vurus.sure; i++) await bekle(100);
+const yeni = await js(`JSON.stringify({x: pistNesnesi().ucus.x, z: pistNesnesi().ucus.z, arm: durum().kumanda.arm})`).then(JSON.parse);
+kontrol('yeni drone kalkış yerinden sürüyor, motorlar açık', yeni.arm && Math.hypot(yeni.x, yeni.z) < 6, JSON.stringify(yeni));
+await js(`document.getElementById('arm').dispatchEvent(new PointerEvent('pointerdown')); true`); await bekle(300);
+
 kontrol('sayfada JavaScript hatası yok', hatalar.length === 0, hatalar.join(' | '));
 ws.close(); edge.kill();
 console.log(sonuc.every(Boolean) ? 'HEPSİ GEÇTİ' : 'HATA VAR');

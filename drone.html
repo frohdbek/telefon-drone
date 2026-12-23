@@ -48,6 +48,7 @@ surekliBaglan('/izle', k => {
 const pist = pistKur({harita: new URLSearchParams(location.search).get('harita') || 'yaris', olay: (tur, b) => {
   if (tur === 'geri') return mesaj(b.n > 0 ? String(b.n) : 'BAŞLA!', 1);
   if (tur === 'topla') return mesaj(b.tur === 'turbo' ? 'TURBO!' : 'Zaman halkası', 1);
+  if (tur === 'yeniden') return mesaj('Yeni drone hazır', 1.5);
   if (tur === 'kapi') return mesaj(b.gecilen === 1 ? 'Süre başladı!' : 'Kapı ' + b.gecilen, 1);
   if (tur === 'carpma') return mesaj('Çarptın!', 0.8);
   if (tur === 'sure') return mesaj(`SÜRE BİTTİ: kapı ${b.gecilen}\nYeni tur için durdur, sonra ARM yap`, 1e6);

@@ -100,9 +100,11 @@
  #gizli{font-size:13px!important;line-height:1.45}
  @media (max-width:900px){#esles{grid-template-columns:1fr;overflow:auto;background:#111315}#kart{order:-1;overflow:visible}#dugmeler #kucuk span{display:none}.oyuncu{width:320px}}
  @media (max-height:800px) and (min-width:901px){#kart{padding:18px 28px 14px;gap:9px}#kart h2{font-size:30px}#qr img{width:150px;height:150px}#kodAlan{grid-template-columns:150px minmax(0,1fr)}#ayarlar label,#ayarlar>div{min-height:42px}#yuvalar b{font-size:24px}#haritaSec button{height:58px}}
+#osd{--ustBosluk:118px}     /* oyuncu künyesinin altında */
 </style></head><body>
 <div id="panel"></div>
 <section id="siralama" hidden><h3><span id="siralamaAd"></span><span id="siralamaSon" class="sayi"></span></h3><ol id="siralamaListe"></ol></section>
+<div id="osd" class="osd" hidden></div>
 <div id="mesaj" aria-live="polite"></div>
 <div id="anlatim" class="anlatim" aria-live="polite"></div>
 <div id="arac">
@@ -125,7 +127,7 @@
     <div>
       <div id="haritaUst"><div aria-live="polite"><h2 id="haritaBaslik"></h2><p id="haritaAciklama"></p></div><div id="kroki"></div></div>
       <dl class="olgular">
-        <div><dt data-t>Kapı sayısı</dt><dd id="olguKapi"></dd></div>
+        <div><dt id="olguKapiAd">Kapı sayısı</dt><dd id="olguKapi"></dd></div>
         <div><dt data-t>Uzunluk</dt><dd id="olguUzunluk"></dd></div>
         <div><dt data-t>Rekor</dt><dd id="olguRekor"></dd></div>
       </dl>
@@ -222,6 +224,7 @@ function uyariYaz(){
 koduGoster(kod);
 
 // --- Pist: her telefona bir drone ---
+const hedefli = () => !!HARITALAR[pist.harita].hedefli;     // tank görevi: "kapı" yerine "hedef" yazılır
 const pist = pistKur({harita: ayar.harita, kalite: ayar.kalite, yalniz: false, olay: (tur, b) => {
   if ((tur === 'bitti' || tur === 'sure') && uzak) {          // sonuç yazısını oda sıralaması gösterir
     uzak.yarisci.bitti(b.oyuncu.yaris);
@@ -234,18 +237,20 @@ const pist = pistKur({harita: ayar.harita, kalite: ayar.kalite, yalniz: false, o
   if (tur === 'anlatim') return oyuncular.liste.length > 1 ? undefined : anlat($('anlatim'), b.metin[dilNe()]);
   if (tur === 'geri') return oyuncuMesaj(o, b.n > 0 ? String(b.n) : t('BAŞLA!'), b.n > 0 ? 1.05 : 0.8);
   if (tur === 'topla') return oyuncuMesaj(o, b.tur === 'turbo' ? t('TURBO! Nitro doldu') : b.kalan !== null ? `+${OYUN.ZAMAN_BONUS} ${t('sn')}` : `−${OYUN.ZAMAN_BONUS_YARIS} ${t('sn')}`, 1);
+  if (tur === 'yeniden') return oyuncuMesaj(o, `${t('Yeni drone hazır')}\n${t('Hedef')} ${b.gecilen + 1}`, 1.6);
+  if (tur === 'kapi' && hedefli()) return oyuncuMesaj(o, t('HEDEF VURULDU') + (b.hassas ? `\n${t('Tepeden isabet!')} −${OYUN.HASSAS_BONUS} ${t('sn')}` : ''), 1.3);
   if (tur === 'kapi') {
     const ilk = b.gecilen === 1;
     return oyuncuMesaj(o, (ilk ? t('Süre başladı!') : `${t('Kapı')} ${b.gecilen}`) + (b.hassas && !ilk ? ` · ${t('Tam ortadan!')} −${OYUN.HASSAS_BONUS} ${t('sn')}` : ''), 1);
   }
-  if (tur === 'carpma') return oyuncuMesaj(o, t('Çarptın!') + (o.drone.yaris.gecilen > 0 && !o.drone.yaris.bitti ? ` +${OYUN.CARPMA_CEZA} ${t('sn')}` : ''), 0.8);
+  if (tur === 'carpma') return oyuncuMesaj(o, t('Çarptın!') + (o.drone.yaris.isliyor && !o.drone.yaris.bitti ? ` +${OYUN.CARPMA_CEZA} ${t('sn')}` : ''), 0.8);
   // Tek oyuncuda bitiş yazısı ekranda kalır; çok oyuncuda başkaları uçarken kısa gösterilir.
   const kalsin = oyuncular.liste.length > 1 ? 4 : 1e6, yeniTur = t('Yeni tur için durdur, sonra ARM yap');
   const kapiSkoru = HARITALAR[pist.harita].skor === 'kapi';
   const siralama = b.liste.map((v, i) => `${i + 1}. ${kapiSkoru ? `${v} ${t('kapı')}` : `${v.toFixed(1)} ${t('sn')}`}`).join('   ');
   const sira = b.rekor ? t('En iyi süre!') : b.sira ? `${t('Sıra')}: ${b.sira}` : '';
   if (kapiSkoru) return oyuncuMesaj(o, [`${t('SKOR')}: ${b.gecilen} ${t('kapı')}`, sira, siralama, yeniTur].filter(Boolean).join('\n'), kalsin);
-  if (tur === 'sure') return oyuncuMesaj(o, `${t('SÜRE BİTTİ')}: ${t('Kapı')} ${b.gecilen}\n${yeniTur}`, kalsin);
+  if (tur === 'sure') return oyuncuMesaj(o, `${t('SÜRE BİTTİ')}: ${t(hedefli() ? 'Hedef' : 'Kapı')} ${b.gecilen}\n${yeniTur}`, kalsin);
   const ayrinti = b.bonus || b.ceza ? `(${t('süre')} ${b.sure.toFixed(1)}${b.bonus ? ` − ${b.bonus.toFixed(1)} ${t('bonus')}` : ''}${b.ceza ? ` + ${b.ceza.toFixed(1)} ${t('ceza')}` : ''})` : '';
   oyuncuMesaj(o, [`${t('BİTTİ')}: ${b.sonuc.toFixed(1)} ${t('sn')}`, ayrinti, sira, siralama, yeniTur].filter(Boolean).join('\n'), kalsin);
 }});
@@ -345,7 +350,7 @@ function yaz(e, yazi){ if (e.textContent !== yazi) e.textContent = yazi; }
 function kartYaz(o, k){
   const q = s => o.kart.querySelector(s), {ucus, yaris} = o.drone, sn = t('sn'), a = q('.ayrinti').children;
   yaz(q('.sure'), yaris.sure.toFixed(1));
-  yaz(q('.kapi'), `${t('Kapı')} ${yaris.gecilen}/${yaris.kapilar.length}`);
+  yaz(q('.kapi'), `${t(hedefli() ? 'Hedef' : 'Kapı')} ${yaris.gecilen}/${yaris.kapilar.length}`);
   kapiCubugu(q('.cubuk'), yaris.gecilen, yaris.kapilar.length);
   yaz(q('.kalan'), yaris.kalan === null ? '' : `${yaris.kalan.toFixed(1)} ${sn}`);
   q('.kalan').classList.toggle('az', yaris.kalan !== null && yaris.kalan < 5 && yaris.gecilen > 0);
@@ -382,6 +387,7 @@ function haritaYaz(id = pist.harita){
   $('haritaBaslik').textContent = $('haritaAdi').textContent = h.ad[dilNe()];
   $('haritaAciklama').textContent = h.aciklama[dilNe()];
   $('kroki').innerHTML = kroki.svg;
+  $('olguKapiAd').textContent = t(h.hedefli ? 'Hedef sayısı' : 'Kapı sayısı');
   $('olguKapi').textContent = h.kapilar.length;
   $('olguUzunluk').textContent = `${Math.round(kroki.uzunluk)} m`;
   for (const b of $('haritaSec').children) {
@@ -533,7 +539,7 @@ function uzakKare(liste, gecen, simdi){
   yaz($('siralamaAd'), t(oda.asama === 'yaris' ? 'Sıralama' : oda.asama === 'bitti' ? 'Sonuç' : 'Yarışçılar'));
   yaz($('siralamaSon'), oda.son === null ? '' : `${Math.ceil(oda.son)} ${t('sn')}`);
   const metin = satir.map((s, i) => [sonuclu ? i + 1 : '', s.no, s.no === oda.ben ? t('Sen') : t(OYUNCU_RENK[s.no - 1].ad),
-    !sonuclu ? t(s.hazir ? 'hazır' : s.bagli ? 'bekliyor' : 'bağlantı yok') : s.bitti && !kapi ? `${s.sonuc.toFixed(1)} ${t('sn')}` : `${s.gecilen} ${t('kapı')}`]);
+    !sonuclu ? t(s.hazir ? 'hazır' : s.bagli ? 'bekliyor' : 'bağlantı yok') : s.bitti && !kapi ? `${s.sonuc.toFixed(1)} ${t('sn')}` : `${s.gecilen} ${t(hedefli() ? 'hedef' : 'kapı')}`]);
   if (JSON.stringify(metin) !== uzak.metin) {
     uzak.metin = JSON.stringify(metin);
     $('siralamaListe').replaceChildren(...metin.map(([yer, no, ad, deger]) => {
@@ -570,21 +576,21 @@ $('kalite').onchange = () => { ayar.kalite = $('kalite').value; ayarSakla(); pis
 $('bol').checked = ayar.bol;
 pist.bolunmus(ayar.bol);
 $('bol').onchange = () => { ayar.bol = $('bol').checked; ayarSakla(); pist.bolunmus(ayar.bol); };
-const KAMERA_YAZI = {takip: 'Arkadan', fpv: 'FPV', tepe: 'Yüksekten'};
+const KAMERA_YAZI = {takip: 'Arkadan', fpv: 'FPV', bodycam: 'Bodycam', tepe: 'Yüksekten'};
 function dilYenile(){
   dilUygula();
   for (const b of $('dilSecenek').children) b.setAttribute('aria-pressed', b.dataset.dil === dilNe());
   haritaYaz();
   yuvalariYaz();
-  $('kameraYazi').textContent = t(KAMERA_YAZI[ayar.kamera]);
+  $('kameraYazi').textContent = t(KAMERA_YAZI[pist.kamera]);
   uyariYaz();
 }
 for (const b of $('dilSecenek').children) b.onclick = () => { dilSec(b.dataset.dil); dilYenile(); };
 // Kamera: arkadan, FPV, yüksekten. C tuşu ya da düğme. Bölünmüş ekranda herkes kendi drone'unun gözünden görür.
 function kameraDegis(){
-  ayar.kamera = pist.kameraDegis(); ayarSakla();
-  $('kameraYazi').textContent = t(KAMERA_YAZI[ayar.kamera]);
-  mesaj(`${t('Kamera')}: ${t(KAMERA_YAZI[ayar.kamera])}`, 1.5);
+  const mod = pist.kameraDegis();
+  if (!HARITALAR[pist.harita].kamera) { ayar.kamera = mod; ayarSakla(); }     // tank görevinin kendi kamerası var
+  mesaj(`${t('Kamera')}: ${t(KAMERA_YAZI[mod])}`, 1.5);
 }
 $('kameraBtn').onclick = kameraDegis;
 addEventListener('keydown', e => { if ((e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.metaKey && !e.altKey) kameraDegis(); });
@@ -613,7 +619,7 @@ function kare(zaman){
       if (c.saat) o.drone.yaris.hemen = true;
     } else if (k.arm && !o.armli) {      // her ARM o oyuncu için yeni bir tur
       o.drone.bastan();
-      oyuncuMesaj(o, t('Gazı %50 üstüne çıkar, turuncu kapıdan geç'), 4);
+      oyuncuMesaj(o, t(hedefli() ? 'Turuncu işaretli tanka uç ve dal' : 'Gazı %50 üstüne çıkar, turuncu kapıdan geç'), 4);
     }
     o.armli = k.arm;
   }
@@ -625,6 +631,8 @@ function kare(zaman){
   onceki = zaman;
   uzakKare(liste, gecen, simdi);
 
+  osdYaz($('osd'), armli ? pist.osd : null);
+  yaz($('kameraYazi'), t(KAMERA_YAZI[pist.kamera]));
   kartYerlestir(pist.bolmeler());
   for (const {o, k} of liste) kartYaz(o, k);
   const n = oyuncular.bagliSayisi;
@@ -653,6 +661,7 @@ function oyuncuDurumu(o){
 window.uzakDurumu = () => uzak && {kod: uzak.kod, hal: uzak.hal, dolu: !!uzak.dolu, no: uzak.no, rtt: uzak.yarisci.rtt, bitis: uzak.yarisci.bitis, oda: uzak.yarisci.oda,
   bekle: !!oyuncular.liste[0]?.drone?.bekle, sure: oyuncular.liste[0]?.drone?.yaris.sure ?? 0,
   rakipler: [...rakipler].map(([no, r]) => ({no, gorunur: r.cizim.drone.visible, x: r.cizim.drone.position.x, y: r.cizim.drone.position.y, z: r.cizim.drone.position.z}))};
+window.pistNesnesi = () => pist;
 window.droneDurumu = () => {
   const hepsi = oyuncular.liste.filter(o => o.drone).map(oyuncuDurumu);
   const ilk = hepsi[0] || {x: 0, y: 0, z: 0, yon: 0, hiz: 0, gecilen: 0, sure: 0, bitti: false,

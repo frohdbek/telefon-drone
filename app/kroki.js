@@ -46,4 +46,21 @@ function anlat(oge, yazi) {
   anlat.t = setTimeout(() => oge.classList.remove('acik'), 2200 + yazi.length * 55);
 }
 
+// Bodycam yazıları: kayıt süresi, nişangâh, sıradaki hedefin uzaklığı ve yönü, sinyal. b: pist.osd (null = gizle).
+// koptu: vuruş anı, görüntü yok. izleme: patlama gösteriliyor, nişangâh gereksiz.
+function osdYaz(kap, b) {
+  kap.hidden = !b;
+  if (!b) return;
+  if (!kap.firstChild) kap.innerHTML = '<div class="osdRec"><i></i>REC <span></span></div><div class="osdSinyal"><span></span><b></b></div>' +
+    '<svg class="osdNisan" viewBox="-50 -50 100 100"><path d="M-46-24V-46H-24M24-46H46V-24M46 24V46H24M-24 46H-46V24M-14 0H-5M5 0H14M0-14V-5M0 5V14"/></svg>' +
+    '<div class="osdHedef"><svg viewBox="-10 -10 20 20"><path d="M0-8 6 6 0 3-6 6Z"/></svg><span></span></div><div class="osdKoptu"></div>';
+  const q = s => kap.querySelector(s), yaz = (o, y) => { if (o.textContent !== y) o.textContent = y; }, iki = v => String(v).padStart(2, '0');
+  yaz(q('.osdRec span'), `${iki(Math.floor(b.sure / 60) % 60)}:${iki(Math.floor(b.sure) % 60)}`);
+  yaz(q('.osdSinyal span'), t('SİNYAL') + ' '); yaz(q('.osdSinyal b'), `${Math.round(Math.max(0, 1 - b.parazit) * 100)}%`);
+  yaz(q('.osdKoptu'), b.koptu ? t('SİNYAL YOK') : '');
+  q('.osdNisan').style.display = b.izleme ? 'none' : '';
+  q('.osdHedef').style.display = b.uzak === null || b.izleme ? 'none' : '';
+  if (b.uzak !== null) { yaz(q('.osdHedef span'), `${t(b.hedefli ? 'HEDEF' : 'KAPI')} ${Math.round(b.uzak)} m`); q('.osdHedef svg').style.transform = `rotate(${b.aci.toFixed(0)}deg)`; }
+}
+
 if (typeof module !== 'undefined') module.exports = {krokiCiz};

@@ -55,6 +55,17 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #oyun .anlatim{bottom:auto;top:calc(var(--ustBosluk) + 104px);font-size:16px}
 #oyun.bitti .anlatim{display:none}
 
+/* Bodycam yazıları (kroki.js osdYaz): kameranın kendi ekran yazısı gibi, tek aralıklı ve beyaz */
+.osd{position:absolute;inset:0;pointer-events:none;color:#f2f4ef;font:600 14px/1.2 ui-monospace,"Roboto Mono",Consolas,monospace;text-shadow:0 0 3px #000,0 1px 2px #000}
+.osd>*{position:absolute}
+.osdRec{left:16px;top:calc(var(--ustBosluk,14px) + 6px)}.osdRec i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b30;margin-right:5px;animation:osdYan 1.2s steps(2,jump-none) infinite}
+@keyframes osdYan{to{opacity:.15}}
+.osdSinyal{right:16px;top:calc(var(--ustBosluk,14px) + 6px);text-align:right}.osdSinyal b{display:block;font-size:17px}
+.osdNisan{left:50%;top:50%;width:84px;height:84px;margin:-42px;fill:none;stroke:#f2f4efcc;stroke-width:1.6}
+.osdHedef{left:50%;top:calc(50% + 52px);transform:translateX(-50%);display:flex;align-items:center;gap:6px;font-size:16px;white-space:nowrap}
+.osdHedef svg{width:20px;height:20px;fill:var(--vurgu);stroke:#000;stroke-width:1}
+.osdKoptu{left:0;right:0;top:46%;text-align:center;font-size:26px;letter-spacing:.12em}
+
 /* Açma kapama anahtarı ve çoklu seçim */
 input.anahtar{-webkit-appearance:none;appearance:none;width:52px;height:32px;border-radius:16px;background:#80868c;position:relative;flex:none;margin:0;cursor:pointer;transition:background .15s}
 input.anahtar::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}

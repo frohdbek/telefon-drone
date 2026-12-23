@@ -23,6 +23,7 @@ Telefonun ya da eldivenin hareketiyle kontrol edilen drone projesi. İki parças
 | İki aşamalı failsafe | Çalışıyor | Gerçek telefon (Wi-Fi kapatma, uygulamayı arka plana alma) + otomatik test |
 | 4 harita, ayarlar, kalibrasyon, Türkçe/İngilizce | Çalışıyor | Gerçek telefonda açıldı |
 | Eğlence katmanı: 3-2-1, hayalet, nitro, toplanabilirler, 7 yeni harita, 4 drone çeşidi, kamera modları, rüzgâr, sensör sihirbazı | Kod hazır | Otomatik testler (fizik, tarayıcı, iki cihaz). **Gerçek telefonla henüz denenmedi** |
+| Tank avı görevi ve bodycam görüntüsü | Kod hazır | Otomatik testler (kurallar, tarayıcı). **Gerçek telefonla henüz denenmedi** |
 | iPhone sensör izni | Denenmedi | — |
 | PID açı kontrolü | Simülasyonda | `pid_sim.py`, `app/pid.js` |
 | Drone ve eldiven kartı (KiCad) | Tasarım | ERC 0 hata. Eldiven DRC 0 hata. Drone kartı prototip: 1 bağlantı eksik, ölçüler doğrulanmadı |

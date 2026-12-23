@@ -29,6 +29,12 @@ const OYUN = {
   TURBO_NITRO: 60,      // %. Turbo halkası nitroyu bu kadar doldurur.
   ZAMAN_BONUS: 3,       // sn. Zaman halkası: zamana karşı turlarda kalan süreye eklenir.
   ZAMAN_BONUS_YARIS: 0.5,   // sn. Öbür turlarda son süreden düşer.
+  // Hedefli görev (tank): vurunca drone da gider, sıradaki drone kalkış noktasının üstünden sürer.
+  VURUS_PAY: 0.3,       // m. Tankın kutusuna drone yarıçapı + bu kadar yaklaşmak isabettir (çarpma sayılmadan önce).
+  KOPMA: 0.35,          // sn. Vuruş anında görüntü kopar.
+  PATLAMA: 2.4,         // sn. Kopmadan bu ana kadar ikinci kamera patlamayı dışarıdan gösterir.
+  YENIDEN: 3.8,         // sn. Vuruştan yeni drone'un serbest kalmasına kadar (saat bu arada durur).
+  YENIDEN_Y: 6,         // m. Yeni drone'un başladığı yükseklik.
 };
 
 // Drone çeşitleri: yalnızca sayı farkı. Fizik aynı, katsayılar değişir.
@@ -109,6 +115,7 @@ const TEMALAR = {
   orman:     {gok: [0x4a7d9c, 0xbcd6c6], sis: [0xb4d0bd, 30, 120], zemin: 0x2f5c2f, hemi: [0xe0f0e0, 0x35502f, 1.6], gunes: [0xfff2d0, 1.7], kapiIsik: 1.2},
   kanyon:    {gok: [0x2c6fa8, 0xf2dcb8], sis: [0xf0d6b0, 60, 220], zemin: 0xb5835a, hemi: [0xfff0d8, 0x7a5638, 1.7], gunes: [0xfff0c8, 2.1], kapiIsik: 1.2},
   karaorman: {gok: [0x5b86a8, 0xc6d6cf], sis: [0x9fb8ae, 25, 170], zemin: 0x26402a, hemi: [0xdcebe6, 0x22331f, 1.4], gunes: [0xfff0cc, 1.7], kapiIsik: 1.4},
+  poligon:   {gok: [0x5d7386, 0xc9c2ae], sis: [0xbdb8a6, 40, 210], zemin: 0x6b6644, hemi: [0xdfe3e0, 0x4a4430, 1.5], gunes: [0xffe6c0, 1.6], kapiIsik: 1.4},
   salon:     {gok: [0x2b2723, 0x2b2723], sis: [0x2b2723, 20, 60], zemin: 0x8a7a66, hemi: [0xe6f2ff, 0x4a5a40, 1.3], gunes: [0xffffff, 2], kapiIsik: 1},
 };
 
@@ -188,6 +195,42 @@ HARITALAR.yaris.toplanabilir = araToplanabilir(HARITALAR.yaris.kapilar);
 HARITALAR.zaman.toplanabilir = araToplanabilir(HARITALAR.zaman.kapilar);
 
 // --- Üretilen haritalar. Hepsi tohumlu: her cihazda aynı çıkar. ---
+
+// Tank görevi: terk edilmiş atış alanında eski tanklar. Kapı yerine hedef vardır ('hedef: true'; en = x boyu,
+// derin = z boyu). Sıradaki hedefe dalınır; geri kalan her kural (süre, sıra, rekor, uzaktan yarış) kapılarla aynı.
+HARITALAR.tank = (() => {
+  const engeller = [], r = rastgele(77), yuv = v => Math.round(v * 10) / 10;
+  const kapilar = [[0, -45, 90], [32, -68, 0], [-36, -76, 90], [48, -104, 90], [-16, -112, 0], [8, -138, 90]].map(([x, z, yon]) =>
+    ({x, y: 1.3, z, yon, hedef: true, en: yon === 90 ? 6.4 : 3.4, derin: yon === 90 ? 3.4 : 6.4, boy: 2.6}));
+  // Tanklar katıdır: sırası gelmemiş tanka ya da enkaza değen çarpar.
+  for (const k of kapilar) engeller.push({x: k.x, z: k.z, en: k.en, derin: k.derin, y: 0, boy: 2.6, gorsel: 'tank'});
+  const koy = (gorsel, x, z, en, derin, boy, y = 0) => engeller.push({x: yuv(x), z: yuv(z), en: yuv(en), derin: yuv(derin), y, boy, gorsel});
+  // Çatısız yıkık bina: dört duvar, güneyinde ve doğusunda gedik. Duvar boyları farklı.
+  const yikik = (x, z, en, derin) => {
+    const b = () => yuv(2.5 + r() * 3.5), K = 0.6;
+    koy('yikik', x, z - derin / 2, en, K, b()); koy('yikik', x - en / 2, z, K, derin, b());
+    koy('yikik', x - en * 0.32, z + derin / 2, en * 0.36, K, b()); koy('yikik', x + en * 0.36, z + derin / 2, en * 0.28, K, b());
+    koy('yikik', x + en / 2, z - derin * 0.3, K, derin * 0.4, b());
+  };
+  yikik(-37, -92, 14, 10); yikik(54, -90, 12, 12); yikik(20, -98, 11, 9); yikik(-40, -48, 10, 12); yikik(-32, -126, 13, 10); yikik(30, -134, 14, 11);
+  for (const [x, z, d] of [[9, -56, 0], [12, -56, 0], [-24, -70, 1], [-24, -67, 1], [40, -112, 0], [-9, -122, 1], [18, -146, 1]]) koy('konteyner', x, z, d ? 2.5 : 6, d ? 6 : 2.5, 2.6);
+  koy('konteyner', 9.5, -56, 6, 2.5, 2.6, 2.6);
+  for (const [x, z, d] of [[-7, -38, 0], [-3.6, -38, 0], [5, -38, 0], [25, -62, 1], [25, -58.6, 1], [38, -76, 0], [-30, -84, 0], [43, -96, 0], [46.4, -96, 0], [-22, -106, 1], [-10, -104, 0], [2, -131, 0], [5.4, -131, 0], [15, -138, 1]])
+    koy('beton', x, z, d ? 0.7 : 3, d ? 3 : 0.7, 1);
+  for (let d = 0; d < 600 && engeller.length < 118; d++) {
+    const x = (r() * 2 - 1) * 84, z = 18 - r() * 186;
+    if (Math.hypot(x, z) < 12 || kapilar.some(k => Math.hypot(k.x - x, k.z - z) < 11 || yolaUzaklik([k], x, z) < 5)) continue;
+    if (engeller.some(e => Math.abs(e.x - x) < e.en / 2 + 3 && Math.abs(e.z - z) < e.derin / 2 + 3)) continue;
+    koy('agac', x, z, 0.8, 0.8, 9);
+  }
+  return {
+    ad: {tr: 'Tank avı', en: 'Tank hunt'},
+    aciklama: {tr: 'Bodycam FPV: süre bitmeden 6 hedef tanka dal', en: 'Bodycam FPV: dive into 6 target tanks before time runs out'},
+    tema: 'poligon', tavan: 40, alan: {xMin: -90, xMax: 90, zMin: -175, zMax: 25},
+    zaman: {baslangic: 45, kapiBasina: 25}, hedefli: true, kamera: 'bodycam',   // hedefli: saat BAŞLA ile işler; kamera: bu haritanın varsayılanı
+    kapilar, engeller, toplanabilir: [{x: 16, y: 6, z: -34, tur: 'turbo'}, {x: -18, y: 6, z: -38, tur: 'turbo'}, {x: 10, y: 7, z: -84, tur: 'turbo'}],
+  };
+})();
 
 HARITALAR.gece = (() => {
   const kapilar = yolUret(7, 10, {aralik: 13, donus: 40, merkezden: 55, yMin: 2, yMax: 3.4});
@@ -456,6 +499,14 @@ class Ucus {
     this.t = 0;                               // uçuş süresi (rüzgâr esintisi için)
   }
 
+  // Hedefli görevde yeni drone: kalkış noktasının üstünde, burnu sıradaki hedefe dönük.
+  yeniDrone(x, hedef) {
+    const {nitro, carpma, t} = this;
+    this.sifirla();
+    Object.assign(this, {nitro, carpma, t, x, y: OYUN.YENIDEN_Y});
+    if (hedef) this.yon = Math.atan2(hedef.x - x, -hedef.z) / RAD;
+  }
+
   get hiz() { return Math.hypot(this.vx, this.vz); }
 
   nitroDoldur(miktar) { this.nitro = Math.min(100, this.nitro + miktar); if (this.nitro >= OYUN.NITRO_KILIT) this.nitroKilit = false; }
@@ -569,6 +620,13 @@ function kapiSapma(kapi, once, simdi) {
   const sapma = Math.max(Math.abs(yana) / (kapiEn(kapi) / 2), Math.abs(y - kapi.y) / (kapiBoy(kapi) / 2));
   return sapma <= 1 ? sapma : null;
 }
+// Hedefe (tank) isabet: drone kutunun yüzeyine değdi mi? Tepeden vurduysa 0 (hassas), yandan 1, değmediyse null.
+function hedefSapma(k, p) {
+  const uz = (d, orta, yari) => Math.max(0, Math.abs(d - orta) - yari);
+  const dx = uz(p.x, k.x, k.en / 2), dy = uz(p.y, k.y, k.boy / 2), dz = uz(p.z, k.z, k.derin / 2);
+  if (Math.hypot(dx, dy, dz) > UCUS.YARICAP + OYUN.VURUS_PAY) return null;
+  return p.y > k.y && dy >= Math.max(dx, dz) ? 0 : 1;
+}
 const kapidanGecti = (kapi, once, simdi) => kapiSapma(kapi, once, simdi) !== null;
 
 // Toplanabilir halkalar (turbo, zaman). Her oyuncunun kendi kopyası var: biri alınca öbüründe kaybolmaz.
@@ -605,12 +663,15 @@ class Yaris {
     this.hassas = 0;       // kaç kapıdan ortadan geçti
     this.sonHassas = false;
     this.hemen = false;
+    this.basladi = false;  // hedefli görev: saat ilk vuruşta değil BAŞLA'da işler (pist.js açar)
   }
 
   // Bitiş süresi: gerçek süre − bonus + ceza. Süre HUD'da ham gösterilir, sıralama bunu kullanır.
   get sonuc() { return Math.max(0, this.sure - this.bonus + this.ceza); }
 
-  cezaEkle(sn = OYUN.CARPMA_CEZA) { if (this.gecilen > 0 && !this.bitti) this.ceza += sn; }
+  get isliyor() { return this.gecilen > 0 || this.basladi; }
+
+  cezaEkle(sn = OYUN.CARPMA_CEZA) { if (this.isliyor && !this.bitti) this.ceza += sn; }
 
   // Zaman halkası: zamana karşı turda kalan süreye, öbürlerinde bonusa.
   zamanHalkasi() {
@@ -622,23 +683,23 @@ class Yaris {
   // Olay olduysa 'kapi', 'bitti' ya da 'sure' (zaman doldu) döner.
   adim(once, simdi, dt) {
     if (this.bitti) return null;
-    if (this.gecilen > 0 || this.hemen) this.sure += dt;     // hemen: uzaktan yarışta saat BAŞLA ile işler
-    if (this.gecilen > 0) {
+    if (this.isliyor || this.hemen) this.sure += dt;     // hemen: uzaktan yarışta saat BAŞLA ile işler
+    if (this.isliyor) {
       if (this.kalan !== null) {
         this.kalan -= dt;
         if (this.kalan <= 0) { this.kalan = 0; this.bitti = this.basarisiz = true; return 'sure'; }
       }
     }
-    const sapma = kapiSapma(this.kapilar[this.gecilen], once, simdi);
+    const sirada = this.kapilar[this.gecilen], sapma = sirada.hedef ? hedefSapma(sirada, simdi) : kapiSapma(sirada, once, simdi);
     if (sapma === null) return null;
-    if (this.kalan !== null && this.gecilen > 0) {
+    if (this.kalan !== null && this.isliyor) {
       const Z = this.harita.zaman;
       // azalan: her kapı bir öncekinden biraz az süre verir (en az 3 sn).
       this.kalan += Z.azalan ? Math.max(3, Z.kapiBasina - 0.2 * (this.gecilen - 1)) : Z.kapiBasina;
     }
     // Kapının ilk geçişinde süre yeni başlıyor: bonus yalnızca süre işlerken anlamlı.
     this.sonHassas = sapma <= OYUN.HASSAS;
-    if (this.sonHassas) { this.hassas++; if (this.gecilen > 0) this.bonus += OYUN.HASSAS_BONUS; }
+    if (this.sonHassas) { this.hassas++; if (this.isliyor) this.bonus += OYUN.HASSAS_BONUS; }
     this.gecilen++;
     this.bitti = this.gecilen === this.kapilar.length;
     return this.bitti ? 'bitti' : 'kapi';
@@ -646,4 +707,4 @@ class Yaris {
 }
 
 if (typeof module !== 'undefined') module.exports = {UCUS, OYUN, PROFILLER, TEMALAR, HARITALAR, KAPILAR, KAPI_EN, KAPI_BOY, Ucus, Yaris, Toplama,
-                                                      kapidanGecti, kapiSapma, rastgele, yolUret, yolaUzaklik, gunlukHarita, bugunTohumu};
+                                                      kapidanGecti, kapiSapma, hedefSapma, rastgele, yolUret, yolaUzaklik, gunlukHarita, bugunTohumu};
