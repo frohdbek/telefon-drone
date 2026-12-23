@@ -1,0 +1,20 @@
+{
+  "id": "/app/",
+  "name": "Telefon Drone",
+  "short_name": "Telefon Drone",
+  "description": "Telefonu eğerek sanal drone uçur: 3D haritalar, kapılar, çok oyunculu yarış.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#16202c",
+  "theme_color": "#16202c",
+  "categories": ["games"],
+  "icons": [
+    {"src": "simge/simge-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "simge/simge-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "simge/simge-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

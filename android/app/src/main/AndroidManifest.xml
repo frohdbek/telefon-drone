@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TWA: siteyi Chrome'un motoruyla tam ekran açar. Oyunun kendisi app/ klasöründe, burada yalnızca kabuk var. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="true" />
+    <uses-feature android:name="android.hardware.sensor.gyroscope" android:required="true" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/simge"
+        android:label="@string/ad"
+        android:theme="@style/Tema">
+
+        <!-- Sitenin bu uygulamayı tanıdığını Chrome buradan ve assetlinks.json'dan denetler.
+             İkisi uyuşmazsa oyun yine açılır ama üstte adres çubuğu görünür. -->
+        <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
+
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:exported="true"
+            android:screenOrientation="portrait">
+            <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://drone.trendsai.com.tr/app/" />
+            <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/arka" />
+            <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/arka" />
+            <meta-data android:name="android.support.customtabs.trusted.DISPLAY_MODE" android:value="immersive" />
+            <meta-data android:name="android.support.customtabs.trusted.SCREEN_ORIENTATION" android:value="portrait" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Bilgisayardaki QR kod (drone.trendsai.com.tr/KOD) doğrudan uygulamada açılsın. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="drone.trendsai.com.tr" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

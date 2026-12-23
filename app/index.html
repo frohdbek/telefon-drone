@@ -3,7 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#16202c">
 <title>Telefon Drone</title>
-<link rel="icon" href="data:,">  <!-- simge yok: tarayıcı boşuna favicon.ico istemesin -->
+<link rel="icon" href="simge/simge-192.png">
+<link rel="apple-touch-icon" href="simge/simge-192.png">
+<link rel="manifest" href="manifest.json">  <!-- telefona uygulama gibi kurulabilsin -->
 <style>
  /* Renkler renk körlüğüne uygun (Okabe-Ito). Durum hiçbir yerde yalnızca renkle anlatılmaz. */
  :root{--yesil:#009e73;--kirmizi:#d55e00;--turuncu:#e69f00;--mavi:#0072b2;--acikmavi:#56b4e9;--sari:#f0e442}
@@ -152,6 +154,7 @@
   <button id="basla" disabled>Yükleniyor...</button>
   <div id="girisDurum" role="status" aria-live="polite"></div>
   <p style="font-size:13px" data-t>Chrome ya da Safari önerilir. Brave hareket sensörünü engelleyebilir.</p>
+  <p style="font-size:13px"><a href="gizlilik.html" style="color:#7cc4ff" data-t>Gizlilik</a></p>
   <div class="bolum" id="ikinci">
     <h2 data-t>Bilgisayar ekranında oyna</h2>
     <p data-t>Bilgisayarda bu adresi aç. Çıkan QR kodu telefonla okut ya da kodu buraya yaz:</p>
@@ -954,6 +957,8 @@ for (const [id, yon] of [['sol', -1], ['sag', 1]]) {
 }
 
 // --- Ekran ve sayfa ---
+// İnternetsiz açılış (sw.js). Kaydolmazsa (ör. server.py'nin kendi sertifikası) oyun yine çalışır.
+navigator.serviceWorker?.register('sw.js').catch(() => {});
 // Ekran kapanmasın: kapanırsa ölçüm kesilir ve motorlar durur.
 async function ekraniAcikTut(){ try { await navigator.wakeLock.request('screen'); } catch {} }
 document.addEventListener('visibilitychange', () => {

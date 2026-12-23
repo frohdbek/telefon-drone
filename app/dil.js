@@ -49,6 +49,7 @@ const SOZLUK = {
   'Kamera izliyor': 'Camera tracking', 'Kamera göremiyor, gaz sabit': 'Camera lost tracking, throttle held',
   'Modu değiştirmek için önce DURDUR': 'STOP first to change mode', 'Kamera açılamadı': 'Could not open camera',
   'Bu cihaz için grafik kalitesi düşürüldü': 'Graphics quality was lowered for this device',
+  'Gizlilik': 'Privacy',
   'Harita': 'Map', 'Ses': 'Sound', 'Grafik': 'Graphics', 'Grafik kalitesi': 'Graphics quality', 'Düşük': 'Low', 'Orta': 'Medium', 'Yüksek': 'High',
   'Oyun takılıyorsa ya da telefon ısınıyorsa düşür.': 'Lower this if the game stutters or the phone gets hot.', 'Dil': 'Language',
   // --- Ayarlar ---
