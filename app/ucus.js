@@ -108,7 +108,7 @@ const TEMALAR = {
   gece:      {gok: [0x02050d, 0x15233f], sis: [0x0a1020, 25, 110], zemin: 0x1f2d20, hemi: [0x8aa0d8, 0x101810, 0.45], gunes: [0x9db4ff, 0.3], kapiIsik: 3, yildiz: true},
   orman:     {gok: [0x4a7d9c, 0xbcd6c6], sis: [0xb4d0bd, 30, 120], zemin: 0x2f5c2f, hemi: [0xe0f0e0, 0x35502f, 1.6], gunes: [0xfff2d0, 1.7], kapiIsik: 1.2},
   kanyon:    {gok: [0x2c6fa8, 0xf2dcb8], sis: [0xf0d6b0, 60, 220], zemin: 0xb5835a, hemi: [0xfff0d8, 0x7a5638, 1.7], gunes: [0xfff0c8, 2.1], kapiIsik: 1.2},
-  sisli:     {gok: [0x7d96a8, 0xdfe6ea], sis: [0xdfe6ea, 25, 190], zemin: 0x3f7a3c, hemi: [0xf0f4f6, 0x3a5a38, 1.7], gunes: [0xffffff, 1.2], kapiIsik: 1.3},
+  karaorman: {gok: [0x5b86a8, 0xc6d6cf], sis: [0x9fb8ae, 25, 170], zemin: 0x26402a, hemi: [0xdcebe6, 0x22331f, 1.4], gunes: [0xfff0cc, 1.7], kapiIsik: 1.4},
   salon:     {gok: [0x2b2723, 0x2b2723], sis: [0x2b2723, 20, 60], zemin: 0x8a7a66, hemi: [0xe6f2ff, 0x4a5a40, 1.3], gunes: [0xffffff, 2], kapiIsik: 1},
 };
 
@@ -285,28 +285,116 @@ HARITALAR.kanyon = (() => {
   };
 })();
 
-// Çay tarlası (Rize): alçak çay sıraları, uzakta tepeler, sisli hava, denizden hafif rüzgâr.
-// Kapılar sıraların (1 m) rahatça üstünde.
-HARITALAR.cay = (() => {
-  const kapilar = yolUret(5, 10, {aralik: 14, donus: 35, merkezden: 40, yMin: 3.1, yMax: 4});
-  const engeller = [];
-  for (let z = -90; z <= 14; z += 3.4) for (let x = -60; x < 60; x += 28) {
-    const cx = x + 12;
-    if (Math.abs(cx) < 16 && Math.abs(z) < 12) continue;       // kalkış alanı açık kalsın
-    engeller.push({x: cx, z: Math.round(z * 10) / 10, en: 24, derin: 1.6, y: 0, boy: 1, gorsel: 'cay'});
+// Kara Orman: haritaların en büyüğü. Sık ladin ormanından dereye, oradan dar boğaza ve vadinin
+// sonundaki dev şelaleye giden yolculuk. Vadinin biçimi (duvarlar, dere, şelaleler) burada bir kez
+// tanımlanır; hem çarpışma kutuları hem görüntü (manzara_selale.js) aynı sayılardan üretilir.
+HARITALAR.selale = (() => {
+  const r = rastgele(41), yuv = v => Math.round(v * 10) / 10;
+  // [z, değer] noktalarından yumuşak geçen eğri (z küçüldükçe vadinin içine gidilir).
+  const egri = n => z => {
+    if (z >= n[0][0]) return n[0][1];
+    for (let i = 1; i < n.length; i++) if (z >= n[i][0]) {
+      const o = (n[i - 1][0] - z) / (n[i - 1][0] - n[i][0]);
+      return n[i - 1][1] + (n[i][1] - n[i - 1][1]) * o * o * (3 - 2 * o);
+    }
+    return n[n.length - 1][1];
+  };
+  const BAS = 52, SON = -558, UC0 = 14, UC1 = -520;          // vadinin iki ucu yuvarlak kapanır
+  const solD = egri([[0, -52], [-60, -56], [-110, -50], [-150, -36], [-190, -30], [-222, -12], [-250, -9], [-282, -16], [-312, -25], [-342, -50], [-420, -54], [-470, -45], [-520, -44]]);
+  const sagD = egri([[0, 52], [-60, 54], [-110, 46], [-150, 36], [-190, 22], [-222, 16], [-250, 18], [-282, 11], [-312, 12], [-342, 40], [-420, 50], [-470, 45], [-520, 42]]);
+  const uc = z => z > UC0 ? Math.sqrt(Math.max(0, 1 - ((z - UC0) / (BAS - UC0)) ** 2)) : z < UC1 ? Math.sqrt(Math.max(0, 1 - ((UC1 - z) / (UC1 - SON)) ** 2)) : 1;
+  const duvar = (d0, d1) => z => { const a = d0(z), o = (a + d1(z)) / 2; return o + (a - o) * uc(z); };
+  const sol = duvar(solD, sagD), sag = duvar(sagD, solD);
+  const nehir = egri([[60, 31], [0, 29], [-60, 30], [-112, 17], [-150, 1], [-195, -6], [-240, 5], [-280, 0], [-312, -7], [-362, 11], [-420, 17], [-470, 5], [-520, -1]]);
+  const nehirEn = egri([[0, 3.6], [-110, 4], [-150, 6.5], [-195, 4.6], [-280, 4.8], [-362, 7], [-430, 5], [-490, 8], [-522, 22], [-550, 24]]);
+  // Kaya duvarların yüksekliği: orman bölümünde yamaç, boğazda ve sonda uçurum. Sağ taraf sonda alçak: güneş şelaleye oradan vurur.
+  const tepeSol = egri([[0, 22], [-64, 22], [-120, 25], [-152, 29], [-222, 44], [-262, 47], [-312, 40], [-372, 25], [-440, 33], [-500, 46], [-545, 56]]);
+  const tepeSag = egri([[0, 22], [-120, 24], [-226, 43], [-262, 42], [-312, 32], [-372, 25], [-440, 24], [-505, 22], [-538, 25], [-551, 46], [-557, 56]]);
+  // Yan derecikler: şelalenin dibinden ana dereye.
+  const dereler = [[[-53, -64], [-40, -60], [-24, -65], [-6, -61], [12, -66], [28, -62]], [[-34, -152], [-24, -150], [-12, -153], [-2, -152]], [[44, -374], [32, -372], [20, -375], [12, -376]], [[-50, -440], [-38, -436], [-22, -441], [-4, -436], [14, -438]],
+    [[15, -228], [9, -229], [3, -227]], [[-12, -266], [-6, -265], [1, -266]], [[13, -249], [5, -248]], [[-5, -249], [2, -248]]]
+    .map((n, i) => ({n, en: [1.3, 3, 3.6, 1.6, 1.5, 1.9, 2.4, 1.8][i]}));
+  // Şelaleler: x, z = dudağın ortası; nx, nz = vadinin içine bakan yön.
+  const s = (yan, z, en) => ({x: yan < 0 ? sol(z) : sag(z), z, nx: -yan, nz: 0, en, boy: (yan < 0 ? tepeSol : tepeSag)(z) - 0.6});
+  const son = (x, en) => { const o = (solD(UC1) + sagD(UC1)) / 2, y = (sagD(UC1) - solD(UC1)) / 2, u = (x - o) / y, z = UC1 - (UC1 - SON) * Math.sqrt(1 - u * u);
+    const b = Math.hypot(u / y, (z - UC1) / (UC1 - SON) ** 2); return {x, z, nx: -u / y / b, nz: -(z - UC1) / (UC1 - SON) ** 2 / b, en, boy: (x < o ? tepeSol : tepeSag)(z) - 0.6}; };
+  const selaleler = [s(-1, -64, 3), s(-1, -152, 10), s(1, -228, 3.4), s(-1, -266, 5), s(1, -374, 14), s(-1, -440, 4), son(-1, 27), son(-29, 6), son(29, 8)];
+
+  const suUzaklik = (x, z) => {                               // suyun kıyısına uzaklık (içerideyse eksi)
+    let en = Math.abs(x - nehir(z)) - nehirEn(z);          // kıyı cetvelle çizilmiş gibi durmasın: aşağıda dalgalandırılır
+    for (const {n, en: g} of dereler) for (let i = 1; i < n.length; i++) {
+      const [ax, az] = n[i - 1], dx = n[i][0] - ax, dz = n[i][1] - az, o = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+      en = Math.min(en, Math.hypot(x - ax - dx * o, z - az - dz * o) - g);
+    }
+    return en + 0.55 * Math.sin(x * 0.45 + z * 0.31) + 0.4 * Math.sin(z * 0.83 - x * 0.6) + 0.22 * Math.sin(x * 1.9 + z * 1.4);
+  };
+
+  // Rota: orman -> dere -> boğaz ve kaya kemer -> yaşlı orman -> şelaleye tırmanış.
+  const nokta = [[0, 2.6, -14], [-7, 2.8, -34], [-19, 3, -53], [-23, 2.8, -75], [-11, 3.2, -95], [3, 3, -114], [7, 2.5, -135], [-1, 3.2, -156], [-6, 2.5, -178], [-5, 3, -201],
+    [3, 5, -223], [6, 7, -243], [2, 5.6, -265], [-4, 4, -287], [-7, 3, -308], [1, 3.2, -328], [10, 2.6, -347], [-3, 3, -365], [-20, 3.4, -380], [-27, 3, -401], [-15, 3.2, -420],
+    [3, 3.2, -434], [14, 4.5, -451], [9, 7, -472], [1, 10, -491], [-1, 13, -511]];
+  const kapilar = nokta.map(([x, y, z], i) => {
+    const a = nokta[i - 1] || [0, 0, 0], b = nokta[i + 1] || nokta[i];
+    return {x, y, z, yon: i ? Math.round((Math.atan2(b[0] - a[0], a[2] - b[2]) / RAD + 360) % 360) : 0, en: 4.4, boy: 3.2};
+  });
+
+  const engeller = [], ekle = (x, z, en, derin, y, boy, gorsel) => engeller.push({x: yuv(x), z: yuv(z), en: yuv(en), derin: yuv(derin), y: yuv(y), boy: yuv(boy), gorsel});
+  // Vadi duvarları: 6 m'lik dilimler, yuvarlak uçlarda 2 m.
+  for (let z = BAS - 1; z > SON;) {
+    const adim = z > UC0 || z < UC1 ? 2 : 6, o = z - adim / 2;
+    for (const [d, tepe, yan] of [[sol, tepeSol, -1], [sag, tepeSag, 1]]) {
+      const ic = (d(z) + d(o) + d(z - adim)) / 3, en = 68 - ic * yan;
+      ekle(ic + yan * en / 2, o, en, adim, 0, Math.max(23, tepe(o)), 'duvar');
+    }
+    z -= adim;
   }
-  const dekor = [];
-  const r = rastgele(8);
-  for (let i = 0; i < 9; i++) {
-    const a = i / 9 * Math.PI * 2 + r() * 0.3, uzak = 130 + r() * 30;
-    dekor.push({tur: 'tepe', x: Math.round(Math.cos(a) * uzak), z: Math.round(Math.sin(a) * uzak), r: 40 + r() * 25, h: 25 + r() * 30});
+  // Suyun üstüne devrilmiş ulu ladin (altından geçilir), iki ucundaki kayalar, boğazdaki kaya kemer.
+  ekle(-5, -190, 25, 1.4, 5.8, 1.4, 'kutuk'); ekle(-15, -190, 5, 5, 0, 5.8, 'tas'); ekle(5.5, -190, 5, 5, 0, 5.8, 'tas');
+  ekle(4, -254, 36, 7, 11, 7, 'kemer');
+  const bos = (x, z, yol, su) => x > sol(z) + 2.5 && x < sag(z) - 2.5 && Math.hypot(x, z) > 7 && yolaUzaklik(kapilar, x, z) > yol && suUzaklik(x, z) > su;
+  const araligi = (x, z, d) => !engeller.some(e => e.gorsel !== 'duvar' && Math.abs(e.x - x) < e.en / 2 + d && Math.abs(e.z - z) < e.derin / 2 + d);
+  // Su içen geyikler.
+  for (const [x, z] of [[24.5, -100], [21, -330], [26.5, -424]]) ekle(x, z, 0.8, 1.8, 0, 1.7, 'geyik');
+  // Dere yatağındaki ve orman içindeki kayalar, yerde yatan kütükler.
+  for (let d = 0, n = 0; d < 900 && n < 46; d++) {
+    const z = 20 - r() * 530, dere = r() < 0.7, x = dere ? nehir(z) + (r() * 2 - 1) * (nehirEn(z) + 1.5) : sol(z) + r() * (sag(z) - sol(z)), b = 1.2 + r() * r() * 3;
+    if (!bos(x, z, 3 + b / 2, dere ? -99 : 1.5) || !araligi(x, z, b / 2 + 0.6)) continue;
+    ekle(x, z, b, b * (0.8 + r() * 0.4), 0, b * (0.5 + r() * 0.25), 'tas'); n++;
+  }
+  for (let d = 0, n = 0; d < 600 && n < 16; d++) {
+    const z = 10 - r() * 480, x = sol(z) + r() * (sag(z) - sol(z)), yat = r() < 0.5, b = 5 + r() * 5, k = 0.7 + r() * 0.4;
+    if (!bos(x, z, 6.5, 6) || !araligi(x, z, 5)) continue;
+    ekle(x, z, yat ? b : k, yat ? k : b, 0, k, 'kutuk'); n++;
+  }
+  // Ladinler. Gövde çarpar; dallar 9 m'den yukarıda başlar, yumuşaktır. Yolun çevresinde orman sıktır.
+  for (let d = 0, n = 0; d < 14000 && n < 640; d++) {
+    const z = 48 - r() * 590, x = sol(z) + r() * (sag(z) - sol(z)), u = yolaUzaklik(kapilar, x, z);
+    if (!bos(x, z, 3.9, 1.6) || z < -478 && u < 20 || z < -210 && z > -312 && (Math.min(x - sol(z), sag(z) - x) > 6 || r() < 0.6) || !araligi(x, z, u < 22 ? 4 : 5.6)) continue;
+    ekle(x, z, 0.8 + r() * r() * 0.8, 0, 0, 24, 'agac'); engeller[engeller.length - 1].derin = engeller[engeller.length - 1].en; n++;
   }
   return {
-    ad: {tr: 'Çay tarlası', en: 'Tea fields'},
-    aciklama: {tr: 'Rize tarzı çay sıraları üstünde sisli sabah', en: 'A misty morning above rows of tea bushes'},
-    tema: 'sisli', zeminRenk: 0x3f7a3c, tavan: 12, alan: {xMin: -90, xMax: 90, zMin: -110, zMax: 40},
-    ruzgar: 0.8, ruzgarYon: 200,
-    kapilar, engeller, dekor, toplanabilir: araToplanabilir(kapilar),
+    ad: {tr: 'Kara Orman', en: 'Black Forest'},
+    aciklama: {tr: 'Yabani vadi: karanlık orman, dereler, boğaz ve dev şelale', en: 'A wild valley: dark forest, streams, a gorge and a giant waterfall'},
+    tema: 'karaorman', tavan: 20, alan: {xMin: -66, xMax: 66, zMin: -562, zMax: 54},
+    vadi: {sol, sag, nehir, nehirEn, tepeSol, tepeSag, dereler, selaleler, suUzaklik, BAS, SON, UC0, UC1},
+    // Tanıtım çekimi (yalnız tek oyuncuda, motor kapalıyken): belgesel açılışı gibi kısa planlar.
+    // Her plan: süre (sn), kameranın başı ve sonu [x, y, z, baktığı x, y, z].
+    tanitim: [
+      {sure: 4.5, bas: [2, 45, -150, 2, 27, -290], son: [2, 47, -196, 0, 25, -340]},
+      {sure: 4, bas: [13, 2.2, -88, 25, 1.7, -101], son: [17, 1.8, -90.5, 24.5, 1.6, -101]},
+      {sure: 5, bas: [10, 6, -486, -5, 20, -556], son: [-5, 13, -500, 0, 26, -556]},
+      {sure: 3.5, bas: [-5, 4.2, 10, 0, 2, -14], son: [0, 2.1, 4.5, 0, 0.9, -3]},
+    ],
+    // Belgesel anlatımı: drone bu z'yi geçince altyazı çıkar.
+    anlatim: [
+      {z: -8, tr: 'Burada yol yok, iz yok. Güneş, sık ladinlerin arasından yere güçlükle ulaşıyor.', en: 'No roads here, no trails. Sunlight barely reaches the ground between the dense spruces.'},
+      {z: -88, tr: 'Suyun sesi yaklaşıyor. Geyikler sabahları su içmek için dere kıyısına iner.', en: 'The sound of water is getting closer. Deer come down to the stream to drink in the morning.'},
+      {z: -140, tr: 'Eriyen kar, dağın içinden geçip vadiye dökülüyor.', en: 'Melted snow runs through the mountain and falls into the valley.'},
+      {z: -212, tr: 'Su, sert kayayı binlerce yılda oydu. Boğaz burada iyice daralıyor.', en: 'Over thousands of years the water carved the hard rock. Here the gorge closes in.'},
+      {z: -335, tr: 'Yaşlı orman. Ladinler 40 metreyi aşabilir, yüzlerce yıl yaşayabilir.', en: 'Old forest. Spruces can grow taller than 40 metres and live for hundreds of years.'},
+      {z: -455, tr: 'Vadinin sonu. Bütün suların geldiği yer: 55 metrelik büyük şelale.', en: 'The end of the valley, where all the water comes from: the great 55-metre waterfall.'},
+    ],
+    kapilar, engeller, toplanabilir: araToplanabilir(kapilar),
   };
 })();
 

@@ -1,196 +1,219 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0d141c">
+<meta name="theme-color" content="#111315">
 <title>Telefon Drone</title>
 <link rel="icon" href="simge/simge-192.png">
 <link rel="apple-touch-icon" href="simge/simge-192.png">
 <link rel="manifest" href="manifest.json">  <!-- telefona uygulama gibi kurulabilsin -->
+<link rel="stylesheet" href="arayuz.css">
 <style>
- /* Durum renkleri renk körlüğüne uygun (Okabe-Ito). Durum hiçbir yerde yalnızca renkle anlatılmaz. */
- :root{--yesil:#009e73;--kirmizi:#d55e00;--turuncu:#ffb020;--mavi:#0072b2;--acikmavi:#56b4e9;--sari:#f0e442;
-       --zemin:#0d141c;--yuzey:#18222d;--yuzey2:#243140;--yazi:#f2f5f8;--soluk:#b3bfcb;--cam:#0d141cb8}
- *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
- [hidden]{display:none!important}
- html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--zemin);color:var(--yazi);
-           font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
- button,select,input{font:inherit}
- button{color:inherit;border:0;border-radius:14px;cursor:pointer;background:var(--yuzey2)}
- button:active{filter:brightness(1.25)}
- button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,#kayan:focus-visible{outline:3px solid var(--sari);outline-offset:2px}
- svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
- a{color:var(--acikmavi)}
+ html,body{height:100%;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+ button:active{filter:brightness(.9)}
 
- /* --- Menü: seçili harita ekranın kendisi, yana kaydırınca değişir --- */
- #giris{position:fixed;inset:0;z-index:3;background:var(--zemin)}
+ /* --- Menü: üstte harita (kaydırılır), altta beyaz bilgi levhası --- */
+ #giris{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;background:var(--kagit)}
+ #vitrin{position:relative;flex:1;min-height:0;background:var(--murekkep)}
  #kayan{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x}
  #kayan::-webkit-scrollbar{display:none}
  #kayan>div{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;overflow:hidden}
- #kayan img{width:100%;height:82%;object-fit:cover;object-position:50% 40%;display:block}
- #giris::after{content:"";position:absolute;inset:0;pointer-events:none;
-   background:linear-gradient(#0d141c99,#0d141c00 16%,#0d141c00 42%,#0d141ce0 66%,#0d141c 80%)}
- #menuUst{position:absolute;z-index:1;top:max(14px,env(safe-area-inset-top));left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
- #menuUst h1{margin:0;font-size:19px;font-weight:800;text-shadow:0 1px 6px #000a}
- #menuYildiz{font-weight:700;font-size:16px;background:var(--cam);padding:6px 12px;border-radius:99px;color:var(--sari)}
- #menuAlt{position:absolute;z-index:1;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;padding:0 20px max(12px,env(safe-area-inset-bottom));pointer-events:none}
- #menuAlt button{pointer-events:auto}
- #haritaBolum h2,#eslesBilgi h2{margin:0;font-size:42px;line-height:1.05;font-weight:800;letter-spacing:-.02em;text-shadow:0 2px 14px #000a}
- #haritaBolum p,#eslesBilgi p{margin:8px 0 0;font-size:16px;line-height:1.4;color:#dbe2e9}
- #haritaAciklama{min-height:2.8em}
- #haritaRekor{font-weight:700;color:var(--turuncu)!important}
- #noktalar{display:flex;gap:5px;margin:14px 0 0}
- #noktalar i{flex:1;height:4px;border-radius:2px;background:#ffffff40}
- #noktalar i.secili{background:var(--turuncu)}
- #eslesKod{font-family:ui-monospace,monospace;letter-spacing:4px}
- #girisDurum{color:var(--turuncu);line-height:1.4;margin-top:8px}
- #basla{width:100%;height:68px;margin-top:16px;font-size:28px;font-weight:800;border-radius:20px;background:var(--turuncu);color:#1a1204}
- #basla:disabled{background:var(--yuzey2);color:var(--soluk);font-size:20px}
- #menuNav{display:flex;gap:4px;margin-top:10px}
- #menuNav button{flex:1;min-width:0;background:none;padding:8px 2px;font-size:13px;color:#dbe2e9;display:flex;flex-direction:column;align-items:center;gap:4px}
+ #kayan img{width:100%;height:100%;object-fit:cover;object-position:50% 68%;display:block}
+ #vitrin::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#111315a6,#11131500 26%,#11131500 72%,#111315a6)}
+ #menuUst{position:absolute;z-index:1;top:max(14px,env(safe-area-inset-top));left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;color:#fff;pointer-events:none}
+ #menuYildiz{font:700 18px/1 var(--dar);font-variant-numeric:tabular-nums}
+ #noktalar{position:absolute;z-index:1;left:0;right:0;bottom:8px;padding:4px 16px}
+ #noktalar button{width:62px;height:46px}
+ #levha{flex:none;width:100%;padding:18px 20px max(8px,env(safe-area-inset-bottom))}
+ #haritaUst{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:14px;align-items:center}
+ #levha h2{font-size:38px}
+ #levha p{margin-top:6px;font-size:15px;line-height:1.35;color:var(--ikincil)}
+ #haritaAciklama{min-height:2.7em}
+ #kroki .kroki{width:104px;height:92px}
+ #haritaBolum .olgular{margin-top:12px;justify-content:space-between;max-width:330px}
+ #eslesKod{letter-spacing:.14em;margin-top:4px}
+ #girisDurum{color:var(--dur);line-height:1.4;font-size:15px}
+ #girisDurum:not(:empty){margin-top:10px}
+ #basla{width:100%;height:62px;margin-top:16px;font:700 28px/1 var(--dar);background:var(--vurgu);color:var(--murekkep)}
+ #basla:disabled{background:var(--gri);color:var(--ikincil);font-size:20px}
+ #menuNav{display:flex;gap:4px;margin-top:8px}
+ #menuNav button{flex:1;min-width:0;min-height:56px;background:none;padding:6px 2px;font-size:13px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:4px}
 
  /* --- Alttan açılan paneller --- */
- .panel{position:fixed;inset:0;z-index:5;display:none;background:#060a0ea8;align-items:flex-end;justify-content:center}
+ .panel{position:fixed;inset:0;z-index:5;display:none;background:#11131599;align-items:flex-end;justify-content:center}
  .panel.acik{display:flex}
- .panelKutu{width:100%;max-width:560px;max-height:88%;overflow:auto;overscroll-behavior:contain;background:var(--yuzey);border-radius:24px 24px 0 0;
+ .panelKutu{width:100%;max-width:560px;max-height:88%;overflow:auto;overscroll-behavior:contain;background:var(--kagit);border-radius:16px 16px 0 0;
             padding:0 20px max(24px,env(safe-area-inset-bottom));animation:cik .22s cubic-bezier(.2,.8,.3,1)}
  @keyframes cik{from{transform:translateY(40px);opacity:0}}
- @media (prefers-reduced-motion:reduce){.panelKutu{animation:none}}
- .panelBas{position:sticky;top:0;z-index:1;background:var(--yuzey);display:flex;justify-content:space-between;align-items:center;padding:16px 0 10px}
- .panelBas h2{margin:0;font-size:24px;font-weight:800}
- .yuvarlak{width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
- .panelKutu p{font-size:15px;line-height:1.5;color:var(--soluk);margin:6px 0}
+ .panelBas{position:sticky;top:0;z-index:1;background:var(--kagit);display:flex;justify-content:space-between;align-items:center;padding:16px 0 10px}
+ .panelBas h2{font-size:28px}
+ .yuvarlak{width:48px;height:48px;padding:0;display:grid;place-items:center;flex:none}
+ .panelKutu p{font-size:15px;line-height:1.5;color:var(--ikincil);margin:6px 0}
  /* yardım */
  #yardim ol{list-style:none;margin:0;padding:0}
- #yardim li{padding:14px 0;border-top:1px solid #ffffff14;font-size:16px;line-height:1.45;color:var(--soluk)}
- #yardim li b{display:block;color:var(--yazi);font-size:18px}
+ #yardim li{padding:14px 0;border-top:1px solid var(--cizgi);line-height:1.45;color:var(--ikincil)}
+ #yardim li b{display:block;color:var(--murekkep);font:700 20px/1.3 var(--dar)}
  /* bilgisayar */
- #ekranAdresi{display:block;word-break:break-all;color:var(--yazi);font-size:18px;font-weight:700;background:var(--zemin);border-radius:12px;padding:12px;user-select:text;-webkit-user-select:text}
+ #ekranAdresi{display:block;word-break:break-all;font-size:18px;font-weight:600;background:var(--gri);border-radius:10px;padding:12px;user-select:text;-webkit-user-select:text}
  #kodSira{display:flex;gap:8px;margin-top:12px}
- #kodGir{flex:1;min-width:0;height:60px;font-size:26px;padding:0 14px;border-radius:14px;border:2px solid #4a5c6f;background:var(--zemin);
-         color:#fff;text-transform:uppercase;letter-spacing:6px;font-family:ui-monospace,monospace}
- #kodBagla{background:var(--turuncu);color:#1a1204;font-weight:800;padding:0 22px;font-size:18px}
- #kodDurum{color:var(--turuncu)!important;min-height:1.5em}
+ #kodGir{flex:1;min-width:0;height:60px;font:700 30px/1 var(--dar);padding:0 14px;border-radius:10px;border:2px solid var(--murekkep);background:var(--kagit);text-transform:uppercase;letter-spacing:.2em}
+ #kodBagla{background:var(--vurgu);font:700 20px/1 var(--dar);padding:0 22px}
+ #kodDurum{color:var(--dur)!important;min-height:1.5em}
  /* drone */
- #onizleme{display:block;width:210px;height:150px;margin:0 auto}
- .droneListe{display:grid;grid-template-columns:1fr 1fr;gap:8px}
- .droneKart{padding:12px 14px;border-radius:14px;background:var(--zemin);border:2px solid transparent;cursor:pointer;position:relative}
- .droneKart:has(input:checked){border-color:var(--turuncu)}
+ #onizleme{display:block;width:100%;height:170px;background:var(--murekkep);border-radius:12px;padding:8px}
+ .droneListe{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+ .droneKart{padding:12px 14px;border-radius:10px;border:1px solid var(--cizgi);cursor:pointer;position:relative}
+ .droneKart:has(input:checked){border-color:var(--murekkep);box-shadow:inset 0 0 0 1px var(--murekkep);background:var(--gri)}
  .droneKart input{position:absolute;opacity:0}
- .droneKart:has(input:focus-visible){outline:3px solid var(--sari);outline-offset:2px}
- .droneKart b{display:block;font-size:17px}.droneKart span{font-size:14px;line-height:1.35;color:var(--soluk)}
+ .droneKart:has(input:focus-visible){outline:3px solid #1c6dd0;outline-offset:2px}
+ .droneKart b{display:block;font:700 19px/1.2 var(--dar)}.droneKart span{font-size:14px;line-height:1.35;color:var(--ikincil)}
  .renkler{display:flex;justify-content:space-between;gap:6px;margin:16px 0 6px}
- .renkTopu{width:44px;height:44px;border-radius:50%;border:3px solid var(--yuzey);position:relative;padding:0;overflow:hidden}
- .renkTopu[aria-checked=true]{outline:3px solid var(--turuncu)}
- .renkTopu.kilitli{filter:grayscale(1) brightness(.5)}
- .renkTopu small{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:#fff;text-shadow:0 0 3px #000}
- .yildizYazi{color:var(--sari)!important}
+ .renkTopu{width:44px;height:44px;flex:0 1 44px;border-radius:50%;box-shadow:inset 0 0 0 1px #0004;position:relative;padding:0;overflow:hidden}
+ .renkTopu[aria-checked=true]{outline:3px solid var(--murekkep);outline-offset:2px}
+ .renkTopu.kilitli{filter:grayscale(1) brightness(.6)}
+ .renkTopu small{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
  /* ayarlar */
- #ayarlar summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:56px;font-size:18px;font-weight:700;border-top:1px solid #ffffff14;cursor:pointer}
+ #ayarlar summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:56px;font:700 20px/1.2 var(--dar);border-top:1px solid var(--cizgi);cursor:pointer}
  #ayarlar summary::-webkit-details-marker{display:none}
- #ayarlar summary::after{content:"";width:9px;height:9px;border:solid var(--soluk);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 8px 4px 0}
+ #ayarlar summary::after{content:"";width:9px;height:9px;border:solid var(--ikincil);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 8px 4px 0}
  #ayarlar details[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
  .ayar{padding:2px 0 18px}
- .ayar>div:first-child:not(.secenekler){font-size:16px}
- .ayar label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:16px;min-height:48px}
+ .ayar label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px}
  .ayar p{margin:4px 0 0;font-size:14px}
- .ayar select{height:44px;border-radius:12px;border:0;background:var(--yuzey2);color:var(--yazi);padding:0 12px}
- .ayar input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--turuncu)}
- .ayar input[type=checkbox]{-webkit-appearance:none;appearance:none;width:52px;height:32px;border-radius:16px;background:#44566a;position:relative;flex:none;margin:0;transition:background .15s}
- .ayar input[type=checkbox]::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
- .ayar input[type=checkbox]:checked{background:var(--yesil)}
- .ayar input[type=checkbox]:checked::after{transform:translateX(20px)}
- .secenekler{display:flex;gap:4px;margin-top:8px;background:var(--zemin);border-radius:14px;padding:4px}
- .secenekler button{flex:1;min-height:44px;padding:6px;border-radius:11px;background:none;font-size:15px}
- .secenekler button[aria-pressed=true]{background:var(--turuncu);color:#1a1204;font-weight:700}
- .secenekler.eylem{background:none;padding:0;gap:8px}.secenekler.eylem button{background:var(--yuzey2)}
- #kalibreDurum,#ogrenDurum,#sihirbazDurum{min-height:20px;color:var(--turuncu)}
- #grafik{width:100%;height:110px;background:var(--zemin);border-radius:12px;display:block;margin-top:8px}
- #grafikIpucu{font-size:13px;line-height:1.4;color:var(--soluk);margin-top:6px}
+ .ayar select{height:44px;border-radius:10px;border:0;background:var(--gri);padding:0 12px}
+ .ayar input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--murekkep)}
+ .ayar .secenekler{margin-top:8px}
+ .secenekler.eylem{background:none;padding:0;gap:8px}.secenekler.eylem button{background:var(--gri);font-weight:600}
+ #kalibreDurum,#ogrenDurum,#sihirbazDurum{min-height:20px;color:var(--murekkep);font-weight:600}
+ #grafik{width:100%;height:110px;background:var(--murekkep);border-radius:10px;display:block;margin-top:8px}
+ #grafikIpucu{font-size:13px;line-height:1.4;color:var(--ikincil);margin-top:6px}
 
  /* --- Oyun ekranı --- */
- #oyun{position:fixed;inset:0;display:none;isolation:isolate}
+ #oyun{position:fixed;inset:0;display:none;isolation:isolate;color:#fff;--ustBosluk:max(12px,env(safe-area-inset-top))}
  #sahne{position:absolute;inset:0;z-index:-1}
- #ust{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:grid;grid-template-columns:104px 1fr 104px;align-items:start}
- #oyun::before{content:"";position:absolute;z-index:0;inset:0 0 auto;height:170px;background:linear-gradient(#0d141c99,#0d141c00);pointer-events:none}
- #ustSol{display:flex;gap:8px}
- #ustSol button{background:var(--cam)}
- #oyun.ucuyor #ustSol,#oyun.ucuyor #harm{visibility:hidden}
- #sayac{text-align:center;text-shadow:0 1px 6px #000c;font-variant-numeric:tabular-nums}
- #sure{font-size:36px;line-height:1;font-weight:800}
- #kapi{font-size:16px;font-weight:700;margin-top:4px}
- #kalanSatir{display:inline-block;margin-top:6px;font-size:16px}
- #kalan{font-size:22px;font-weight:bold;color:var(--sari)}
- #kalan.az{color:#fff;background:var(--kirmizi);border-radius:6px;padding:0 6px}
- #ustSag{text-align:right;font-size:14px;line-height:1.35;text-shadow:0 1px 5px #000c;font-variant-numeric:tabular-nums}
- #eniyi{font-weight:700}
- #durumSatir{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 92px);left:0;right:0;text-align:center;pointer-events:none}
- #durumSatir>span{display:inline-block;max-width:88%;background:var(--cam);border-radius:99px;padding:6px 14px;font-size:14px}
- #armYazi{font-weight:800;color:#7fd8b5}
- #armYazi.acik{color:#ffb38a}
- #armYazi.acik::before{content:"● "}
- #oyun.ucuyor #durumSatir.sakin{display:none}
- #mesaj{position:absolute;left:0;right:0;top:30%;text-align:center;font-size:24px;line-height:1.3;font-weight:800;padding:0 28px;
-        text-shadow:0 2px 10px #000,0 0 3px #000a;white-space:pre-line;pointer-events:none;text-wrap:balance}
- #mesaj.buyuk{font-size:110px;line-height:1;top:20%}
- #mesaj.sonuc{left:20px;right:20px;top:24%;max-width:440px;margin:0 auto;padding:22px 18px;background:#0d141ce6;border-radius:24px;font-size:16px;line-height:1.7;font-weight:500;text-shadow:none}
- #mesaj.sonuc::first-line{font-size:30px;font-weight:800;color:var(--turuncu)}
- #alt{position:absolute;left:0;right:0;bottom:0;padding:40px 16px max(16px,env(safe-area-inset-bottom));background:linear-gradient(#0d141c00,#0d141ccc 45%)}
+ #ust{position:absolute;top:var(--ustBosluk);left:12px;right:12px;display:grid;grid-template-columns:104px minmax(0,1fr) 104px;column-gap:8px;align-items:start;justify-items:center}
+ #ustSol{display:flex;gap:8px;justify-self:start}
+ #ustSol button{background:var(--kunye)}
+ #oyun.ucuyor #ustSol,#oyun.ucuyor #ustSag{visibility:hidden}
+ #sayac{background:var(--kunye);border-radius:10px;padding:8px 12px 10px;width:100%;max-width:168px;text-align:center}
+ #sure{font-size:38px;white-space:nowrap}
+ #kapi{font-size:14px;margin:2px 0 6px}
+ #kalanSatir{margin-top:8px;font-size:14px}
+ #kalan{font-size:22px;padding:1px 6px;border-radius:5px}
+ #kalan.az{background:var(--dur)}
+ #ustSag{justify-self:end;text-align:right;font-size:13px;line-height:1.3;background:var(--kunye);border-radius:10px;padding:7px 10px;min-height:48px;max-width:100%}
+ #eniyi{font-size:16px;white-space:nowrap}
+ /* Kalkıştan önce tek kart: durum, ne yapılacağı, hareketle ARM anahtarı */
+ #durumSatir{position:absolute;top:calc(var(--ustBosluk) + 104px);left:16px;right:16px;max-width:440px;margin:0 auto;background:var(--kagit);color:var(--murekkep);border-radius:12px;padding:12px 14px}
+ #armYazi{font:700 18px/1.2 var(--dar)}
+ #neden{font-size:14px;color:var(--ikincil)}
+ #ipucu{font:700 21px/1.2 var(--dar);font-stretch:85%;margin-top:4px;text-wrap:balance}
+ #harm{width:100%;min-height:44px;margin-top:10px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+ #harm::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--ikincil)}
+ #harm.acik::before{background:var(--ac);border-color:var(--ac)}
+ #oyun.ucuyor #durumSatir{padding:8px 14px}
+ #oyun.ucuyor #ipucu,#oyun.ucuyor #harm,#oyun.ucuyor #durumSatir.sakin,#oyun.bitti #durumSatir{display:none}
+ #mesaj{position:absolute;left:50%;top:26%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);text-align:center;font:700 23px/1.25 var(--dar);
+        background:var(--kunye);border-radius:10px;padding:10px 16px;white-space:pre-line;pointer-events:none;text-wrap:balance}
+ #mesaj:empty,#oyun.bitti #mesaj{display:none}
+ #mesaj.buyuk{font-size:150px;line-height:1;top:16%;background:none;text-shadow:0 3px 18px #000b}
+ /* Tur sonucu */
+ #oyun.bitti #sayac{visibility:hidden}
+ #sonuc{position:absolute;top:calc(var(--ustBosluk) + 58px);left:16px;right:16px;max-width:440px;margin:0 auto;background:var(--kagit);color:var(--murekkep);border-radius:14px;padding:18px 18px 16px;animation:cik .25s}
+ #sonucBas{display:flex;justify-content:space-between;align-items:center;font-size:16px}
+ #sonucYildiz{font-size:24px;line-height:1;letter-spacing:2px;color:var(--vurgu);-webkit-text-stroke:1px var(--murekkep)}
+ #sonucDeger{font-size:64px;margin-top:6px}
+ #sonucDeger small{font-size:26px}
+ #sonucEk{color:var(--ikincil);font-size:14px}
+ #sonucSira{font:700 20px/1.2 var(--dar);margin-top:6px}
+ #sonucListe{list-style:none;margin:10px 0 0;padding:0}
+ #sonucListe li{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-top:1px solid var(--cizgi);font-size:17px}
+ #sonucListe li.ben{background:var(--vurgu);border-radius:6px;border-color:#0000}
+ #sonucNot{margin-top:10px;font-size:15px}
+ /* Kumanda */
+ #alt{position:absolute;left:0;right:0;bottom:0;padding:44px 16px max(14px,env(safe-area-inset-bottom));background:linear-gradient(#11131500,#111315d9 42%)}
  #altIc{max-width:480px;margin:0 auto}
- #bilgi{margin-top:4px;white-space:pre-line}
- #harm{display:block;margin:6px auto 0;padding:0 16px;min-height:44px;pointer-events:auto;font-size:14px;border-radius:99px;background:var(--cam);color:var(--soluk)}
- #harm.acik{color:#7fd8b5}
- #surus{display:flex;justify-content:space-between;align-items:center;margin:10px 0 14px}
- .yaw{width:80px;height:80px;border-radius:50%;background:var(--cam);border:2px solid #ffffff59;touch-action:none;display:grid;place-items:center;padding:0}
+ #surus{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+ .yaw{width:84px;height:84px;border-radius:50%;background:var(--kunye);border:2px solid #ffffff80;touch-action:none;display:grid;place-items:center;padding:0;color:#fff}
  .yaw svg.i{width:36px;height:36px}
- .yaw.basili{background:var(--acikmavi);color:#000}
- #arm{width:120px;height:120px;border-radius:50%;font-size:22px;font-weight:800;padding:0;background:var(--yesil);border:5px solid #ffffff40;touch-action:manipulation}
- #arm.acik{background:var(--kirmizi)}
- #gazSira{position:relative;height:52px;border-radius:26px;overflow:hidden;background:var(--cam);border:2px solid #ffffff30}
- #gazSira label{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:16px;font-weight:700;pointer-events:none;text-shadow:0 1px 4px #000}
- #gazSira::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:#ffffff70}  /* %50 = havada asılı */
+ .yaw.basili{background:#fff;color:var(--murekkep)}
+ /* ARM'ın çevresindeki halka, telefon düz tutuldukça dolar (--d: 0-1) */
+ #arm{width:124px;height:124px;border-radius:50%;padding:7px;color:#fff;touch-action:manipulation;
+      background:conic-gradient(#fff calc(var(--d,0)*360deg),#ffffff4d 0)}
+ #armAd{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--ac);font:700 28px/1 var(--dar);font-stretch:85%}
+ #arm.acik #armAd{background:var(--dur);font-size:24px}
+ #telemetri{display:flex;justify-content:space-between;font-size:14px;margin:0 4px 6px;font-variant-numeric:tabular-nums}
+ #telemetri b{font:700 18px/1 var(--dar)}
+ #gazSira{position:relative;height:54px;border-radius:10px;overflow:hidden;background:var(--kunye);border:2px solid #ffffff66}
+ #gazSira label{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font:700 18px/1 var(--dar);pointer-events:none;text-shadow:0 1px 4px #000,0 0 2px #000}
+ #gazSira::before{content:"";position:absolute;z-index:1;left:50%;top:0;bottom:0;width:2px;background:#fff;pointer-events:none}  /* %50 = havada asılı */
+ #gazYazi{font-size:24px}
  #gaz{position:absolute;inset:0;width:100%;height:100%;margin:0;touch-action:none;-webkit-appearance:none;appearance:none;
-      background:linear-gradient(90deg,#c97a00 var(--v,0%),#0000 var(--v,0%))}
- #gaz::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:52px;border-radius:4px;background:#fff}
- #gaz::-moz-range-thumb{width:12px;height:52px;border-radius:4px;background:#fff;border:0}
- #gaz:disabled{opacity:.45}
+      background:linear-gradient(90deg,#b8440c var(--v,0%),#0000 var(--v,0%))}
+ #gaz::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:54px;background:#fff}
+ #gaz::-moz-range-thumb{width:10px;height:54px;border-radius:0;background:#fff;border:0}
+ #gaz:disabled{opacity:.5}
  #nitroSira{display:flex;gap:10px;margin-top:10px}
- #nitro{flex:1;height:60px;position:relative;overflow:hidden;font-size:20px;font-weight:800;border-radius:30px;background:var(--cam);border:2px solid #ffffff30;touch-action:none}
- #nitro .dolu{position:absolute;left:0;top:0;bottom:0;width:0;background:#1d7fb5;z-index:0}
- #nitro.kilit .dolu{background:var(--kirmizi)}
- #nitro.aktif{outline:3px solid #fff}
- #nitro span{position:relative;z-index:1;text-shadow:0 1px 4px #000}
- #kameraDugme{width:104px;height:60px;border-radius:30px;background:var(--cam);border:2px solid #ffffff30;font-size:12px;padding:0 6px;line-height:1.2}
- #hizCizgi{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .12s;
+ #nitro,#kameraDugme{height:58px;background:var(--kunye);border:2px solid #ffffff66;color:#fff}
+ #nitro{flex:1;position:relative;overflow:hidden;font:700 22px/1 var(--dar);touch-action:none}
+ #nitro .dolu{position:absolute;left:0;top:0;bottom:0;width:0;background:#1766a8}
+ #nitro.kilit .dolu{background:var(--dur)}
+ #nitro.aktif{border-color:#fff;box-shadow:0 0 0 2px #fff}
+ #nitro span{position:relative;text-shadow:0 1px 4px #000}
+ #kameraDugme{width:104px;font-size:13px;padding:0 6px;line-height:1.25}
+ #hizCizgi{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .12s;
            background:repeating-conic-gradient(from 0deg at 50% 45%,#fff0 0 5deg,#ffffff38 5deg 5.7deg,#fff0 5.7deg 11deg);
            -webkit-mask-image:radial-gradient(circle at 50% 45%,transparent 38%,#000 88%);
            mask-image:radial-gradient(circle at 50% 45%,transparent 38%,#000 88%)}
  #hizCizgi.nitro{background:repeating-conic-gradient(from 0deg at 50% 45%,#fff0 0 5deg,#56e0ff55 5deg 5.9deg,#fff0 5.9deg 11deg)}
- /* İki cihaz modu: pist yerine büyük bilgi */
- #uzak{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
-       text-align:center;padding:130px 20px 340px;gap:6px}
- #uzakBaglanti{font-size:17px;color:var(--turuncu)}
- #uzakBaglanti.var{color:#7fd8b5}
- #oyuncuBilgi{font-size:22px;font-weight:800;border-left:10px solid var(--renk,#888);padding:2px 12px;border-radius:4px;background:#0006}
- #uzakGaz{font-size:72px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
- #uzakEgim{font-size:15px;color:var(--soluk);font-variant-numeric:tabular-nums}
- #kameraMod{font-size:15px;padding:12px 16px;margin-top:6px}
- #kameraMod.acik{background:var(--mavi)}
- #kameraDurum{font-size:14px;color:var(--turuncu);min-height:18px}
- :xr-overlay #uzak{background:#111c}
- :xr-overlay #alt{background:#111e}
+
+ /* --- İki cihaz modu: pist bilgisayarda, telefonun bütün ekranı oyuncunun rengi --- */
+ #uzak{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+       padding:112px 20px 316px;gap:4px;background:#2a2e32}
+ #uzak.renkli{background:var(--renk);color:var(--murekkep)}
+ #oyun:not(.ucuyor) #uzak{padding-top:290px}
+ #uzakBaglanti{font-size:15px;max-width:320px}
+ #oyuncuBilgi{font:700 34px/1.05 var(--dar);font-stretch:85%}
+ #uzakGaz{font-size:92px}
+ #uzakEgim{font-size:15px;font-variant-numeric:tabular-nums}
+ #oyun:not(.ucuyor) .ucusta{display:none}
+ #kameraMod{font-size:15px;min-height:44px;padding:8px 16px;margin-top:6px;background:#fff;color:var(--murekkep)}
+ #kameraMod.acik{background:var(--murekkep);color:#fff}
+ #kameraDurum{font-size:14px}
+ #oyun.uzakMod #alt{background:var(--murekkep);padding-top:16px}
+ #oyun.uzakMod #ustSag{visibility:hidden}
+ :xr-overlay #uzak,:xr-overlay #uzak.renkli{background:#111c;color:#fff}
+ :xr-overlay #oyun.uzakMod #alt{background:#111e}
+
  /* Kısa ekran (küçük telefon): her şey sığsın */
- @media (max-height:700px){#haritaBolum h2,#eslesBilgi h2{font-size:32px}#basla{height:58px;margin-top:10px}#arm{width:96px;height:96px;font-size:17px}.yaw{width:68px;height:68px}
-   #surus{margin:6px 0 10px}#nitro,#kameraDugme{height:50px}#uzakGaz{font-size:48px}#uzak{padding:120px 16px 290px}#mesaj.sonuc{top:18%}}
+ @media (max-height:720px){#levha{padding-top:12px}#levha h2{font-size:30px}#levha p{font-size:14px;margin-top:3px}#kroki .kroki{height:66px}#haritaBolum .olgular{margin-top:6px}
+   #basla{height:54px;margin-top:10px}#menuNav{margin-top:4px}#menuNav button{min-height:50px}#noktalar button{width:52px;height:38px}
+   #arm{width:98px;height:98px;padding:6px}#armAd{font-size:23px}#arm.acik #armAd{font-size:19px}.yaw{width:70px;height:70px}#surus{margin-bottom:8px}#gazSira{height:48px}#nitro,#kameraDugme{height:48px}
+   #sure{font-size:32px}#durumSatir{top:calc(var(--ustBosluk) + 92px);padding:10px 12px}#ipucu{font-size:18px}#uzakGaz{font-size:56px}#uzak{padding:98px 16px 262px}#oyun:not(.ucuyor) #uzak{padding-top:244px}
+   #sonucDeger{font-size:46px}#sonuc{padding:12px 14px}#sonucListe li{padding:2px 8px;font-size:15px}#mesaj.buyuk{font-size:110px}}
+ /* Geniş ekranda (tablet, bilgisayar) levha yana geçer */
+ @media (min-width:800px){#giris{flex-direction:row}#levha{width:420px;align-self:center;padding:28px}}
 </style></head><body>
 
 <div id="giris">
-  <div id="kayan" tabindex="0" role="group" data-t-aria="Harita seç: yana kaydır"></div>
-  <div id="menuUst"><h1>Telefon Drone</h1><div id="menuYildiz"></div></div>
-  <div id="menuAlt">
+  <div id="vitrin">
+    <div id="kayan" tabindex="0" role="group" data-t-aria="Harita seç: yana kaydır"></div>
+    <div id="menuUst">
+      <h1 class="marka"><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="6.5" cy="6.5" r="4.6"/><circle cx="21.5" cy="6.5" r="4.6"/><circle cx="6.5" cy="21.5" r="4.6"/><circle cx="21.5" cy="21.5" r="4.6"/></g><path d="M7 7l14 14M21 7L7 21" stroke="currentColor" stroke-width="2.4"/><rect x="10" y="9" width="8" height="10" rx="3" fill="#ff6a1f"/></svg>Telefon Drone</h1>
+      <div id="menuYildiz"></div>
+    </div>
+    <div id="noktalar" class="serit" role="group" data-t-aria="Haritalar"></div>
+  </div>
+  <div id="levha">
     <div id="haritaBolum">
-      <div aria-live="polite"><h2 id="haritaBaslik"></h2><p id="haritaAciklama"></p></div>
-      <p id="haritaRekor"></p>
-      <div id="noktalar" aria-hidden="true"></div>
+      <div id="haritaUst">
+        <div aria-live="polite"><h2 id="haritaBaslik"></h2><p id="haritaAciklama"></p></div>
+        <div id="kroki"></div>
+      </div>
+      <dl class="olgular">
+        <div><dt data-t>Kapı sayısı</dt><dd id="olguKapi"></dd></div>
+        <div><dt data-t>Uzunluk</dt><dd id="olguUzunluk"></dd></div>
+        <div><dt data-t>Rekorun</dt><dd id="haritaRekor"></dd></div>
+      </dl>
     </div>
     <div id="eslesBilgi" hidden><p data-t>Bilgisayar ekranına bağlanılacak:</p><h2 id="eslesKod"></h2></div>
     <div id="girisDurum" role="status" aria-live="polite"></div>
@@ -207,37 +230,51 @@
 
 <div id="oyun">
   <div id="sahne"></div>
+  <div id="hizCizgi"></div>
   <div id="uzak">
-    <div id="uzakBaglanti" role="status" aria-live="polite"></div>
     <div id="oyuncuBilgi" hidden></div>
-    <div data-t>Gaz</div><div id="uzakGaz">0%</div>
-    <div id="uzakEgim"></div>
+    <div id="uzakBaglanti" role="status" aria-live="polite"></div>
+    <div id="uzakGaz" class="sayi ucusta">0%</div>
+    <div id="uzakEgim" class="ucusta"></div>
     <button id="kameraMod" hidden></button>
     <div id="kameraDurum" role="status" aria-live="polite"></div>
   </div>
-  <div id="hizCizgi"></div>
   <div id="ust">
     <div id="ustSol">
       <button class="yuvarlak" id="menuDugme" data-t-aria="Menüye dön"><svg class="i" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
       <button class="yuvarlak" id="oyunAyar" data-t-aria="Ayarlar"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button>
     </div>
     <div id="sayac">
-      <div id="sure"></div><div id="kapi"></div>
-      <div id="kalanSatir" hidden><span data-t>kalan</span> <span id="kalan"></span></div>
+      <div id="sure" class="sayi"></div><div id="kapi"></div>
+      <div id="kapiCubuk" class="cubuk" aria-hidden="true"></div>
+      <div id="kalanSatir" hidden><span data-t>kalan</span> <span id="kalan" class="sayi"></span></div>
     </div>
-    <div id="ustSag"><div id="haritaAdi"></div><span data-t>en iyi</span> <span id="eniyi">-</span><div id="bilgi"></div></div>
+    <div id="ustSag"><span data-t>en iyi</span><br><span id="eniyi" class="sayi">-</span></div>
   </div>
-  <div id="durumSatir"><span><span id="armYazi">KAPALI</span> <span id="neden" role="status" aria-live="polite"></span></span><button id="harm"></button></div>
+  <div id="durumSatir">
+    <span id="armYazi">KAPALI</span> <span id="neden" role="status" aria-live="polite"></span>
+    <div id="ipucu"></div>
+    <button id="harm"></button>
+  </div>
   <div id="mesaj" aria-live="polite"></div>
+  <div id="anlatim" class="anlatim" aria-live="polite"></div>
+  <div id="sonuc" role="status" hidden>
+    <div id="sonucBas"><span id="sonucAd"></span><span id="sonucYildiz"></span></div>
+    <div id="sonucDeger" class="sayi"></div>
+    <div id="sonucEk"></div><div id="sonucSira"></div>
+    <ol id="sonucListe"></ol>
+    <div id="sonucNot"></div>
+  </div>
   <div id="alt"><div id="altIc">
     <div id="surus">
       <button class="yaw" id="sol" data-t-aria="Sola dön"><svg class="i" viewBox="0 0 24 24"><path d="M4 5v5h5"/><path d="M4.6 10A8 8 0 1 1 4 13.5"/></svg></button>
-      <button id="arm">ARM</button>
+      <button id="arm"><span id="armAd">ARM</span></button>
       <button class="yaw" id="sag" data-t-aria="Sağa dön"><svg class="i" viewBox="0 0 24 24"><path d="M20 5v5h-5"/><path d="M19.4 10a8 8 0 1 0 .6 3.5"/></svg></button>
     </div>
+    <div id="telemetri"><span><span data-t>yükseklik</span> <b id="yukYazi"></b></span><span><span data-t>hız</span> <b id="hizYazi"></b></span></div>
     <div id="gazSira">
       <input id="gaz" type="range" min="0" max="100" step="5" value="0" disabled>
-      <label for="gaz"><span data-t>Gaz</span> <span><b id="gazYazi">0</b>%</span></label>
+      <label for="gaz"><span data-t>Gaz</span> <span id="gazDeger"><b id="gazYazi" class="sayi">0</b>%</span></label>
     </div>
     <div id="nitroSira">
       <button id="nitro" data-t-aria="Nitro: basılı tut"><div class="dolu"></div><span data-t>NİTRO</span></button>
@@ -252,7 +289,7 @@
     <g stroke="#8d9aa7" stroke-width="22" stroke-linecap="round"><path d="M172 184 340 328M340 184 172 328"/></g>
     <g fill="none" stroke-width="12"><g stroke="#e69f00"><circle cx="164" cy="176" r="56"/><circle cx="348" cy="176" r="56"/></g><g stroke="#56b4e9"><circle cx="164" cy="336" r="56"/><circle cx="348" cy="336" r="56"/></g></g>
     <g fill="#dfe6ec"><circle cx="164" cy="176" r="15"/><circle cx="348" cy="176" r="15"/><circle cx="164" cy="336" r="15"/><circle cx="348" cy="336" r="15"/></g>
-    <rect id="onizlemeGovde" x="206" y="192" width="100" height="128" rx="34" fill="#fff"/><rect x="228" y="212" width="56" height="36" rx="16" fill="#0d141c"/></g></svg>
+    <rect id="onizlemeGovde" x="206" y="192" width="100" height="128" rx="34" fill="#fff"/><rect x="228" y="212" width="56" height="36" rx="16" fill="#3a4046"/></g></svg>
   <div class="droneListe" role="radiogroup" aria-label="Drone"></div>
   <div class="renkler renkListe" role="radiogroup" data-t-aria="Renk"></div>
   <p class="yildizYazi"></p>
@@ -291,22 +328,22 @@
     <div data-t>Dil</div>
     <div class="secenekler" id="dilSecenek"><button data-dil="tr">Türkçe</button><button data-dil="en">English</button></div>
   </div>
-  <div class="ayar" id="sesAyar"><label for="ses"><span data-t>Motor sesi</span> <input id="ses" type="checkbox"></label></div>
+  <div class="ayar" id="sesAyar"><label for="ses"><span data-t>Motor sesi</span> <input id="ses" type="checkbox" class="anahtar"></label></div>
   <div class="ayar" id="grafikAyar">
     <label for="kalite"><span data-t>Grafik kalitesi</span> <select id="kalite"><option value="dusuk" data-t>Düşük</option><option value="orta" data-t>Orta</option><option value="yuksek" data-t>Yüksek</option></select></label>
     <p data-t>Oyun takılıyorsa ya da telefon ısınıyorsa düşür.</p>
   </div>
   <details id="oyunAyarlari"><summary data-t>Oyun</summary><div class="ayar">
-    <label for="geriSayim"><span data-t>3-2-1 başlangıç</span> <input id="geriSayim" type="checkbox"></label>
-    <label for="hayalet"><span data-t>Hayalet drone (en iyi turun)</span> <input id="hayalet" type="checkbox"></label>
-    <label for="iz"><span data-t>Işıklı iz</span> <input id="iz" type="checkbox"></label>
-    <label for="gercek"><span data-t>Gerçek itki (zor)</span> <input id="gercek" type="checkbox"></label>
+    <label for="geriSayim"><span data-t>3-2-1 başlangıç</span> <input id="geriSayim" type="checkbox" class="anahtar"></label>
+    <label for="hayalet"><span data-t>Hayalet drone (en iyi turun)</span> <input id="hayalet" type="checkbox" class="anahtar"></label>
+    <label for="iz"><span data-t>Işıklı iz</span> <input id="iz" type="checkbox" class="anahtar"></label>
+    <label for="gercek"><span data-t>Gerçek itki (zor)</span> <input id="gercek" type="checkbox" class="anahtar"></label>
     <p data-t>Gerçek itkide gaz hız değil güçtür: %50 havada asılı tutar, fazlası hızlandırarak çıkarır.</p><br>
     <div data-t>Kamera</div>
     <div class="secenekler" id="kameraSecenek"><button data-kamera="takip" data-t>Arkadan</button><button data-kamera="fpv" data-t>FPV</button><button data-kamera="tepe" data-t>Yüksekten</button></div><br>
     <div data-t>Rüzgâr</div>
     <div class="secenekler" id="ruzgarSecenek"><button data-ruzgar="0" data-t>Kapalı</button><button data-ruzgar="1" data-t>Normal</button><button data-ruzgar="2" data-t>Güçlü</button></div>
-    <p data-t>Yalnızca rüzgârlı haritalarda (Kanyon, Çay tarlası) etkili.</p>
+    <p data-t>Yalnızca rüzgârlı haritada (Kanyon) etkili.</p>
   </div></details>
   <details><summary data-t>Duyarlılık</summary><div class="ayar" id="duyarAyar">
     <div class="secenekler" id="duyarSecenek">
@@ -355,6 +392,7 @@
 <script src="hareket.js"></script>
 <script src="pid.js"></script>
 <script src="ucus.js"></script>
+<script src="kroki.js"></script>
 <script src="kumanda.js"></script>
 <script src="kutuphane/peerjs.min.js"></script>
 <script src="esles.js"></script>
@@ -412,9 +450,10 @@ if (!oyuncuKimlik) {
 if (ekranKodu) {
   $('eslesBilgi').hidden = $('navAyril').hidden = false;
   $('eslesKod').textContent = ekranKodu;
-  $('haritaBolum').hidden = true;        // harita bilgisayarda seçilir
+  $('haritaBolum').hidden = $('noktalar').hidden = true;        // harita bilgisayarda seçilir
   $('kayan').style.overflow = 'hidden';
-  $('grafikAyar').hidden = $('sesAyar').hidden = true;
+  $('grafikAyar').hidden = $('sesAyar').hidden = $('telemetri').hidden = true;
+  $('oyun').classList.add('uzakMod');
   // Drone, kamera, rüzgâr ve hayalet bilgisayar ekranında (pist orada çizilir).
   $('navEkran').hidden = $('navDrone').hidden = $('oyunAyarlari').hidden = true;
   $('kameraDugme').hidden = true;
@@ -440,7 +479,10 @@ function kapaklariKur(){
     r.src = `kapak/${id}.webp`;
     e.appendChild(r);
     $('kayan').appendChild(e);
-    $('noktalar').appendChild(document.createElement('i'));
+    const b = document.createElement('button');            // küçük resim: doğrudan o haritaya git
+    b.appendChild(r.cloneNode());
+    b.onclick = () => $('kayan').scrollTo({left: i * $('kayan').clientWidth, behavior: 'smooth'});
+    $('noktalar').appendChild(b);
   });
 }
 // Menü gizliyken kaydırma konumu kaybolur: menü her açılışta seçili haritaya getirilir.
@@ -452,9 +494,18 @@ function haritaYaz(){
   let l = null;
   try { l = JSON.parse(localStorage.getItem('liste:' + ayar.harita) || 'null'); } catch {}
   const eniyi = Array.isArray(l) && Number.isFinite(l[0]) ? l[0] : null;
-  $('haritaRekor').textContent = eniyi === null ? t('Henüz bitirmedin')
-    : `${t('En iyin')}: ${h.skor === 'kapi' ? `${eniyi} ${t('kapı')}` : `${eniyi.toFixed(1)} ${t('sn')}`}`;
-  [...$('noktalar').children].forEach((n, i) => n.classList.toggle('secili', haritalar[i] === ayar.harita));
+  const kroki = krokiCiz(h);
+  $('kroki').innerHTML = kroki.svg;
+  $('olguKapi').textContent = h.kapilar.length;
+  $('olguUzunluk').textContent = `${Math.round(kroki.uzunluk)} m`;
+  $('haritaRekor').textContent = eniyi === null ? '–' : h.skor === 'kapi' ? `${eniyi} ${t('kapı')}` : `${eniyi.toFixed(1)} ${t('sn')}`;
+  [...$('noktalar').children].forEach((n, i) => {
+    const secili = haritalar[i] === ayar.harita;
+    n.setAttribute('aria-pressed', secili);
+    n.setAttribute('aria-label', HARITALAR[haritalar[i]].ad[dilNe()]);
+    // Seçili küçük resim şeridin ortasında dursun (sayfanın kendisi kaymasın diye scrollIntoView değil).
+    if (secili) $('noktalar').scrollLeft = n.offsetLeft - ($('noktalar').clientWidth - n.offsetWidth) / 2;
+  });
 }
 $('kayan').onscroll = () => {
   const en = $('kayan').clientWidth;
@@ -600,7 +651,7 @@ function grafikCiz(){
   }
   const y = v => H / 2 - v / 45 * (H / 2 - 4);              // ±45° ekrana sığar
   x.clearRect(0, 0, W, H);
-  x.strokeStyle = '#33414f'; x.lineWidth = 1; x.setLineDash([4, 4]);
+  x.strokeStyle = '#4a5056'; x.lineWidth = 1; x.setLineDash([4, 4]);
   for (const v of [0, A.MAKS_ACI, -A.MAKS_ACI]) { x.beginPath(); x.moveTo(0, y(v)); x.lineTo(W, y(v)); x.stroke(); }
   x.setLineDash([]);
   const cizgi = (i, renk) => {
@@ -801,7 +852,8 @@ function ekranMesaji(d){
   if (d && d.tip === 'dolu') {
     dolu = true;
     $('uzakBaglanti').textContent = t('Ekran dolu: en çok 4 telefon oynayabilir. Biri çıkınca otomatik katılırsın.');
-    $('uzakBaglanti').className = '';
+    $('uzak').classList.remove('renkli');
+    $('oyuncuBilgi').hidden = true;
     return;
   }
   if (!d || d.tip !== 'ekran') return;
@@ -811,7 +863,8 @@ function ekranMesaji(d){
   if (Number.isInteger(d.oyuncu) && /^#[0-9a-f]{6}$/i.test(d.renk || '')) {
     $('oyuncuBilgi').hidden = false;
     $('oyuncuBilgi').textContent = `${t('Oyuncu')} ${d.oyuncu} · ${t(String(d.renkAd || ''))}`;
-    $('oyuncuBilgi').style.setProperty('--renk', d.renk);
+    $('uzak').style.setProperty('--renk', d.renk);
+    $('uzak').classList.add('renkli');
   }
   const once = yaris();
   uzakYaris = d;
@@ -829,7 +882,6 @@ let mesajSonu = 0;
 function mesaj(yazi, sn, buyuk = false){
   $('mesaj').textContent = yazi;
   $('mesaj').classList.toggle('buyuk', buyuk);     // geri sayım rakamları dev yazı
-  $('mesaj').classList.remove('sonuc');
   mesajSonu = performance.now() + sn * 1000;
 }
 
@@ -920,6 +972,7 @@ function armDegisti(acik){
   $('oyun').classList.toggle('ucuyor', acik);      // uçarken menü düğmeleri gizlenir, ekran açılır
   if (acik) {
     panelKapat();
+    sonucKapat();
     gazHareketi.sifirla();
     sallama.sifirla();
     yukseklik.ayarla(0);                 // telefonun şu anki yüksekliği = gaz 0
@@ -938,12 +991,14 @@ function ekranYaz(k){
   $('armYazi').classList.toggle('acik', k.arm);
   if ($('neden').textContent !== t(k.neden)) $('neden').textContent = t(k.neden);
   $('durumSatir').classList.toggle('sakin', k.neden === 'Motorlar açık');   // her şey yolundayken yer kaplamasın
-  $('arm').textContent = t(k.arm ? 'DURDUR' : 'ARM');
+  $('armAd').textContent = t(k.arm ? 'DURDUR' : 'ARM');
+  const tutma = /^ARM için düz tut: ([\d.]+)/.exec(k.neden);      // halka, düz tutuldukça dolar
+  $('arm').style.setProperty('--d', tutma ? 1 - tutma[1] / KUMANDA_AYAR.DUZ_SURE : 0);
   $('arm').classList.toggle('acik', k.arm);
   const y = yaris(), sn = t('sn');
-  $('haritaAdi').textContent = y.harita ? HARITALAR[y.harita]?.ad[dilNe()] ?? '' : '';
   $('kapi').textContent = `${t('Kapı')} ${y.gecilen}/${y.toplam}`;
-  $('sure').textContent = `${y.sure.toFixed(1)} ${sn}`;
+  kapiCubugu($('kapiCubuk'), y.gecilen, y.toplam);
+  $('sure').textContent = y.sure.toFixed(1);
   $('kalanSatir').hidden = y.kalan === null;
   if (y.kalan !== null) {
     $('kalan').textContent = `${y.kalan.toFixed(1)} ${sn}`;
@@ -951,17 +1006,20 @@ function ekranYaz(k){
   }
   $('eniyi').textContent = y.enIyi === null ? '-' : HARITALAR[y.harita]?.skor === 'kapi' ? `${y.enIyi} ${t('kapı')}` : `${y.enIyi.toFixed(1)} ${sn}`;
   if (pist) {
-    $('bilgi').textContent = `${t('yükseklik')} ${pist.ucus.y.toFixed(1)} m\n${t('hız')} ${pist.ucus.hiz.toFixed(1)} ${t('m/sn')}`;
+    $('yukYazi').textContent = `${pist.ucus.y.toFixed(1)} m`;
+    $('hizYazi').textContent = `${pist.ucus.hiz.toFixed(1)} ${t('m/sn')}`;
   } else {
-    $('bilgi').textContent = '';
     $('uzakGaz').textContent = k.gaz.toFixed(0) + '%';
     $('uzakEgim').textContent = `pitch ${k.pitch.toFixed(0)}° · roll ${k.roll.toFixed(0)}° · ${t('dönüş')} ${k.yaw.toFixed(0)}°/${sn}`;
   }
   $('harm').textContent = t(k.hareketArm ? 'Hareketle ARM: AÇIK' : 'Hareketle ARM: KAPALI');
   $('harm').classList.toggle('acik', k.hareketArm);
+  // Her durmadan sonra hareketle ARM kapanır: o zaman "eğ" demek yanlış olurdu.
+  const ipucu = t(k.hareketArm ? 'ARM için telefonu eğ, sonra 2 sn düz tut' : 'Başlamak için ARM\'a bas');
+  if ($('ipucu').textContent !== ipucu) $('ipucu').textContent = ipucu;
   if (performance.now() > mesajSonu) {
-    $('mesaj').classList.remove('buyuk', 'sonuc');
-    $('mesaj').textContent = k.arm || y.gecilen || (gonder && !bagli) ? '' : t('ARM için telefonu eğ, sonra 2 sn düz tut');
+    $('mesaj').classList.remove('buyuk');
+    $('mesaj').textContent = '';
   }
 }
 
@@ -975,10 +1033,6 @@ function yaris(){
           harita: d.harita, carpma: d.carpma || 0};
 }
 
-// Sıralama satırı: "1. 38.2 sn   2. 40.1 sn ..." (hayatta kal'da kapı sayısı).
-function listeYazi(liste, kapiSkoru){
-  return liste.map((v, i) => `${i + 1}. ${kapiSkoru ? `${v} ${t('kapı')}` : `${v.toFixed(1)} ${t('sn')}`}`).join('   ');
-}
 // Bitirilen tur kaç yıldız verir: bitirmek 1, çarpmadan bitirmek +1, kapıların yarısından çoğunu ortadan geçmek +1.
 // Hayatta kal'da her 8 kapı bir yıldız (en çok 3).
 function yildizHesapla(b, kapiSkoru, toplam){
@@ -992,6 +1046,7 @@ function pistOlayi(tur, b){
     titret(b.n > 0 ? 30 : [80, 40, 80]);
     return mesaj(b.n > 0 ? String(b.n) : t('BAŞLA!'), b.n > 0 ? 1.05 : 0.8, true);
   }
+  if (tur === 'anlatim') return anlat($('anlatim'), b.metin[dilNe()]);
   if (tur === 'topla') {
     titret(30);
     return mesaj(b.tur === 'turbo' ? t('TURBO! Nitro doldu') : b.kalan !== null ? `+${OYUN.ZAMAN_BONUS} ${t('sn')}` : `−${OYUN.ZAMAN_BONUS_YARIS} ${t('sn')}`, 1);
@@ -1009,22 +1064,31 @@ function pistOlayi(tur, b){
   const kapiSkoru = HARITALAR[pist.harita].skor === 'kapi', toplam = pist.yaris.kapilar.length;
   const yildizlar = tur === 'bitti' || kapiSkoru ? yildizHesapla(b, kapiSkoru, toplam) : 0;
   const acilan = yildizlar ? yildizEkle(yildizlar) : [];
-  const ek = [];
-  if (kapiSkoru) ek.push(`${t('SKOR')}: ${b.gecilen} ${t('kapı')}`);
-  else if (tur === 'bitti') {
-    ek.push(`${t('BİTTİ')}: ${b.sonuc.toFixed(1)} ${t('sn')}`);
-    if (b.bonus || b.ceza) ek.push(`(${t('süre')} ${b.sure.toFixed(1)}${b.bonus ? ` − ${b.bonus.toFixed(1)} ${t('bonus')}` : ''}${b.ceza ? ` + ${b.ceza.toFixed(1)} ${t('ceza')}` : ''})`);
-  } else ek.push(`${t('SÜRE BİTTİ')}: ${t('Kapı')} ${b.gecilen}`);
-  if (b.rekor) ek.push(t('En iyi süre!'));
-  else if (b.sira) ek.push(`${t('Sıra')}: ${b.sira}`);
-  if (b.liste.length) ek.push(listeYazi(b.liste, kapiSkoru));
-  if (yildizlar) ek.push('★'.repeat(yildizlar) + '☆'.repeat(3 - yildizlar));
-  for (const r of acilan) ek.push(`${t('Yeni renk açıldı')}: ${r.ad[dilNe()]}`);
+  const sn = t('sn'), deger = v => kapiSkoru ? `${v} ${t('kapı')}` : `${v.toFixed(1)} ${sn}`;
+  const bitti = tur === 'bitti' && !kapiSkoru;
+  $('sonucAd').textContent = `${HARITALAR[pist.harita].ad[dilNe()]} · ${t(bitti ? 'Tur bitti' : 'Süre bitti')}`;
+  $('sonucYildiz').textContent = '★'.repeat(yildizlar) + '☆'.repeat(3 - yildizlar);
+  $('sonucYildiz').setAttribute('aria-label', `${yildizlar} / 3`);
+  $('sonucDeger').textContent = bitti ? b.sonuc.toFixed(1) : String(b.gecilen);
+  const birim = document.createElement('small');
+  birim.textContent = ' ' + (bitti ? sn : t('kapı'));
+  $('sonucDeger').appendChild(birim);
+  $('sonucEk').textContent = bitti && (b.bonus || b.ceza)
+    ? `${t('süre')} ${b.sure.toFixed(1)}${b.bonus ? ` − ${b.bonus.toFixed(1)} ${t('bonus')}` : ''}${b.ceza ? ` + ${b.ceza.toFixed(1)} ${t('ceza')}` : ''}` : '';
+  $('sonucSira').textContent = b.rekor ? t(kapiSkoru ? 'Yeni rekor!' : 'En iyi süre!') : '';
+  $('sonucListe').replaceChildren(...b.liste.map((v, i) => {
+    const l = document.createElement('li'), no = document.createElement('span'), d = document.createElement('span');
+    no.textContent = i + 1; d.textContent = deger(v); d.className = 'sayi';
+    if (i + 1 === (b.rekor ? 1 : b.sira)) l.className = 'ben';
+    l.append(no, d);
+    return l;
+  }));
+  $('sonucNot').textContent = [...acilan.map(r => `${t('Yeni renk açıldı')}: ${r.ad[dilNe()]}.`), t('Yeni tur için DURDUR, sonra ARM')].join(' ');
   if (acilan.length) droneSecimiYaz();
-  ek.push(t('Yeni tur için DURDUR, sonra ARM'));
-  mesaj(ek.join('\n'), 1e6);
-  $('mesaj').classList.add('sonuc');
+  $('sonuc').hidden = false;
+  $('oyun').classList.add('bitti');
 }
+function sonucKapat(){ $('sonuc').hidden = true; $('oyun').classList.remove('bitti'); }
 
 // --- Düğmeler (yedek kumanda) ---
 // DURDUR parmak değdiği anda çalışır: başka parmak ekrandayken "click" oluşmuyor.
@@ -1119,7 +1183,6 @@ $('basla').onclick = async () => {
       bagli = var_mi;
       if (dolu) return;                    // "ekran dolu" yazısı kalsın
       $('uzakBaglanti').textContent = t(yazi);
-      $('uzakBaglanti').className = var_mi ? 'var' : '';
     }});
   } else {
     pist = pistKur({kap: $('sahne'), olay: pistOlayi, pikselSiniri: 1.5, harita: ayar.harita, kalite: ayar.kalite});
@@ -1139,7 +1202,8 @@ $('basla').onclick = async () => {
 function oyunaGec(){
   if (pist) { pist.kare(kumanda.komut(saniye()), 0); onceki = performance.now(); }   // ilk çizim (derleme) menü görünürken olsun
   menude = false;
-  mesajSonu = 0;                         // önceki turun sonucu kalmasın
+  if (pist) pist.tanitimBaslat();
+  mesajSonu = 0; sonucKapat();           // önceki turun sonucu kalmasın
   $('giris').style.display = 'none';
   $('basla').disabled = false;
   dilYenile();
@@ -1151,7 +1215,7 @@ function menuyeDon(){
   if (kumanda.arm) kumanda.durdur('Durduruldu, ARM bekleniyor');
   menude = true;
   panelKapat();
-  $('giris').style.display = 'block';
+  $('giris').style.display = 'flex';
   $('oyun').style.display = 'none';
   haritaYaz(); droneSecimiYaz();
   kapagaGit();

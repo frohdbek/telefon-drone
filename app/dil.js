@@ -3,6 +3,12 @@
 // Sayfada çevrilecek öğeler: data-t (içerik), data-t-aria (aria-label), data-t-ph (placeholder).
 
 const SOZLUK = {
+  'Başlamak için ARM\'a bas': 'Press ARM to start', 'Duyarlılık': 'Sensitivity', 'Kapı sayısı': 'Gates', 'Haritalar': 'Maps', 'Uzunluk': 'Length', 'Rekorun': 'Your best', 'Tur bitti': 'Lap finished', 'Süre bitti': 'Time up', 'Yeni rekor!': 'New record!',
+  'Telefonunla katıl': 'Join with your phone', 'Rekor': 'Best', 'boş': 'free',
+  'Telefonun kamerasıyla QR kodu okut. En çok 4 kişi, herkes kendi drone\'unu uçurur.': 'Scan the QR code with your phone camera. Up to 4 players, each flies their own drone.',
+  'ya da uygulamada <b>Büyük ekran</b> bölümüne bu kodu yaz': 'or type this code under <b>Big screen</b> in the app',
+  'Piste dön': 'Back to the track', 'Harita ve telefonlar': 'Map and phones', 'Tam ekran': 'Full screen', 'Katılma kodu': 'Join code',
+  'Harita yükleniyor...': 'Loading map...', 'Uçarken harita ve grafik değişmez.': 'Map and graphics are locked while flying.',
   // --- Giriş ---
   'Telefonu eğerek sanal drone\'u uçur. Kurulum yok, hesap yok. Sensör verisi telefonundan dışarı çıkmaz.':
     'Tilt your phone to fly a virtual drone. No install, no account. Sensor data never leaves your phone.',
@@ -142,7 +148,7 @@ const SOZLUK = {
   'Gerçek itki (zor)': 'Real thrust (hard)',
   'Gerçek itkide gaz hız değil güçtür: %50 havada asılı tutar, fazlası hızlandırarak çıkarır.':
     'With real thrust, throttle is power, not speed: 50% hovers, more accelerates upward.',
-  'Rüzgâr': 'Wind', 'Yalnızca rüzgârlı haritalarda (Kanyon, Çay tarlası) etkili.': 'Only affects windy maps (Canyon, Tea fields).',
+  'Rüzgâr': 'Wind', 'Yalnızca rüzgârlı haritada (Kanyon) etkili.': 'Only affects the windy map (Canyon).',
   'Kilitli: açmak için': 'Locked: needs', 'gerekli': 'to unlock', 'Sıradaki renk': 'Next color',
   'Bu sayfa localhost ile açıldı: telefon QR\'daki adrese ulaşamaz. Bilgisayarda https://<bilgisayarın IP>:8443/app/ekran.html adresini aç.':
     'This page was opened via localhost: the phone cannot reach the QR address. Open https://<computer IP>:8443/app/ekran.html on the computer.',

@@ -3,13 +3,14 @@
 // geliştirici sayfası (drone.html) bunu kullanır.
 // Önce pid.js ve ucus.js yüklenmeli (Ucus, Yaris, HARITALAR, UCUS, RAD).
 import * as THREE from './three.module.min.js';
-import {birlestir, cayKur, islemeKur} from './manzara.js';
+import {birlestir, islemeKur} from './manzara.js';
 import {geceKur} from './manzara_gece.js'; import {kanyonKur} from './manzara_kanyon.js';
 import {sehirKur} from './manzara_sehir.js'; import {ormanKur} from './manzara_orman.js';
 import {salonKur} from './manzara_salon.js'; import {yarisKur} from './manzara_yaris.js';
+import {selaleKur} from './manzara_selale.js';
 
-// Ayrıntılı manzarası olan haritalar (orta ve yüksek kalitede). Ötekiler eski, yalın görünümde.
-const MANZARALAR = {cay: cayKur, gece: geceKur, kanyon: kanyonKur, sehir: sehirKur, orman: ormanKur, kapali: salonKur,
+// Haritaların ayrıntılı manzaraları (orta ve yüksek kalitede). Düşük kalitede hepsi yalın görünümde.
+const MANZARALAR = {selale: selaleKur, gece: geceKur, kanyon: kanyonKur, sehir: sehirKur, orman: ormanKur, kapali: salonKur,
                     egitim: yarisKur, yaris: yarisKur, zaman: yarisKur, hayatta: yarisKur, gunluk: yarisKur};
 
 const YER = 0.13;        // drone govdeCubuksinin yerden yüksekliği (m)
@@ -35,7 +36,8 @@ export function bolmeDuzeni(n, en, boy, bosluk = 2) {
           kutu(0, alt, yarimEn, yarimBoy), kutu(sag, alt, yarimEn, yarimBoy)];
 }
 
-// kap: çizimin konacağı öğe.  olay(tur, bilgi): 'kapi', 'bitti', 'sure' (zaman doldu), 'carpma', 'yavas' (kalite düşürüldü).
+// kap: çizimin konacağı öğe.  olay(tur, bilgi): 'kapi', 'bitti', 'sure' (zaman doldu), 'carpma', 'yavas' (kalite düşürüldü),
+// 'anlatim' (belgesel altyazısı, bilgi.metin = {tr, en}).
 // bilgi.oyuncu olayın hangi oyuncuya ait olduğunu söyler.
 // kalite: 'dusuk' zayıf cihaz için gölgesiz, düşük çözünürlüklü; 'orta' telefon; 'yuksek' bilgisayar
 // (daha çok ayrıntı, parlama ve güneş ışınları).
@@ -243,7 +245,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     o.yerGolge.visible = !!manzara;
     if (!manzara) return;
     const {x, y, z} = o.ucus;
-    let taban = 0;                          // altında çay sırası varsa leke onun üstüne düşer
+    let taban = 0;                          // altında kaya, kütük, araba varsa leke onun üstüne düşer
     for (const e of HARITALAR[haritaId].engeller) {
       const ust = e.y + e.boy;
       if (ust <= y + 0.05 && ust > taban && Math.abs(x - e.x) < e.en / 2 && Math.abs(z - e.z) < e.derin / 2) taban = ust;
@@ -345,28 +347,22 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     }
     // Engeller. Çarpışma her zaman kutudur; ağaç, bina ve kaya yalnızca görünüşü değiştirir.
     const pencere = dusuk ? null : pencereDokusu();
+    if (!manzara) { topluCiz(H); vadiSuyu(H); }
     for (const e of H.engeller) {
-      if (manzara) continue;                                   // bütün engelleri manzara çizdi
-      if (e.gorsel === 'agac') { grup.add(agacYap(e)); continue; }
+      if (manzara || e.gorsel in TOPLU) continue;              // manzara ya da topluCiz çizdi
       let malzeme;
       if (e.gorsel === 'bina') {
         const ton = 0.55 + ((e.x * 7 + e.z * 13) % 10 + 10) % 10 / 40;       // binalar birbirine benzemesin
         malzeme = new THREE.MeshStandardMaterial({color: new THREE.Color(ton * 0.8, ton * 0.85, ton), map: pencere});
         if (pencere) { malzeme.map = pencere.clone(); malzeme.map.needsUpdate = true; malzeme.map.repeat.set(e.en / 5, e.boy / 5); }
       } else {
-        malzeme = new THREE.MeshStandardMaterial({color: e.gorsel === 'kaya' ? 0xa8704a : e.gorsel === 'cay' ? 0x2f7d32 : e.gorsel === 'araba' ? [0xb8bcc0, 0x8e2a20, 0x2a4f7a, 0x33363b][Math.abs(Math.round(e.x + e.z * 3)) % 4] :
+        malzeme = new THREE.MeshStandardMaterial({color: e.gorsel === 'kaya' ? 0xa8704a : e.gorsel === 'araba' ? [0xb8bcc0, 0x8e2a20, 0x2a4f7a, 0x33363b][Math.abs(Math.round(e.x + e.z * 3)) % 4] :
                                                          e.y > 0 ? RENK.KIRIS : RENK.ENGEL});
       }
       const m = new THREE.Mesh(new THREE.BoxGeometry(e.en, e.boy, e.derin), malzeme);
       m.position.set(e.x, e.y + e.boy / 2, e.z);
-      m.castShadow = m.receiveShadow = e.gorsel !== 'cay';
+      m.castShadow = m.receiveShadow = true;
       grup.add(m);
-    }
-    // Uzaktaki tepeler (yalnızca süs).
-    for (const d of manzara ? [] : H.dekor || []) {
-      const tepe = new THREE.Mesh(new THREE.ConeGeometry(d.r, d.h, 9), new THREE.MeshStandardMaterial({color: 0x2f5a35, flatShading: true}));
-      tepe.position.set(d.x, d.h / 2 - 1, d.z);
-      grup.add(tepe);
     }
     // Yıldızlar (gece).
     if (T.yildiz && !dusuk && !manzara) {
@@ -498,21 +494,41 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
   }
 
   // --- Ağaç ve bina görünümü ---
-  function agacYap(e){
-    const g = new THREE.Group();
-    const govdeCubuk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 3.2, 8), new THREE.MeshStandardMaterial({color: 0x6b4a2b}));
-    govdeCubuk.position.y = 1.6;
-    g.add(govdeCubuk);
-    // Çarpışma kutusu 0,8 m geniş: yapraklar da en fazla 0,9 yarıçapta, görünen şey çarptığın şeydir.
-    [[0.9, 3.4, 3.8], [0.75, 3, 5.8], [0.55, 2.6, 7.6]].forEach(([r, h, y], i) => {
-      const yaprak = new THREE.Mesh(new THREE.ConeGeometry(r, h, 8), new THREE.MeshStandardMaterial({color: [0x2d6a35, 0x347a3d, 0x3c8a45][i]}));
-      yaprak.position.y = y;
-      yaprak.castShadow = true;
-      g.add(yaprak);
-    });
-    govdeCubuk.castShadow = true;
-    g.position.set(e.x, 0, e.z);
-    return g;
+  // Yalın görünümde çok sayıda olan engeller tür tür tek seferde çizilir: Kara Orman'da 550 ağaç var,
+  // her biri ayrı çizilse zayıf cihaz (bu görünüm zaten onun için) yetişemezdi.
+  const TOPLU = {agac: 0, duvar: 0x46543f, tas: 0x6d7468, kutuk: 0x5a4330, kemer: 0x59604f, geyik: 0x8a5a34};
+  function topluCiz(H){
+    const m4 = new THREE.Matrix4();
+    const ekle = (geo, renk, liste, yer) => {
+      const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({color: renk}), liste.length);
+      liste.forEach((e, i) => m.setMatrixAt(i, yer(e)));
+      m.castShadow = m.receiveShadow = true; m.frustumCulled = false;
+      grup.add(m);
+    };
+    for (const tur in TOPLU) {
+      const l = H.engeller.filter(e => e.gorsel === tur);
+      if (!l.length) continue;
+      if (tur !== 'agac') { ekle(new THREE.BoxGeometry(1, 1, 1), TOPLU[tur], l, e => m4.makeScale(e.en, e.boy, e.derin).setPosition(e.x, e.y + e.boy / 2, e.z)); continue; }
+      // Çarpışma kutusu dar: yapraklar da en fazla 0,9 yarıçapta, görünen şey çarptığın şeydir. Uzun ağaçta taç yukarıdadır.
+      const yer = e => m4.makeScale(1, e.boy > 12 ? 2.4 : 1, 1).setPosition(e.x, 0, e.z);
+      ekle(new THREE.CylinderGeometry(0.28, 0.4, 3.2, 8).translate(0, 1.6, 0), 0x6b4a2b, l, yer);
+      [[0.9, 3.4, 3.8], [0.75, 3, 5.8], [0.55, 2.6, 7.6]].forEach(([r, h, y], i) => ekle(new THREE.ConeGeometry(r, h, 8).translate(0, y, 0), [0x2d6a35, 0x347a3d, 0x3c8a45][i], l, yer));
+    }
+  }
+  // Yalın görünümde dere ve şelaleler: düz mavi şerit, beyaz perde.
+  function vadiSuyu(H){
+    const V = H.vadi;
+    if (!V) return;
+    const poz = [], ind = [], n = 90;
+    for (let i = 0; i <= n; i++) { const z = V.BAS + (V.SON - V.BAS) * i / n, x = V.nehir(z), g = V.nehirEn(z); poz.push(x - g, 0.03, z, x + g, 0.03, z); if (i < n) ind.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(poz, 3)); g.setIndex(ind); g.computeVertexNormals();
+    grup.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: 0x2f7f98, side: THREE.DoubleSide})));
+    for (const f of V.selaleler) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(f.en, f.boy), new THREE.MeshBasicMaterial({color: 0xdcecf0, side: THREE.DoubleSide}));
+      m.position.set(f.x + f.nx * 1.5, f.boy / 2, f.z + f.nz * 1.5); m.rotation.y = Math.atan2(f.nx, f.nz);
+      grup.add(m);
+    }
   }
   function pistDokusu(){                     // kalkış dairesi: beton, turuncu halka, H
     const c = document.createElement('canvas'), x = c.getContext('2d');
@@ -585,7 +601,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     o.kameraYon = 0;
     o.sonCarpma = 0;
     o.geriSayim = 0; o.sonGeri = -1; o.armOnce = false;     // geri sayım ARM'ın ilk karesinde başlar
-    o.tSure = 0; o.kayit = []; o.kayitT = 0;
+    o.tSure = 0; o.kayit = []; o.kayitT = 0; o.anlatimNo = 0;
     o.iz.nokta.length = 0;
     o.drone.visible = true;
     o.drone.position.set(o.ucus.x, YER, 0);
@@ -648,7 +664,11 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     nitroKazanc.gain.value = 0;
     kaynak.connect(bant).connect(nitroKazanc).connect(ctx.destination);
     kaynak.start();
-    ses = {ctx, kazanc, osc, nitroKazanc, bant};
+    // Akan su: aynı gürültü, kalın bir filtreden. Yalnızca deresi olan haritada duyulur.
+    const kalin = ctx.createBiquadFilter(), suKazanc = ctx.createGain();
+    kalin.type = 'lowpass'; kalin.frequency.value = 500; suKazanc.gain.value = 0;
+    kaynak.connect(kalin).connect(suKazanc).connect(ctx.destination);
+    ses = {ctx, kazanc, osc, nitroKazanc, bant, kalin, suKazanc, kus: 0};
   }
   // Tek bir ses: frekans (Hz) glide ile değişebilir.
   function bip(f1, f2, sure, tip = 'sine', yuksek = 0.12, gecikme = 0){
@@ -680,10 +700,29 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     for (const o of ses.osc) o.frequency.setTargetAtTime(70 + k.gaz * 1.6 + hiz * 4 + (nitro ? 45 : 0), t, 0.1);
     ses.nitroKazanc.gain.setTargetAtTime(nitro ? 0.1 : 0, t, 0.05);
     ses.bant.frequency.setTargetAtTime(1000 + hiz * 80, t, 0.1);
+    dogaSesi(t);
+  }
+  // Şelaleye yaklaştıkça su sesi gürleşir ve açılır; ormanda arada bir kuş öter.
+  function dogaSesi(t){
+    const V = aktif().vadi, p = tanitimT !== null || !oyuncular.length ? kamera.position : oyuncular[0].ucus, g = ses.suKazanc.gain;
+    let guc = 0;
+    if (V) {
+      guc = 0.05 / (1 + Math.max(0, V.suUzaklik(p.x, p.z)) * 0.2);
+      for (const f of V.selaleler) guc += 0.012 * f.en ** 0.8 / (1 + (Math.hypot(p.x - f.x, p.z - f.z) / 14) ** 2);
+      if (t > ses.kus) {
+        if (ses.kus && guc < 0.09) { const f = 2300 + Math.random() * 1900, n = 2 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) bip(f * (1 + Math.random() * 0.12), f * (0.8 + Math.random() * 0.5), 0.09, 'sine', 0.012 + Math.random() * 0.014, i * 0.13); }
+        ses.kus = t + 1.5 + Math.random() * 5;
+      }
+    }
+    // Çizim durursa (menü, arka plan) ses yarım saniyede kendiliğinden sönsün diye sönüş şimdiden kurulur.
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(Math.min(guc, 0.22), t, 0.25); g.setTargetAtTime(0, t + 0.5, 0.15);
+    ses.kalin.frequency.setTargetAtTime(380 + Math.min(guc, 0.22) * 4500, t, 0.3);
   }
   function carpmaSesi(){ efekt('carpma'); }
 
   // Bir oyuncunun fiziği ve çizimi.
+  const aktif = () => HARITALAR[haritaId];
   const GERI_SAYIM = 3;                        // sn
   function oyuncuAdim(o, k, gecen){
     const {ucus, yaris} = o;
@@ -721,6 +760,10 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
           olay('topla', {tur: t.tur, oyuncu: o, kalan: yaris.kalan});
         }
     }
+
+    // Belgesel anlatımı: drone vadide ilerledikçe sıradaki cümle.
+    const cumle = aktif().anlatim?.[o.anlatimNo];
+    if (cumle && k.arm && !bekliyor && !yaris.bitti && ucus.z < cumle.z) { o.anlatimNo++; olay('anlatim', {metin: cumle, oyuncu: o}); }
 
     // Hayalet için 10 Hz kayıt: ilk kapıdan değil BAŞLA'dan itibaren, tur bitene kadar.
     if (k.arm && !bekliyor && !yaris.bitti) {
@@ -819,6 +862,41 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     kamera.up.set(0, 1, 0);
     kamera.lookAt(km.x, km.y + 0.5, km.z);
   }
+  // Kimse yokken (bilgisayarda telefon beklenirken) pistin tanıtım çekimi: kamera ağır ağır sağa sola süzülür.
+  // Sağda katılma levhası durduğu için biraz sağa bakar: ilk kapı ekranın boş kalan solunda görünür.
+  const sakin = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function kameraVitrin(kamera){
+    const H = HARITALAR[haritaId];
+    // Tanıtım planları olan haritada planlar ağır ağır, sırayla döner.
+    if (H.tanitim && !sakin) return void planCek(kamera, H.tanitim, performance.now() / 2200 % H.tanitim.reduce((a, p) => a + p.sure, 0));
+    const a = sakin ? 0 : Math.sin(performance.now() / 7000) * 0.35;
+    kamera.position.set(...salondaTut(H, [Math.sin(a) * 9, 2.6, H.kapali ? 4 : 7]));
+    kamera.up.set(0, 1, 0);
+    kamera.lookAt(kamera.aspect > 1 ? 4.5 : 0, 2.4, -10);
+  }
+
+  // Tanıtım planlarının t. saniyesi: kamera planın başından sonuna süzülür, plan bitince öbürüne kesilir.
+  // Planlar bittiyse false döner.
+  function planCek(kamera, planlar, t){
+    for (const {sure, bas, son} of planlar) {
+      if (t >= sure) { t -= sure; continue; }
+      const o = t / sure, u = o * (0.6 + 0.4 * o * (3 - 2 * o)), k = n => bas[n] + (son[n] - bas[n]) * u;
+      kamera.position.set(k(0), k(1), k(2)); kamera.up.set(0, 1, 0); kamera.lookAt(k(3), k(4), k(5));
+      return true;
+    }
+    return false;
+  }
+  // Harita açılınca bir kez oynar. ARM olunca hemen kesilir.
+  let tanitimT = null;
+  function tanitimAdim(gecen, ucuyor){
+    const T = aktif().tanitim;
+    if (tanitimT === null || !T || ucuyor) { tanitimT = null; return false; }
+    tanitimT += Math.min(gecen, 0.1);
+    oyuncular[0].drone.visible = true;
+    if (planCek(kamera, T, tanitimT)) return true;
+    tanitimT = null;
+    return false;
+  }
 
   // liste: [{oyuncu, k}, ...]. k: drone komutu {arm, pitch, roll, gaz, yaw}.
   // gecen: son kareden beri geçen süre (sn).
@@ -856,8 +934,10 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
 
     if (bol && oyuncular.length > 1) return bolunmusCiz(gecen);
     for (const o of oyuncular) o.drone.visible = true;      // FPV yalnızca tek drone'da kendi gövdesini gizler
-    if (oyuncular.length === 1) kameraTek(oyuncular[0], gecen, kamera);
+    if (oyuncular.length === 1 && tanitimAdim(gecen, liste.some(i => i.k?.arm))) { /* kamera tanıtım yolunda */ }
+    else if (oyuncular.length === 1) kameraTek(oyuncular[0], gecen, kamera);
     else if (oyuncular.length > 1) kameraCoklu(gecen, kamera);
+    else kameraVitrin(kamera);
     oranAyarla(kamera, ekranEn, ekranBoy);
     if (isleme) isleme.ciz(sahne, kamera, manzara);
     else cizici.render(sahne, kamera);
@@ -931,7 +1011,10 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
   haritaKur();
   grafikAyarla();
   return {
-    kare, kareCoklu, bastan, sesAc, oyuncuEkle, oyuncuCikar,
+    kare, kareCoklu, bastan, sesAc,
+    // Haritanın tanıtım çekimini başlatır (yoksa ya da kullanıcı az hareket istiyorsa bir şey yapmaz).
+    tanitimBaslat() { if (yalniz && !sakin) tanitimT = 0; }, get tanitimda() { return tanitimT !== null && !!aktif().tanitim; },
+     oyuncuEkle, oyuncuCikar,
     get oyuncular() { return oyuncular.slice(); },
     get ucus() { return oyuncular[0]?.ucus; }, get yaris() { return oyuncular[0]?.yaris; }, get enIyi() { return enIyi; },
     get liste() { return liste.slice(); }, get hayalet() { return !!hayalet; },

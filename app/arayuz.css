@@ -1,0 +1,66 @@
+/* Telefon (index.html) ve bilgisayar (ekran.html) sayfalarının ortak görünümü.
+   Fikir: yarış yayını grafiği. Görüntü hep pistin kendisi; bilgi beyaz levhada, uçuşta koyu künyede.
+   Turuncu yalnızca "sıradaki adım" demek: UÇ düğmesi, geçilen kapılar, seçili harita (pistte sıradaki kapı da turuncu).
+   Durum hiçbir yerde yalnızca renkle anlatılmaz. */
+:root{--murekkep:#111315;--kagit:#fff;--gri:#eff0f1;--cizgi:#d8dadd;--ikincil:#555b61;--vurgu:#ff6a1f;
+      --ac:#007f5b;--dur:#c4122b;--kunye:#111315e0;
+      /* Dar yazı: cihazda hazır olan kullanılır (Windows, Android, Apple). İndirilen yazı tipi yok. */
+      --dar:"Bahnschrift","Roboto Condensed",sans-serif-condensed,"Avenir Next Condensed","Arial Narrow",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;overflow:hidden;background:var(--murekkep);color:var(--murekkep);font:16px/1.45 system-ui,sans-serif}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3{font-family:var(--dar);font-stretch:85%;font-weight:700;line-height:1.05}
+button,select,input{font:inherit;color:inherit}
+button{border:0;border-radius:10px;background:var(--gri);cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #1c6dd0;outline-offset:2px}
+a{color:#0b57b0}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.sayi{font-family:var(--dar);font-stretch:85%;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+
+/* Marka: drone'un üstten görünüşü + ad */
+.marka{display:flex;align-items:center;gap:8px;font:700 19px/1 var(--dar);font-stretch:85%}
+.marka svg{width:28px;height:28px;display:block}
+
+/* Pist krokisi (kroki.js): kapıların gerçek yerlerinden çizilir */
+.kroki{display:block;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.kroki .yol{stroke:currentColor;stroke-width:3;vector-effect:non-scaling-stroke}
+.kroki .kapi{stroke:var(--vurgu);stroke-width:4;vector-effect:non-scaling-stroke}
+.kroki.sik .yol{stroke-width:2}.kroki.sik .kapi{stroke-width:2.5}
+.kroki .bas{fill:currentColor}
+
+/* Haritanın künyesi: kapı sayısı, uzunluk, rekor */
+.olgular{display:flex;gap:22px}
+.olgular dt{font-size:13px;color:var(--ikincil)}
+.olgular dd{font:700 22px/1.1 var(--dar);font-stretch:85%;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Kapı ilerlemesi: her kapı bir dilim, geçilen dolar */
+.cubuk{display:flex;gap:3px;height:6px}
+.cubuk i{flex:1;min-width:1px;background:#ffffff4d}
+.cubuk i.gecti{background:var(--vurgu)}
+.cubuk.sik{gap:1px}
+
+/* Harita seçme şeridi */
+.serit{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px}
+.serit::-webkit-scrollbar{display:none}
+.serit button{flex:none;padding:0;overflow:hidden;border-radius:8px;background:#0006;outline-offset:1px}
+.serit img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 66%}
+.serit button[aria-pressed=true]{box-shadow:0 0 0 3px var(--vurgu)}
+
+/* Belgesel altyazısı (Kara Orman): uçarken alt düğmelerin üstünde birkaç saniye görünür */
+.anlatim{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);width:max-content;max-width:min(640px,calc(100% - 48px));text-align:center;font-size:17px;line-height:1.4;color:#fff;
+  text-shadow:0 1px 2px #000,0 0 14px #000c;text-wrap:balance;pointer-events:none;opacity:0;transition:opacity .6s}
+.anlatim.acik{opacity:1}
+#oyun .anlatim{bottom:auto;top:calc(var(--ustBosluk) + 104px);font-size:16px}
+#oyun.bitti .anlatim{display:none}
+
+/* Açma kapama anahtarı ve çoklu seçim */
+input.anahtar{-webkit-appearance:none;appearance:none;width:52px;height:32px;border-radius:16px;background:#80868c;position:relative;flex:none;margin:0;cursor:pointer;transition:background .15s}
+input.anahtar::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+input.anahtar:checked{background:var(--ac)}
+input.anahtar:checked::after{transform:translateX(20px)}
+.secenekler{display:flex;gap:4px;background:var(--gri);border-radius:12px;padding:4px}
+.secenekler button{flex:1;min-height:44px;padding:6px;border-radius:9px;background:none;font-size:15px}
+.secenekler button[aria-pressed=true]{background:var(--murekkep);color:#fff;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important}}

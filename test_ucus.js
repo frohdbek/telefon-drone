@@ -60,7 +60,7 @@ test('kapılar sırayla sayılır, süre ilk kapıda başlar', () => {
 });
 
 // Basit otomatik pilot: yalnızca telefonun verebileceği komutları kullanır.
-function otomatikPilot(harita, sinir = 180, ucak = null) {
+function otomatikPilot(harita, sinir = 320, ucak = null) {
   const u = ucak || new Ucus(harita), y = new Yaris(harita);
   for (let t = 0; t < sinir && !y.bitti; t += DT) {
     const k = harita.kapilar[y.gecilen], r = k.yon * Math.PI / 180;

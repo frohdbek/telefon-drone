@@ -66,6 +66,19 @@ export function zerre(ortak, sayi, {renk, guc = 0.5, tavan = 9, r}) {
   m.frustumCulled = false; m.renderOrder = 6;
   return m;
 }
+// Eğrelti: kavisli dallar, iki yanda küçülen yaprakçıklar.
+export function egreltiGeo(r) {
+  const poz = [], nor = [], ren = [], v = (a, u, w, y, k) => { const c = Math.cos(a), s = Math.sin(a); poz.push(c * u - s * w, y, s * u + c * w); nor.push(-c * 0.35, 0.9, -s * 0.35); ren.push(k, k, k); };
+  for (let d = 0; d < 8; d++) {
+    const a = d / 8 * 6.283 + r() * 0.4, L = 0.75 + r() * 0.35, yk = t => 0.72 * L * Math.sin(t * 2.3) * 0.9 + 0.02, n = 11;
+    for (let i = 1; i <= n; i++) for (const s of [-1, 1]) {
+      const t = i / (n + 0.6), u = t * L, w = 0.24 * L * Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.14)) * s, y = yk(t), k = 0.55 + 0.5 * t;
+      v(a, u - 0.028, 0, y, k * 0.8); v(a, u + 0.035, 0, y, k * 0.8); v(a, u + 0.05, w, y - 0.05, k * 1.15);
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(poz, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(ren, 3));
+  return g;
+}
 // Daire çizerek uçan kuşlar.
 export function kuslar(ortak, glsl, {sayi, merkez, R, boy = 1, renk = 'vec3(0.035)', r}) {
   const g = new THREE.InstancedBufferGeometry(), t = [];
