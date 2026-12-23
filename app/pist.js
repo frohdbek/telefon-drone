@@ -3,6 +3,10 @@
 // geliştirici sayfası (drone.html) bunu kullanır.
 // Önce pid.js ve ucus.js yüklenmeli (Ucus, Yaris, HARITALAR, UCUS, RAD).
 import * as THREE from './three.module.min.js';
+import {birlestir, cayKur, islemeKur} from './manzara.js';
+
+// Ayrıntılı manzarası olan haritalar (orta ve yüksek kalitede). Ötekiler eski, yalın görünümde.
+const MANZARALAR = {cay: cayKur};
 
 const YER = 0.13;        // drone govdeCubuksinin yerden yüksekliği (m)
 // Renk körlüğüne uygun (Okabe-Ito) renkler. Sıradaki kapı ayrıca parlar ve ok onu gösterir:
@@ -29,9 +33,12 @@ export function bolmeDuzeni(n, en, boy, bosluk = 2) {
 
 // kap: çizimin konacağı öğe.  olay(tur, bilgi): 'kapi', 'bitti', 'sure' (zaman doldu), 'carpma'.
 // bilgi.oyuncu olayın hangi oyuncuya ait olduğunu söyler.
-// dusuk: zayıf cihaz için gölgesiz, düşük çözünürlüklü çizim.
+// kalite: 'dusuk' zayıf cihaz için gölgesiz, düşük çözünürlüklü; 'orta' telefon; 'yuksek' bilgisayar
+// (daha çok ayrıntı, parlama ve güneş ışınları).
 // yalniz: tek drone kendiliğinden kurulur (telefon ve drone.html böyle kullanır).
-export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2, harita = 'yaris', dusuk = false, yalniz = true} = {}) {
+export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2, harita = 'yaris', kalite = 'orta', yalniz = true} = {}) {
+  let dusuk = kalite === 'dusuk';
+  let manzara = null, isleme = null;       // manzara.js: ayrıntılı harita ve son işlemler
   let haritaId = HARITALAR[harita] ? harita : 'yaris';
   let enIyi = null, liste = [];            // liste: bu haritadaki en iyi 5 sonuç
   const oyuncular = [];
@@ -39,16 +46,16 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
   const oyun = {geriSayim: true, hayalet: true, ruzgar: 1, gercek: false, kamera: 'takip', iz: true};
 
   // --- Çizici ve sahne ---
-  const cizici = new THREE.WebGLRenderer({antialias: !dusuk, powerPreference: 'low-power'});
+  const cizici = new THREE.WebGLRenderer({antialias: !dusuk, powerPreference: kalite === 'yuksek' ? 'high-performance' : 'low-power'});
   kap.appendChild(cizici.domElement);
   const sahne = new THREE.Scene();
   const kamera = new THREE.PerspectiveCamera(60, 1, 0.1, 400);
-  let ekranEn = 1, ekranBoy = 1, bol = false;
+  let ekranEn = 1, ekranBoy = 1, bol = false, netlik = 1, yavas = 0;
   // Kameranın en/boy oranı ve görüş açısı. Dar alanda (dik telefon, yan yana bölme)
   // görüş açısını büyüt ki kapılar yine görünsün.
   function oranAyarla(kam, en, boy){
-    const oran = en / Math.max(boy, 1), fov = oran < 1 ? 75 : 60;
-    if (kam.aspect !== oran || kam.fov !== fov) { kam.aspect = oran; kam.fov = fov; kam.updateProjectionMatrix(); }
+    const oran = en / Math.max(boy, 1), fov = oran < 1 ? 75 : 60, far = manzara ? 2200 : 400;
+    if (kam.aspect !== oran || kam.fov !== fov || kam.far !== far) { kam.aspect = oran; kam.fov = fov; kam.far = far; kam.updateProjectionMatrix(); }
   }
   function boyut(){
     // Sayfanın kendisine çiziyorsak pencere boyutunu kullan: body'nin yüksekliği
@@ -91,21 +98,77 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
       govdeGrup.add(m);
       return m;
     }
-    parca(new THREE.BoxGeometry(0.5, 0.16, 0.8), govde, 0, 0, 0);
-    if (profil === 'kamera') parca(new THREE.SphereGeometry(0.11, 12, 8), 0x222222, 0, -0.14, -0.28);   // kamera topu
-    if (profil === 'kargo') parca(new THREE.BoxGeometry(0.4, 0.2, 0.5), 0xa07a4a, 0, -0.18, 0.05);      // yük kutusu
-    if (profil === 'yaris') parca(new THREE.BoxGeometry(0.12, 0.2, 0.5), 0x111111, 0, 0.17, 0.1);       // arka kanat
+    // Gövde: köşeleri yuvarlatılmış, öne doğru daralan kabuk; altı koyu.
+    const kabuk = (en, boy, kalin, uc) => {
+      const g = new THREE.Shape(), a = en / 2, b = boy / 2, r = 0.1;
+      g.moveTo(-a * uc + r, b); g.lineTo(a * uc - r, b); g.quadraticCurveTo(a * uc, b, a * uc + 0.01, b - r);
+      g.quadraticCurveTo(a * 1.06, 0, a, -b + r); g.quadraticCurveTo(a, -b, a - r, -b); g.lineTo(-a + r, -b);
+      g.quadraticCurveTo(-a, -b, -a, -b + r); g.quadraticCurveTo(-a * 1.06, 0, -a * uc - 0.01, b - r); g.quadraticCurveTo(-a * uc, b, -a * uc + r, b);
+      return new THREE.ExtrudeGeometry(g, {depth: kalin, bevelThickness: 0.035, bevelSize: 0.035, bevelSegments: 4, curveSegments: 8})
+        .rotateX(-Math.PI / 2).translate(0, -kalin / 2, 0);          // şeklin +y'si burun (-z) olur
+    };
+    const puruz = (m, r, metal = 0) => { m.material.roughness = r; m.material.metalness = metal; return m; };
+    puruz(parca(kabuk(0.40, 0.78, 0.05, 0.62), govde, 0, 0.045, 0), 0.5);
+    puruz(parca(kabuk(0.37, 0.74, 0.05, 0.62), 0x23272d, 0, -0.045, 0), 0.6);
+    puruz(parca(kabuk(0.20, 0.34, 0.02, 0.8), 0x14181d, 0, 0.115, 0.1), 0.18);                          // pil kapağı
+    if (profil === 'kamera') { puruz(parca(new THREE.SphereGeometry(0.11, 16, 12), 0x1a1d21, 0, -0.15, -0.28), 0.25);
+      puruz(parca(new THREE.CylinderGeometry(0.055, 0.055, 0.05, 16).rotateX(Math.PI / 2), 0x0a1a2a, 0, -0.15, -0.38), 0.05); }
+    if (profil === 'kargo') { parca(new THREE.BoxGeometry(0.4, 0.2, 0.5), 0xa07a4a, 0, -0.18, 0.05); parca(new THREE.BoxGeometry(0.41, 0.21, 0.07), 0xd8c39a, 0, -0.18, 0.05); }
+    if (profil === 'yaris') { puruz(parca(new THREE.BoxGeometry(0.03, 0.17, 0.3), 0x111111, 0, 0.17, 0.2), 0.3); puruz(parca(new THREE.BoxGeometry(0.42, 0.02, 0.12), 0x111111, 0, 0.26, 0.3), 0.3); }
     // Konum ışıkları: solda kırmızı, sağda yeşil. Geceleri drone'un yönü görünsün.
-    parca(new THREE.SphereGeometry(0.05, 8, 6), 0xff3030, -0.28, 0, 0.1, 0xff1010);
-    parca(new THREE.SphereGeometry(0.05, 8, 6), 0x30ff60, 0.28, 0, 0.1, 0x10ff30);
-    parca(new THREE.BoxGeometry(0.3, 0.1, 0.12), 0xd55e00, 0, 0.02, -0.44);   // kırmızı-turuncu burun
+    parca(new THREE.SphereGeometry(0.03, 10, 8), 0xff3030, -0.225, 0, 0.1, 0xff1010);
+    parca(new THREE.SphereGeometry(0.03, 10, 8), 0x30ff60, 0.225, 0, 0.1, 0x10ff30);
+    puruz(parca(new THREE.CapsuleGeometry(0.045, 0.16, 4, 10).rotateZ(Math.PI / 2), 0xd55e00, 0, 0.02, -0.40, 0x331200), 0.35);   // kırmızı-turuncu burun
+    puruz(parca(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 16).rotateX(Math.PI / 2), 0x05080c, 0, 0.02, -0.445), 0.05);        // mercek
     const pervaneler = [];
+    // Pervane kanadı: ortadan uca burulan ince levha.
+    const kanat = yon => {
+      const g = new THREE.PlaneGeometry(0.37, 0.075, 8, 1).rotateX(-Math.PI / 2).translate(0.2, 0, 0), p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) { const u = p.getX(i) / 0.385, z = p.getZ(i) * (0.55 + 1.5 * u * (1.25 - u)); p.setZ(i, z); p.setY(i, z * yon * 0.55 * (1.1 - u)); }
+      g.computeVertexNormals();
+      return g;
+    };
     for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-      const kol = parca(new THREE.BoxGeometry(0.95, 0.06, 0.1), 0x555b66, x * 0.35, 0, z * 0.35);
+      const kol = puruz(parca(new THREE.CapsuleGeometry(0.036, 0.62, 4, 10).rotateZ(Math.PI / 2).scale(1, 0.75, 1.25), 0x3b414a, x * 0.40, 0, z * 0.40), 0.45);
       kol.rotation.y = -x * z * Math.PI / 4;
-      parca(new THREE.CylinderGeometry(0.08, 0.08, 0.18), 0x222222, x * 0.65, 0.04, z * 0.65);
-      const pal = parca(new THREE.BoxGeometry(0.75, 0.015, 0.07), z < 0 ? 0xd55e00 : 0x56b4e9, x * 0.65, 0.15, z * 0.65);
+      puruz(parca(new THREE.CylinderGeometry(0.068, 0.074, 0.13, 20), 0x2a2d32, x * 0.65, 0.03, z * 0.65), 0.35, 0.5);
+      puruz(parca(new THREE.CylinderGeometry(0.05, 0.062, 0.03, 20), 0x9aa3ad, x * 0.65, 0.11, z * 0.65), 0.25, 0.6);
+      parca(new THREE.CylinderGeometry(0.016, 0.022, 0.14, 8), 0x23272d, x * 0.62, -0.09, z * 0.62);       // ayak
+      const renk = z < 0 ? 0xd55e00 : 0x56b4e9, pal = new THREE.Group();
+      pal.position.set(x * 0.65, 0.15, z * 0.65);
+      for (const yarim of [0, Math.PI]) {
+        const m = puruz(parca(kanat(x * z), renk, 0, 0, 0), 0.4);
+        m.material.side = THREE.DoubleSide; m.rotation.y = yarim;
+        pal.add(m);
+      }
+      pal.add(parca(new THREE.CylinderGeometry(0.02, 0.03, 0.04, 10), 0x15181c, 0, 0.005, 0));
+      // Dönerken göz kanadı değil soluk bir disk görür.
+      const disk = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.385, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial(
+        {color: renk, transparent: true, opacity: saydam ? 0.08 : 0.2, side: THREE.DoubleSide, depthWrite: false}));
+      disk.visible = false;
+      pal.add(disk); pal.disk = disk;
+      govdeGrup.add(pal);
       pervaneler.push([pal, x * z]);        // komşu pervaneler ters yöne döner
+    }
+    // Aynı malzemeli parçaları tek modele topla: drone 40 yerine ~10 çizim çağrısı tutsun
+    // (bölünmüş ekranda her drone her bölmede ve gölgede yeniden çizilir).
+    for (const kap of [govdeGrup, ...pervaneler.map(p => p[0])]) {
+      const kume = new Map();
+      for (const m of [...kap.children]) {
+        if (!m.material?.isMeshStandardMaterial) continue;          // pervane grubu ve disk ayrı kalır
+        m.updateMatrix(); m.geometry.applyMatrix4(m.matrix);
+        const {roughness, metalness, emissive} = m.material, a = [metalness > 0 ? 1 : 0, roughness < 0.2 ? 1 : 0, emissive.getHex(), m.material.side].join();
+        if (!kume.has(a)) kume.set(a, []);
+        kume.get(a).push(m);
+      }
+      for (const l of kume.values()) {
+        const malz = l[0].material, geo = birlestir(l.map(m => [m.geometry, m.material.color]));
+        for (const m of l) { kap.remove(m); if (m.material !== malz) m.material.dispose(); }
+        malz.color.set(0xffffff); malz.vertexColors = true;
+        const m = new THREE.Mesh(geo, malz);
+        m.castShadow = !saydam;
+        kap.add(m);
+      }
     }
     return {drone, pervaneler};
   }
@@ -130,9 +193,10 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     const {drone, pervaneler} = droneYap(renk ?? 0xeeeeee, profil);
     const ok = okYap(renk ?? RENK.SIRADAKI);
     const iz = izYap();
-    sahne.add(drone, ok, iz.mesh);
+    const yerGolge = yerGolgeYap();
+    sahne.add(drone, ok, iz.mesh, yerGolge);
     const H = HARITALAR[haritaId];
-    const o = {drone, pervaneler, ok, renk, profil, iz, yer, ucus: ucusYap(H, profil), yaris: new Yaris(H), toplama: new Toplama(H),
+    const o = {drone, pervaneler, ok, renk, profil, iz, yerGolge, yer, ucus: ucusYap(H, profil), yaris: new Yaris(H), toplama: new Toplama(H),
                sonCarpma: 0, kameraYon: 0,
                geriSayim: 0, sonGeri: -1, armOnce: false, tSure: 0, kayit: [], kayitT: 0,
                kamera: new THREE.PerspectiveCamera(60, 1, 0.1, 400),   // bölünmüş ekranda kendi görüntüsü
@@ -146,7 +210,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     const i = oyuncular.indexOf(o);
     if (i < 0) return;
     oyuncular.splice(i, 1);
-    for (const g of [o.drone, o.ok, o.iz.mesh]) yokEt(g);
+    for (const g of [o.drone, o.ok, o.iz.mesh, o.yerGolge]) yokEt(g);
   }
   // Drone'un çeşidini ya da rengini değiştir (yalnızca motorlar kapalıyken çağrılmalı).
   function droneDegis(o, {profil = o.profil, renk = o.renk} = {}){
@@ -158,6 +222,31 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     o.profil = profil; o.renk = renk;
     o.ucus = ucusYap(H, profil);
     oyuncuBastan(o);
+  }
+
+  // Manzaralı haritada güneş yandan vurur, gerçek gölge uzağa düşer. Bu yumuşak leke drone'un
+  // tam altında kalır: yüksekliği ve yerdeki konumu yine gösterir.
+  function yerGolgeYap(){
+    const m = new THREE.Mesh(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, fog: false, uniforms: {guc: {value: 0.5}},
+      vertexShader: 'varying vec2 k; void main(){ k = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'varying vec2 k; uniform float guc; void main(){ gl_FragColor = vec4(0.0, 0.0, 0.0, guc * smoothstep(1.0, 0.15, length(k))); }'}));
+    m.visible = false;
+    return m;
+  }
+  function yerGolgeGuncelle(o){
+    o.yerGolge.visible = !!manzara;
+    if (!manzara) return;
+    const {x, y, z} = o.ucus;
+    let taban = 0;                          // altında çay sırası varsa leke onun üstüne düşer
+    for (const e of HARITALAR[haritaId].engeller) {
+      const ust = e.y + e.boy;
+      if (ust <= y + 0.05 && ust > taban && Math.abs(x - e.x) < e.en / 2 && Math.abs(z - e.z) < e.derin / 2) taban = ust;
+    }
+    const h = Math.max(0, y - taban);
+    o.yerGolge.position.set(x, taban + 0.05, z);
+    o.yerGolge.scale.setScalar(0.75 + h * 0.06);
+    o.yerGolge.material.uniforms.guc.value = 0.6 / (1 + h * 0.12);
   }
 
   // --- İz: drone'un arkasında solan ışıklı şerit. Her karede noktalardan yeniden kurulur. ---
@@ -179,6 +268,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     const {iz} = o;
     iz.mesh.visible = goster && oyun.iz && !dusuk;
     if (!iz.mesh.visible) { iz.nokta.length = 0; return; }
+    iz.mesh.material.color.setScalar(manzara ? (nitro ? 0.7 : 0.22) : 1);     // ton eşlemesinde şerit göz almasın
     iz.son += gecen;
     if (!iz.nokta.length || iz.son > 0.03) {         // 33 nokta/sn: 1,2 sn'lik iz
       iz.nokta.unshift({x: o.ucus.x, y: o.ucus.y + YER, z: o.ucus.z});
@@ -204,11 +294,17 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
 
   // --- Harita: değiştirilince bu grup silinip yeniden kurulur ---
   let grup = null, kapiMalzeme = [], topMeshler = [];
-  function haritaKur(){
+  // yalnizGorsel: kalite değişti, yarış ve drone'lar olduğu yerden sürsün.
+  function haritaKur(yalnizGorsel = false){
     const H = HARITALAR[haritaId];
     if (grup) {
       sahne.remove(grup);
       grup.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.material) { if (n.material.map) n.material.map.dispose(); n.material.dispose(); } });
+    }
+    if (manzara) { sahne.remove(manzara.grup); manzara.bosalt(); manzara = null; }
+    if (MANZARALAR[haritaId] && !dusuk) {
+      manzara = MANZARALAR[haritaId]({cizici, H, kalite});
+      sahne.add(manzara.grup);
     }
     grup = new THREE.Group();
     sahne.add(grup);
@@ -221,14 +317,15 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     zemin.rotation.x = -Math.PI / 2;
     zemin.position.set(H.kapali ? ox : 0, 0, H.kapali ? oz : 0);
     zemin.receiveShadow = true;
-    grup.add(zemin);
+    if (!manzara) grup.add(zemin);
     // Izgara çizgileri zeminin biraz açığı: her temada (turuncu kanyon, karanlık gece) yerine oturur, hız hissini verir.
     const zeminRenk = new THREE.Color(H.zeminRenk ?? T.zemin);
     const izgara = new THREE.GridHelper(H.kapali ? Math.max(en, derin) : 120, H.kapali ? Math.max(en, derin) / 2 : 60,
                                         zeminRenk.clone().lerp(new THREE.Color(0xffffff), 0.1), zeminRenk.clone().lerp(new THREE.Color(0xffffff), 0.16));
     izgara.position.set(H.kapali ? ox : 0, 0.01, H.kapali ? oz : 0);
-    grup.add(izgara);
+    if (!manzara) grup.add(izgara);
     const kalkis = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 0.02, 40), new THREE.MeshStandardMaterial({color: 0xdddddd}));
+    if (manzara) { kalkis.material.dispose(); kalkis.material = new THREE.MeshStandardMaterial({map: pistDokusu(), roughness: 0.75}); }
     kalkis.position.y = 0.02;
     kalkis.receiveShadow = true;
     grup.add(kalkis);
@@ -245,6 +342,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     const pencere = dusuk ? null : pencereDokusu();
     for (const e of H.engeller) {
       if (e.gorsel === 'agac') { grup.add(agacYap(e)); continue; }
+      if (manzara && e.gorsel === 'cay') continue;       // manzara.js çizdi
       let malzeme;
       if (e.gorsel === 'bina') {
         const ton = 0.55 + ((e.x * 7 + e.z * 13) % 10 + 10) % 10 / 40;       // binalar birbirine benzemesin
@@ -260,7 +358,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
       grup.add(m);
     }
     // Uzaktaki tepeler (yalnızca süs).
-    for (const d of H.dekor || []) {
+    for (const d of manzara ? [] : H.dekor || []) {
       const tepe = new THREE.Mesh(new THREE.ConeGeometry(d.r, d.h, 9), new THREE.MeshStandardMaterial({color: 0x2f5a35, flatShading: true}));
       tepe.position.set(d.x, d.h / 2 - 1, d.z);
       grup.add(tepe);
@@ -317,6 +415,20 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     gokKure.visible = !H.kapali && !dusuk;
     gok.color.set(T.hemi[0]); gok.groundColor.set(T.hemi[1]); gok.intensity = T.hemi[2];
     gunes.color.set(T.gunes[0]); gunes.intensity = T.gunes[1];
+    // Manzara: ışık gökyüzünün yansımasından ve alçak güneşten gelir, film gibi ton eşlemesi yapılır.
+    sahne.environment = manzara ? manzara.cevre : null;
+    cizici.toneMapping = manzara ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+    cizici.toneMappingExposure = manzara ? manzara.pozlama : 1;
+    const golge = manzara ? manzara.golge : 512;
+    if (gunes.shadow.mapSize.x !== golge) { gunes.shadow.mapSize.set(golge, golge); gunes.shadow.map?.dispose(); gunes.shadow.map = null; }
+    gunes.shadow.camera.far = manzara ? 160 : 60; gunes.shadow.camera.updateProjectionMatrix();
+    gunes.shadow.normalBias = manzara ? 0.04 : 0; gunes.shadow.bias = manzara ? -0.0004 : 0;
+    if (manzara) {
+      sahne.fog = null; sahne.background = null; gokKure.visible = false;
+      gunes.color.set(manzara.gunesRenk); gunes.intensity = manzara.gunesGuc; gok.intensity = 0.25;
+      grup.traverse(n => { if (n.material?.isMeshStandardMaterial) manzara.sisle(n.material); });
+    }
+    if (yalnizGorsel) { kapilariBoya(); return; }
 
     for (const o of oyuncular) { o.ucus = ucusYap(H, o.profil); o.yaris = new Yaris(H); o.toplama = new Toplama(H); }
     liste = listeOku();
@@ -397,6 +509,17 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     g.position.set(e.x, 0, e.z);
     return g;
   }
+  function pistDokusu(){                     // kalkış dairesi: beton, turuncu halka, H
+    const c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = c.height = 256;
+    x.fillStyle = '#6d6f70'; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 2500; i++) { x.fillStyle = `rgba(${i % 2 ? '255,255,255' : '0,0,0'},0.05)`; x.fillRect(Math.random() * 256, Math.random() * 256, 3, 3); }
+    x.strokeStyle = '#e69f00'; x.lineWidth = 12; x.beginPath(); x.arc(128, 128, 108, 0, 7); x.stroke();
+    x.fillStyle = '#eeeeea'; x.fillRect(84, 74, 20, 108); x.fillRect(152, 74, 20, 108); x.fillRect(84, 118, 88, 20);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.center.set(0.5, 0.5); t.rotation = Math.PI / 2;
+    return t;
+  }
   let pencereDoku = null;
   function pencereDokusu(){
     if (pencereDoku) return pencereDoku;
@@ -414,11 +537,16 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     return pencereDoku;
   }
 
-  function grafikAyarla(){
-    cizici.setPixelRatio(dusuk ? 1 : Math.min(devicePixelRatio, pikselSiniri));
+  function grafikAyarla(tam = true){          // tam: false = yalnızca çözünürlük değişti
+    if (tam) { netlik = 1; yavas = 0; }
+    const ince = kalite === 'yuksek' && !!manzara;
+    if (ince && !isleme) isleme = islemeKur(cizici);
+    if (!ince && isleme) { isleme.bosalt(); isleme = null; }
+    cizici.setPixelRatio(dusuk ? 1 : Math.min(devicePixelRatio, manzara ? Math.min(pikselSiniri, 1.5) : pikselSiniri) * netlik);
+    if (!tam) return boyut();
     cizici.shadowMap.enabled = !dusuk;
     gunes.castShadow = !dusuk;
-    gokKure.visible = !HARITALAR[haritaId].kapali && !dusuk;
+    gokKure.visible = !HARITALAR[haritaId].kapali && !dusuk && !manzara;
     // Gölge ayarı değişince malzemeler yeniden derlenmeli.
     sahne.traverse(n => { if (n.material) n.material.needsUpdate = true; });
     boyut();
@@ -437,7 +565,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
       m.color.set(tek && i < tek.gecilen ? RENK.GECILDI : siradaki ? RENK.SIRADAKI : RENK.SONRA);
       // Gece kapılar kendi renginde parlar; sıradaki hepsinden belirgin parlar.
       if (siradaki) m.emissive.set(0x6b4a00); else m.emissive.copy(m.color).multiplyScalar(T.yildiz ? 0.4 : 0);
-      m.emissiveIntensity = T.kapiIsik;
+      m.emissiveIntensity = T.kapiIsik * (manzara ? 2.2 : 1);    // ton eşlemesi parlaklığı kısar
     });
   }
 
@@ -597,10 +725,12 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
       }
     }
     hayaletGuncelle(o, k.arm && !bekliyor && !yaris.bitti);
+    yerGolgeGuncelle(o);
     izGuncelle(o, gecen, k.arm && !bekliyor && (ucus.hiz > 1.5 || ucus.nitroAktif), ucus.nitroAktif);
 
     o.drone.position.set(ucus.x, ucus.y + YER, ucus.z);
     o.drone.rotation.set(ucus.pitch * RAD, -ucus.yon * RAD, -ucus.roll * RAD);
+    for (const [pal] of o.pervaneler) pal.disk.visible = k.arm;
     for (const [pal, yonu] of o.pervaneler) if (k.arm) pal.rotation.y += yonu * (12 + k.gaz * 0.4) * gecen;
     const sirada = HARITALAR[haritaId].kapilar[yaris.gecilen];
     o.ok.visible = !!sirada;
@@ -686,9 +816,11 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
   // liste: [{oyuncu, k}, ...]. k: drone komutu {arm, pitch, roll, gaz, yaw}.
   // gecen: son kareden beri geçen süre (sn).
   function kareCoklu(liste, gecen){
+    netlikAyarla(gecen);
     gecen = Math.min(Math.max(gecen, 0), 0.25);
     for (const {oyuncu, k} of liste) oyuncuAdim(oyuncu, k, gecen);
     kapilariBoya();
+    if (manzara) manzara.guncelle(gecen);
 
     // Ses: en yüksek gazdaki açık motor duyulsun.
     const sesli = liste.filter(x => x.k.arm).sort((a, b) => b.k.gaz - a.k.gaz)[0];
@@ -700,17 +832,28 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
       let mx = 0, mz = 0, yay = 0;
       for (const {ucus} of oyuncular) { mx += ucus.x / oyuncular.length; mz += ucus.z / oyuncular.length; }
       for (const {ucus} of oyuncular) yay = Math.max(yay, Math.hypot(ucus.x - mx, ucus.z - mz));
-      const kenar = Math.max(5, Math.ceil(yay + 4)), g = gunes.shadow.camera;
+      const kenar = Math.max(manzara ? 26 : 5, Math.ceil(yay + (manzara ? 20 : 4))), g = gunes.shadow.camera;
       if (g.right !== kenar) { g.left = g.bottom = -kenar; g.right = g.top = kenar; g.updateProjectionMatrix(); }
-      gunes.position.set(mx, 25, mz + 0.01);
-      gunes.target.position.set(mx, 0, mz);
+      if (manzara) {
+        // Gölge alanı kameranın baktığı yöne kaydırılır ve doku adımına yuvarlanır (gölge titremesin).
+        const adim = kenar * 2 / manzara.golge * 8, gy = oyuncular.length === 1 ? oyuncular[0].kameraYon * RAD : 0;
+        const ax = Math.round((mx + (oyuncular.length === 1 ? Math.sin(gy) * 14 : 0)) / adim) * adim;
+        const az = Math.round((mz - (oyuncular.length === 1 ? Math.cos(gy) * 14 : 0)) / adim) * adim;
+        gunes.target.position.set(ax, 0, az);
+        gunes.position.copy(manzara.gunesYon).multiplyScalar(80).add(gunes.target.position);
+      } else {
+        gunes.position.set(mx, 25, mz + 0.01);
+        gunes.target.position.set(mx, 0, mz);
+      }
     }
 
     if (bol && oyuncular.length > 1) return bolunmusCiz(gecen);
     for (const o of oyuncular) o.drone.visible = true;      // FPV yalnızca tek drone'da kendi gövdesini gizler
     if (oyuncular.length === 1) kameraTek(oyuncular[0], gecen, kamera);
     else if (oyuncular.length > 1) kameraCoklu(gecen, kamera);
-    cizici.render(sahne, kamera);
+    oranAyarla(kamera, ekranEn, ekranBoy);
+    if (isleme) isleme.ciz(sahne, kamera, manzara.gunesYon);
+    else cizici.render(sahne, kamera);
   }
 
   // Her oyuncu kendi bölmesinde, kendi drone'unun arkasından görür. Kapılar o oyuncuya
@@ -718,33 +861,47 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
   function bolunmusCiz(gecen){
     const kutular = bolmeDuzeni(oyuncular.length, ekranEn, ekranBoy);
     const oklar = oyuncular.map(o => o.ok.visible);
-    cizici.setScissorTest(false);
-    cizici.setClearColor(0x0b1118);
-    cizici.clear();                          // aradaki boşluklar koyu çizgi olarak kalır
-    cizici.setScissorTest(true);
-    const ciz = (r, kam) => {
-      const y = ekranBoy - r.y - r.boy;      // WebGL'de y aşağıdan sayılır
-      cizici.setViewport(r.x, y, r.en, r.boy);
-      cizici.setScissor(r.x, y, r.en, r.boy);
-      oranAyarla(kam, r.en, r.boy);
-      cizici.render(sahne, kam);
-    };
-    oyuncular.forEach((o, i) => {
+    // Her bölme: hazirla() sahneyi o oyuncuya göre ayarlar ve kamerasını döndürür.
+    const isler = oyuncular.map((o, i) => ({r: kutular[i], hazirla: () => {
       oyuncular.forEach((x, j) => { x.ok.visible = j === i && oklar[j]; x.drone.visible = true; });
       kapilariBoya(o);
       halkalariGoster(o, 0);
       kameraTek(o, gecen, o.kamera);           // FPV'de kendi drone'unu gizler
-      ciz(kutular[i], o.kamera);
-    });
-    oyuncular.forEach((x, j) => { x.ok.visible = oklar[j]; x.drone.visible = true; });
-    halkalariGoster(null, 0);
-    if (oyuncular.length === 3) {            // boş köşe: herkesi gösteren ortak kamera
+      oranAyarla(o.kamera, kutular[i].en, kutular[i].boy);
+      return o.kamera;
+    }}));
+    const topla = () => {
+      oyuncular.forEach((x, j) => { x.ok.visible = oklar[j]; x.drone.visible = true; });
+      halkalariGoster(null, 0);
+    };
+    if (oyuncular.length === 3) isler.push({r: kutular[3], hazirla: () => {   // boş köşe: herkesi gösteren ortak kamera
+      topla();
       kapilariBoya();
       kameraCoklu(gecen, kamera);
-      ciz(kutular[3], kamera);
+      oranAyarla(kamera, kutular[3].en, kutular[3].boy);
+      return kamera;
+    }});
+    cizici.setScissorTest(false);
+    cizici.setClearColor(0x0b1118);
+    if (isleme) { isleme.ciz(sahne, null, manzara.gunesYon, isler, cizici.getPixelRatio()); topla(); return; }
+    cizici.clear();                          // aradaki boşluklar koyu çizgi olarak kalır
+    cizici.setScissorTest(true);
+    for (const {r, hazirla} of isler) {
+      const kam = hazirla(), y = ekranBoy - r.y - r.boy;      // WebGL'de y aşağıdan sayılır
+      cizici.setViewport(r.x, y, r.en, r.boy);
+      cizici.setScissor(r.x, y, r.en, r.boy);
+      cizici.render(sahne, kam);
     }
+    topla();
     cizici.setScissorTest(false);
     cizici.setViewport(0, 0, ekranEn, ekranBoy);
+  }
+
+  // Manzara ağır gelirse çözünürlüğü kademe kademe düşür: kumanda gecikmesin.
+  function netlikAyarla(gecen){
+    if (!manzara || gecen <= 0 || gecen > 0.2 || netlik <= 0.5) return;       // 0,2 sn üstü: sekme değişti, derleme vb.
+    yavas = Math.max(0, yavas + (gecen > 0.030 ? gecen : -gecen * 2));        // 33 kare/sn altı sürerse
+    if (yavas > 1.5) { yavas = 0; netlik = Math.max(0.5, netlik * 0.8); grafikAyarla(false); }
   }
 
   // Tek drone için eski kullanım: kare(k, gecen).
@@ -774,9 +931,15 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
       oyun.kamera = sira[(sira.indexOf(oyun.kamera) + 1) % sira.length];
       return oyun.kamera;
     },
-    get harita() { return haritaId; }, get ses() { return !!ses; }, get dusuk() { return dusuk; },
+    get harita() { return haritaId; }, get ses() { return !!ses; }, get kalite() { return kalite; },
     haritaSec(id) { if (HARITALAR[id] && id !== haritaId) { haritaId = id; haritaKur(); grafikAyarla(); } },
-    dusukGrafik(acik) { dusuk = !!acik; grafikAyarla(); },
+    // 'dusuk', 'orta' ya da 'yuksek'. Uçarken de değişebilir: yarış sürer, yalnızca görüntü yenilenir.
+    kaliteSec(yeni) {
+      if (!['dusuk', 'orta', 'yuksek'].includes(yeni) || yeni === kalite) return;
+      kalite = yeni; dusuk = kalite === 'dusuk';
+      if (MANZARALAR[haritaId]) haritaKur(true);
+      grafikAyarla();
+    },
     // Bölünmüş ekran (çok oyuncuda her oyuncuya ayrı görüntü).
     bolunmus(acik) { bol = !!acik; },
     get bol() { return bol; },

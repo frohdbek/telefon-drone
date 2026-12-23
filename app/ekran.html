@@ -67,7 +67,7 @@
 <div id="arac" class="kutu">
   <label><span data-t>Harita</span> <select id="haritaSec"></select></label>
   <label><input type="checkbox" id="ses"> <span data-t>Ses</span></label>
-  <label><input type="checkbox" id="dusuk"> <span data-t>Düşük grafik</span></label>
+  <label><span data-t>Grafik</span> <select id="kalite"><option value="dusuk" data-t>Düşük</option><option value="orta" data-t>Orta</option><option value="yuksek" data-t>Yüksek</option></select></label>
   <label><input type="checkbox" id="bol"> <span data-t>Ekranı böl</span></label>
   <button id="kameraBtn" data-t-aria="Kamera görünümü (C)">C</button>
   <button id="dilDugme" aria-label="Language / Dil">EN</button>
@@ -100,10 +100,12 @@ const $ = id => document.getElementById(id);
 const saniye = () => performance.now() / 1000;
 
 // --- Bu bilgisayarın tercihleri (yalnızca burada saklanır) ---
-const ayar = {harita: 'yaris', ses: false, dusuk: false, bol: true, kamera: 'takip'};
+const ayar = {harita: 'yaris', ses: false, kalite: null, bol: true, kamera: 'takip'};
 try { Object.assign(ayar, JSON.parse(localStorage.getItem('ekranAyar') || '{}')); } catch {}
 const istenen = new URLSearchParams(location.search).get('harita');
 if (HARITALAR[istenen]) ayar.harita = istenen;
+if (!['dusuk', 'orta', 'yuksek'].includes(ayar.kalite)) ayar.kalite = ayar.dusuk ? 'dusuk' : 'yuksek';   // eski 'düşük grafik' ayarı
+delete ayar.dusuk;
 if (!HARITALAR[ayar.harita]) ayar.harita = 'yaris';
 function ayarSakla(){ try { localStorage.setItem('ekranAyar', JSON.stringify(ayar)); } catch {} }
 
@@ -138,7 +140,7 @@ function uyariYaz(){
 koduGoster(kod);
 
 // --- Pist: her telefona bir drone ---
-const pist = pistKur({harita: ayar.harita, dusuk: ayar.dusuk, yalniz: false, olay: (tur, b) => {
+const pist = pistKur({harita: ayar.harita, kalite: ayar.kalite, yalniz: false, olay: (tur, b) => {
   const o = oyuncular.liste.find(x => x.drone === b.oyuncu);
   if (!o) return;
   // Birden çok oyuncu varken mesajın kime ait olduğu yazılsın.
@@ -274,8 +276,8 @@ $('ses').checked = ayar.ses;
 // Tarayıcı sesi ancak bir tıklamadan sonra açar: kutu işaretliyse ilk tıklamada aç.
 $('ses').onchange = () => { ayar.ses = $('ses').checked; ayarSakla(); pist.sesAc(ayar.ses); };
 if (ayar.ses) addEventListener('pointerdown', () => { if (ayar.ses) pist.sesAc(true); }, {once: true});
-$('dusuk').checked = ayar.dusuk;
-$('dusuk').onchange = () => { ayar.dusuk = $('dusuk').checked; ayarSakla(); pist.dusukGrafik(ayar.dusuk); };
+$('kalite').value = ayar.kalite;
+$('kalite').onchange = () => { ayar.kalite = $('kalite').value; ayarSakla(); pist.kaliteSec(ayar.kalite); };
 $('bol').checked = ayar.bol;
 pist.bolunmus(ayar.bol);
 $('bol').onchange = () => { ayar.bol = $('bol').checked; ayarSakla(); pist.bolunmus(ayar.bol); };
@@ -314,7 +316,7 @@ function kare(zaman){
     o.armli = k.arm;
   }
   armli = liste.some(x => x.k.arm);      // biri uçarken harita değişmez
-  $('haritaSec').disabled = armli;
+  $('haritaSec').disabled = $('kalite').disabled = armli;     // kalite değişimi ekranı kısa süre dondurur
   pist.kareCoklu(liste, (zaman - onceki) / 1000);
   onceki = zaman;
 

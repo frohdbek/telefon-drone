@@ -48,7 +48,8 @@ const SOZLUK = {
   'Kamera kapandı, gaz sabit kaldı': 'Camera closed, throttle held', 'Kamera zemini arıyor, telefonu yavaşça gezdir': 'Camera is looking for the floor, move the phone slowly',
   'Kamera izliyor': 'Camera tracking', 'Kamera göremiyor, gaz sabit': 'Camera lost tracking, throttle held',
   'Modu değiştirmek için önce DURDUR': 'STOP first to change mode', 'Kamera açılamadı': 'Could not open camera',
-  'Harita': 'Map', 'Ses': 'Sound', 'Düşük grafik': 'Low graphics', 'Dil': 'Language',
+  'Harita': 'Map', 'Ses': 'Sound', 'Grafik': 'Graphics', 'Grafik kalitesi': 'Graphics quality', 'Düşük': 'Low', 'Orta': 'Medium', 'Yüksek': 'High',
+  'Oyun takılıyorsa ya da telefon ısınıyorsa düşür.': 'Lower this if the game stutters or the phone gets hot.', 'Dil': 'Language',
   // --- Ayarlar ---
   'Kalibrasyon': 'Calibration', 'Kalibre et': 'Calibrate', 'Sıfırla': 'Reset',
   'Telefonu rahat tuttuğun "düz" konumda tut ve Kalibre et\'e bas. Bu konum 0° sayılır.':
@@ -56,7 +57,6 @@ const SOZLUK = {
   'Kalibre ediliyor, kıpırdama...': 'Calibrating, hold still...', 'Kalibrasyon yok (düz = 0°)': 'No calibration (flat = 0°)',
   'Ölü bölge': 'Dead zone', 'Bundan küçük eğim yok sayılır.': 'Smaller tilts are ignored.',
   'Gaz kademesi': 'Throttle step', 'Her el hareketinde gazın değişimi.': 'Throttle change per hand flick.',
-  'Zayıf telefonda gölgeleri kapatır, akıcılığı artırır.': 'Turns off shadows on weak phones for smoother play.',
   'Motor sesi': 'Motor sound', 'Ayarlar motorlar kapalıyken değiştirilebilir': 'Settings can be changed while motors are off',
   // --- Kumanda durumları (kumanda.js, esles.js) ---
   'Sensör bekleniyor': 'Waiting for sensors', 'Hazır, ARM bekleniyor': 'Ready, waiting for ARM',

@@ -281,8 +281,8 @@
       <p class="yildizYazi"></p>
     </div>
     <div class="ayar" id="grafikAyar">
-      <label for="dusuk"><span data-t>Düşük grafik</span> <input id="dusuk" type="checkbox"></label>
-      <p data-t>Zayıf telefonda gölgeleri kapatır, akıcılığı artırır.</p>
+      <label for="kalite"><span data-t>Grafik kalitesi</span> <select id="kalite"><option value="dusuk" data-t>Düşük</option><option value="orta" data-t>Orta</option><option value="yuksek" data-t>Yüksek</option></select></label>
+      <p data-t>Oyun takılıyorsa ya da telefon ısınıyorsa düşür.</p>
     </div>
     <div class="ayar" id="sesAyar">
       <label for="ses"><span data-t>Motor sesi</span> <input id="ses" type="checkbox"></label>
@@ -304,13 +304,15 @@ const saniye = () => performance.now() / 1000;
 function titret(sure){ if (navigator.vibrate) navigator.vibrate(sure); }
 
 // --- Ayarlar: cihazda saklanır, hiçbir yere gönderilmez ---
-const ayar = {olu: 3, kademe: 5, dusuk: false, ses: false, harita: 'yaris', ofset: null,
+const ayar = {olu: 3, kademe: 5, kalite: null, ses: false, harita: 'yaris', ofset: null,
               // duyarlılık
               duyar: 'normal', maks: 30, yumusat: 10, egri: 1, erim: null, hareketHiz: null,
               // oyun
               geriSayim: true, hayalet: true, iz: true, gercek: false, ruzgar: 1, kamera: 'takip',
               profil: 'tracker', renk: 'beyaz'};
 try { Object.assign(ayar, JSON.parse(localStorage.getItem('ayarlar') || '{}')); } catch {}
+if (!['dusuk', 'orta', 'yuksek'].includes(ayar.kalite)) ayar.kalite = ayar.dusuk ? 'dusuk' : 'orta';   // eski 'düşük grafik' ayarı
+delete ayar.dusuk;
 if (!HARITALAR[ayar.harita]) ayar.harita = 'yaris';
 if (!PROFILLER[ayar.profil]) ayar.profil = 'tracker';
 function ayarSakla(){ try { localStorage.setItem('ayarlar', JSON.stringify(ayar)); } catch {} }
@@ -406,7 +408,7 @@ function ayarlariAc(){
   if (armli) { mesaj(t('Ayarlar motorlar kapalıyken değiştirilebilir'), 2); return; }
   $('oluBolge').value = ayar.olu; $('oluYazi').textContent = ayar.olu + '°';
   for (const b of $('kademeSecenek').children) b.setAttribute('aria-pressed', +b.dataset.kademe === ayar.kademe);
-  $('dusuk').checked = ayar.dusuk; $('ses').checked = ayar.ses;
+  $('kalite').value = ayar.kalite; $('ses').checked = ayar.ses;
   duyarYenile();
   $('geriSayim').checked = ayar.geriSayim; $('hayalet').checked = ayar.hayalet; $('iz').checked = ayar.iz; $('gercek').checked = ayar.gercek;
   secenekIsaretle($('ruzgarSecenek'), 'ruzgar', ayar.ruzgar); secenekIsaretle($('kameraSecenek'), 'kamera', ayar.kamera);
@@ -427,7 +429,7 @@ for (const b of $('kademeSecenek').children) b.onclick = () => {
   ayar.kademe = +b.dataset.kademe; ayarSakla();
   for (const c of $('kademeSecenek').children) c.setAttribute('aria-pressed', c === b);
 };
-$('dusuk').onchange = () => { ayar.dusuk = $('dusuk').checked; ayarSakla(); if (pist) pist.dusukGrafik(ayar.dusuk); };
+$('kalite').onchange = () => { ayar.kalite = $('kalite').value; ayarSakla(); if (pist) pist.kaliteSec(ayar.kalite); };
 // Ses ancak dokunuşla açılabilir (tarayıcı kuralı): bu kutu da bir dokunuştur.
 $('ses').onchange = () => { ayar.ses = $('ses').checked; ayarSakla(); if (pist) pist.sesAc(ayar.ses); };
 
@@ -998,7 +1000,7 @@ $('basla').onclick = async () => {
       $('uzakBaglanti').className = var_mi ? 'var' : '';
     }});
   } else {
-    pist = pistKur({kap: $('sahne'), olay: pistOlayi, pikselSiniri: 1.5, harita: ayar.harita, dusuk: ayar.dusuk});
+    pist = pistKur({kap: $('sahne'), olay: pistOlayi, pikselSiniri: 1.5, harita: ayar.harita, kalite: ayar.kalite});
     oyunAyariUygula();
     droneUygula();
     if (ayar.ses) pist.sesAc(true);      // bu bir dokunuş: tarayıcı sese izin verir
