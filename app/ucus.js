@@ -191,11 +191,20 @@ HARITALAR.zaman.toplanabilir = araToplanabilir(HARITALAR.zaman.kapilar);
 
 HARITALAR.gece = (() => {
   const kapilar = yolUret(7, 10, {aralik: 13, donus: 40, merkezden: 55, yMin: 2, yMax: 3.4});
+  // Binalar yolun en az 8 m uzağında, tavandan yüksek (üstünden geçilemez).
+  const r = rastgele(41), engeller = [];
+  for (let bx = -98; bx <= 118; bx += 24) for (let bz = -136; bz <= 80; bz += 24) {
+    const en = 13 + Math.round(r() * 3), derin = 13 + Math.round(r() * 3), boy = 20 + Math.round(r() * r() * 50);
+    let bos = Math.hypot(Math.max(Math.abs(bx) - en / 2, 0), Math.max(Math.abs(bz) - derin / 2, 0)) > 12;     // kalkış alanı açık
+    for (let i = -1; i <= 1 && bos; i += 0.5) for (let j = -1; j <= 1 && bos; j += 0.5)
+      bos = yolaUzaklik(kapilar, bx + i * en / 2, bz + j * derin / 2) > 8;
+    if (bos) engeller.push({x: bx, z: bz, en, derin, y: 0, boy, gorsel: 'bina'});
+  }
   return {
     ad: {tr: 'Gece turu', en: 'Night run'},
-    aciklama: {tr: 'Karanlıkta ışıklı kapılar; ay ışığı az', en: 'Glowing gates in the dark; little moonlight'},
+    aciklama: {tr: 'Yağmur sonrası neon şehir; ışıklı kapılar', en: 'Neon city after the rain; glowing gates'},
     tema: 'gece', tavan: 12, alan: {xMin: -120, xMax: 120, zMin: -120, zMax: 120},
-    kapilar, engeller: [], toplanabilir: araToplanabilir(kapilar),
+    kapilar, engeller, toplanabilir: araToplanabilir(kapilar),
   };
 })();
 

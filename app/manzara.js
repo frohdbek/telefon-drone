@@ -12,7 +12,7 @@ const GUNES = new THREE.Vector3(0.62, 0.30, -0.76).normalize();   // kalkışta 
 const DENIZ_Y = -9;
 
 // --- Tohumlu gürültü: her cihazda aynı dağlar ---
-function tohumlu(a) {
+export function tohumlu(a) {
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
@@ -46,7 +46,7 @@ function yukseklikYap(a) {
 
 // --- Dokular ---
 // Döşenebilir gürültü: R kaba, G orta, B ince, A çok ince. Bütün gölgelendiriciler bunu okur.
-function gurultuDokusu() {
+export function gurultuDokusu() {
   const N = 256, v = new Uint8Array(N * N * 4), r = tohumlu(11);
   const katman = [4, 8, 16, 32, 64, 128].map(n => { const d = new Float32Array(n * n); for (let i = 0; i < d.length; i++) d[i] = r(); return {n, d}; });
   const oku = ({n, d}, x, y) => {
@@ -113,7 +113,8 @@ vec3 sisle(vec3 renk, vec3 p){
 }`;
 
 // Three.js'in hazır (ışık ve gölgeyi bilen) malzemesine kendi rengimizi, rüzgârı ve sisi ekler.
-function yamala(m, ortak, {kose = '', koseBas = '', renk = '', normal = '', isik = '', parcaBas = '', ek = {}} = {}) {
+// glsl: gokRenk() ve sisle() işlevleri (her manzaranın havası farklı).
+export function yamala(m, ortak, {kose = '', koseBas = '', renk = '', puruz = '', normal = '', isik = '', parcaBas = '', ek = {}, glsl = GLSL} = {}) {
   m.fog = false;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, ortak, ek);
@@ -127,7 +128,7 @@ function yamala(m, ortak, {kose = '', koseBas = '', renk = '', normal = '', isik
         vDunya = (modelMatrix * dny).xyz; vNd = mat3(modelMatrix) * nd;
         #include <project_vertex>`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vDunya; varying vec3 vNd;\n${GLSL}\n
+      .replace('#include <common>', `#include <common>\nvarying vec3 vDunya; varying vec3 vNd;\n${glsl}\n
         vec3 kabart(vec3 n, vec3 vp, float h){
           vec3 a = dFdx(vp), b = dFdy(vp), r1 = cross(b, n), r2 = cross(n, a); float d = dot(a, r1);
           if (abs(d) < 1e-12) return n;                 // kenardan görünen yaprak: sıfıra bölme parlak nokta yapıyordu
@@ -135,12 +136,13 @@ function yamala(m, ortak, {kose = '', koseBas = '', renk = '', normal = '', isik
           return normalize(n - g / abs(d));
         }\n${parcaBas}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${renk}`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${puruz}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${normal}`)
       .replace('#include <opaque_fragment>', `${isik}\n#include <opaque_fragment>`)
-      .replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = sisle(clamp(gl_FragColor.rgb, 0.0, 5.0), vDunya);\n#include <tonemapping_fragment>');
+      .replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = sisle(clamp(gl_FragColor.rgb, 0.0, 6.0), vDunya);\n#include <tonemapping_fragment>');
   };
   // Three.js aynı kodlu malzemeleri birleştirir; yamalar farklıysa anahtar da farklı olmalı.
-  const anahtar = [kose, koseBas, renk, normal, isik, parcaBas].join('|');
+  const anahtar = [kose, koseBas, renk, puruz, normal, isik, parcaBas, glsl].join('|');
   m.customProgramCacheKey = () => anahtar;
   m.needsUpdate = true;
   return m;
@@ -494,15 +496,15 @@ export function islemeKur(cizici) {
   const kose = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
   const malz = (parca, uniforms, ek = {}) => new THREE.ShaderMaterial({vertexShader: kose, fragmentShader: 'varying vec2 v; uniform sampler2D a; uniform vec2 p;\n' + parca,
     uniforms: {a: {value: null}, p: {value: new THREE.Vector2()}, ...uniforms}, depthTest: false, depthWrite: false, ...ek});
-  const sec = malz(`void main(){ vec3 c = min(texture2D(a, v).rgb, vec3(24.0)); float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(1.7, 5.0, l), 1.0); }`);
+  const sec = malz(`uniform vec2 esik; void main(){ vec3 c = min(texture2D(a, v).rgb, vec3(24.0)); float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(esik.x, esik.y, l), 1.0); }`, {esik: {value: new THREE.Vector2()}});
   const kucult = malz(`void main(){ gl_FragColor = 0.25 * (texture2D(a, v + p) + texture2D(a, v - p) + texture2D(a, v + vec2(p.x, -p.y)) + texture2D(a, v + vec2(-p.x, p.y))); }`);
   const buyut = malz(`void main(){ vec4 c = texture2D(a, v) * 4.0;
     c += 2.0 * (texture2D(a, v + vec2(p.x, 0.0)) + texture2D(a, v - vec2(p.x, 0.0)) + texture2D(a, v + vec2(0.0, p.y)) + texture2D(a, v - vec2(0.0, p.y)));
     c += texture2D(a, v + p) + texture2D(a, v - p) + texture2D(a, v + vec2(p.x, -p.y)) + texture2D(a, v + vec2(-p.x, p.y)); gl_FragColor = c / 16.0; }`, {}, {blending: THREE.AdditiveBlending, transparent: true});
   const isinM = malz(`uniform vec2 g; uniform float guc; void main(){ vec2 d = (g - v) / 28.0 * 0.9, k = v; vec3 t = vec3(0.0); float s = 1.0;
     for (int i = 0; i < 28; i++) { t += min(texture2D(a, k).rgb, vec3(5.0)) * s; k += d; s *= 0.94; } gl_FragColor = vec4(t / 28.0 * guc, 1.0); }`, {g: {value: new THREE.Vector2()}, guc: {value: 0}});
-  const son = malz(`uniform sampler2D b; uniform sampler2D c; void main(){
-    vec3 r = texture2D(a, v).rgb + texture2D(b, v).rgb * 0.055 + texture2D(c, v).rgb;
+  const son = malz(`uniform sampler2D b; uniform sampler2D c; uniform float guc; void main(){
+    vec3 r = texture2D(a, v).rgb + texture2D(b, v).rgb * guc + texture2D(c, v).rgb;
     float l = dot(r, vec3(0.2126, 0.7152, 0.0722)); r = mix(vec3(l), r, 1.12);
     r *= mix(vec3(0.95, 0.99, 1.06), vec3(1.03, 1.0, 0.96), smoothstep(0.05, 0.7, l));        // gölge serin, ışık sıcak
     vec2 q = v - 0.5; r *= 1.0 - dot(q, q) * 0.55;
@@ -510,7 +512,7 @@ export function islemeKur(cizici) {
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;   // gökyüzünde bant olmasın
-  }`, {b: {value: null}, c: {value: null}});
+  }`, {b: {value: null}, c: {value: null}, guc: {value: 0}});
   const sahne = new THREE.Scene(), kam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), levha = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), sec);
   levha.frustumCulled = false; sahne.add(levha);
   const gecir = (m, kaynak, hedef) => {
@@ -521,7 +523,9 @@ export function islemeKur(cizici) {
   return {
     // kutular: bölünmüş ekranda [{r, kam, hazirla}], tek görüntüde null. Bölünmüşte de aynı yoldan
     // çizilir: başka yola geçmek bütün malzemeleri yeniden derletir, uçuş ortasında ekran donardı.
-    ciz(asil, kamera, gunesYon, kutular = null, olcek = 1) {
+    ciz(asil, kamera, {gunesYon, parlama = {}}, kutular = null, olcek = 1) {
+      const {esik = [1.7, 5], guc = 0.055, isin: isinGuc = 0.3} = parlama;
+      sec.uniforms.esik.value.set(...esik); son.uniforms.guc.value = guc;
       cizici.getDrawingBufferSize(b);
       if (ana.width !== b.x || ana.height !== b.y) {
         ana.setSize(b.x, b.y);
@@ -548,7 +552,7 @@ export function islemeKur(cizici) {
       const on = -g.z;
       g.copy(gunesYon).multiplyScalar(100).add(kamera.position).project(kamera);
       isinM.uniforms.g.value.set(g.x * 0.5 + 0.5, g.y * 0.5 + 0.5);
-      isinM.uniforms.guc.value = on > 0 ? 0.30 * yumusak(1.7, 0.8, Math.max(Math.abs(g.x), Math.abs(g.y))) : 0;
+      isinM.uniforms.guc.value = on > 0 ? isinGuc * yumusak(1.7, 0.8, Math.max(Math.abs(g.x), Math.abs(g.y))) : 0;
       }
       gecir(isinM, kat[1], isin);
       const oto = cizici.autoClear; cizici.autoClear = false;

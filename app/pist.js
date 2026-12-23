@@ -4,9 +4,10 @@
 // Önce pid.js ve ucus.js yüklenmeli (Ucus, Yaris, HARITALAR, UCUS, RAD).
 import * as THREE from './three.module.min.js';
 import {birlestir, cayKur, islemeKur} from './manzara.js';
+import {geceKur} from './manzara_gece.js';
 
 // Ayrıntılı manzarası olan haritalar (orta ve yüksek kalitede). Ötekiler eski, yalın görünümde.
-const MANZARALAR = {cay: cayKur};
+const MANZARALAR = {cay: cayKur, gece: geceKur};
 
 const YER = 0.13;        // drone govdeCubuksinin yerden yüksekliği (m)
 // Renk körlüğüne uygun (Okabe-Ito) renkler. Sıradaki kapı ayrıca parlar ve ok onu gösterir:
@@ -342,7 +343,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     const pencere = dusuk ? null : pencereDokusu();
     for (const e of H.engeller) {
       if (e.gorsel === 'agac') { grup.add(agacYap(e)); continue; }
-      if (manzara && e.gorsel === 'cay') continue;       // manzara.js çizdi
+      if (manzara && (e.gorsel === 'cay' || e.gorsel === 'bina')) continue;       // manzara.js çizdi
       let malzeme;
       if (e.gorsel === 'bina') {
         const ton = 0.55 + ((e.x * 7 + e.z * 13) % 10 + 10) % 10 / 40;       // binalar birbirine benzemesin
@@ -364,7 +365,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
       grup.add(tepe);
     }
     // Yıldızlar (gece).
-    if (T.yildiz && !dusuk) {
+    if (T.yildiz && !dusuk && !manzara) {
       const yp = new Float32Array(600 * 3);
       for (let i = 0; i < 600; i++) {
         const a = Math.random() * Math.PI * 2, y = Math.random() * 0.95 + 0.05, r = Math.sqrt(1 - y * y) * 280;
@@ -425,7 +426,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     gunes.shadow.normalBias = manzara ? 0.04 : 0; gunes.shadow.bias = manzara ? -0.0004 : 0;
     if (manzara) {
       sahne.fog = null; sahne.background = null; gokKure.visible = false;
-      gunes.color.set(manzara.gunesRenk); gunes.intensity = manzara.gunesGuc; gok.intensity = 0.25;
+      gunes.color.set(manzara.gunesRenk); gunes.intensity = manzara.gunesGuc; gok.intensity = manzara.gokGuc ?? 0.25;
       grup.traverse(n => { if (n.material?.isMeshStandardMaterial) manzara.sisle(n.material); });
     }
     if (yalnizGorsel) { kapilariBoya(); return; }
@@ -566,6 +567,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
       // Gece kapılar kendi renginde parlar; sıradaki hepsinden belirgin parlar.
       if (siradaki) m.emissive.set(0x6b4a00); else m.emissive.copy(m.color).multiplyScalar(T.yildiz ? 0.4 : 0);
       m.emissiveIntensity = T.kapiIsik * (manzara ? 2.2 : 1);    // ton eşlemesi parlaklığı kısar
+      manzara?.kapi?.(i, m, siradaki);                          // manzara kendi neonunu kullanabilir
     });
   }
 
@@ -756,6 +758,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     const H = HARITALAR[haritaId], {ucus} = o, mod = oyun.kamera;
     o.kameraYon += (ucus.yon - o.kameraYon) * (1 - Math.exp(-gecen / 0.25));
     o.drone.visible = mod !== 'fpv';
+    manzara?.bakan?.(o.drone);
     if (mod === 'fpv') {
       // Kamera drone'la aynı yöne bakar (drone da -Z'ye bakar): gövdenin dönüşünü olduğu gibi al.
       kamera.position.set(...salondaTut(H, [ucus.x, ucus.y + YER + 0.08, ucus.z]));
@@ -852,7 +855,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     if (oyuncular.length === 1) kameraTek(oyuncular[0], gecen, kamera);
     else if (oyuncular.length > 1) kameraCoklu(gecen, kamera);
     oranAyarla(kamera, ekranEn, ekranBoy);
-    if (isleme) isleme.ciz(sahne, kamera, manzara.gunesYon);
+    if (isleme) isleme.ciz(sahne, kamera, manzara);
     else cizici.render(sahne, kamera);
   }
 
@@ -883,7 +886,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     }});
     cizici.setScissorTest(false);
     cizici.setClearColor(0x0b1118);
-    if (isleme) { isleme.ciz(sahne, null, manzara.gunesYon, isler, cizici.getPixelRatio()); topla(); return; }
+    if (isleme) { isleme.ciz(sahne, null, manzara, isler, cizici.getPixelRatio()); topla(); return; }
     cizici.clear();                          // aradaki boşluklar koyu çizgi olarak kalır
     cizici.setScissorTest(true);
     for (const {r, hazirla} of isler) {

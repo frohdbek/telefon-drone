@@ -776,8 +776,15 @@ function olcumVer(){
 
 // --- Her kare ---
 let onceki = performance.now();
+// Ekran 90/120 Hz olsa da en çok ~60 kare çiz: gözle fark az, ısınma ve pil farkı çok.
+// Sensör ölçümü ayrı zamanlayıcıda (olcumVer), bundan etkilenmez.
+let siradakiKare = 0;
 function kare(zaman){
   requestAnimationFrame(kare);
+  if (ayar.kalite !== 'yuksek') {
+    if (zaman < siradakiKare - 3) return;
+    siradakiKare = Math.max(siradakiKare + 1000 / 60, zaman);
+  }
   const k = kumanda.komut(saniye());
   if (k.arm !== armli) armDegisti(k.arm);
   k.nitro = nitroBasili && k.arm;
