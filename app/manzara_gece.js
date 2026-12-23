@@ -88,7 +88,7 @@ function tabelaDokusu() {
 export function geceKur({cizici, H, kalite}) {
   const A = AYAR[kalite] || AYAR.orta, grup = new THREE.Group(), r = tohumlu(2024), c = new THREE.Color();
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
-  const n = H.kapilar.length, kEn = k => k.en ?? 3, kBoy = k => k.boy ?? 2.4;
+  const n = H.kapilar.length, kEn = k => k.en ?? KAPI_EN, kBoy = k => k.boy ?? KAPI_BOY;
   const dokular = [gurultuDokusu(), tabelaDokusu()], [gur, tabela] = dokular;
   const ortak = {uGunes: {value: AY}, uGurultu: {value: gur}, uT: {value: 0},
     // uKapi: x, z, orta yükseklik, sin(yön).  uKapiB: yarım en, alt, üst, cos(yön).

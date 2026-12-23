@@ -4,10 +4,10 @@
 // Önce pid.js ve ucus.js yüklenmeli (Ucus, Yaris, HARITALAR, UCUS, RAD).
 import * as THREE from './three.module.min.js';
 import {birlestir, cayKur, islemeKur} from './manzara.js';
-import {geceKur} from './manzara_gece.js';
+import {geceKur} from './manzara_gece.js'; import {kanyonKur} from './manzara_kanyon.js';
 
 // Ayrıntılı manzarası olan haritalar (orta ve yüksek kalitede). Ötekiler eski, yalın görünümde.
-const MANZARALAR = {cay: cayKur, gece: geceKur};
+const MANZARALAR = {cay: cayKur, gece: geceKur, kanyon: kanyonKur};
 
 const YER = 0.13;        // drone govdeCubuksinin yerden yüksekliği (m)
 // Renk körlüğüne uygun (Okabe-Ito) renkler. Sıradaki kapı ayrıca parlar ve ok onu gösterir:
@@ -343,7 +343,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     const pencere = dusuk ? null : pencereDokusu();
     for (const e of H.engeller) {
       if (e.gorsel === 'agac') { grup.add(agacYap(e)); continue; }
-      if (manzara && (e.gorsel === 'cay' || e.gorsel === 'bina')) continue;       // manzara.js çizdi
+      if (manzara && ['cay', 'bina', 'kaya'].includes(e.gorsel)) continue;       // manzara.js çizdi
       let malzeme;
       if (e.gorsel === 'bina') {
         const ton = 0.55 + ((e.x * 7 + e.z * 13) % 10 + 10) % 10 / 40;       // binalar birbirine benzemesin
@@ -758,7 +758,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     const H = HARITALAR[haritaId], {ucus} = o, mod = oyun.kamera;
     o.kameraYon += (ucus.yon - o.kameraYon) * (1 - Math.exp(-gecen / 0.25));
     o.drone.visible = mod !== 'fpv';
-    manzara?.bakan?.(o.drone);
+    manzara?.bakan?.(o.drone, ucus);
     if (mod === 'fpv') {
       // Kamera drone'la aynı yöne bakar (drone da -Z'ye bakar): gövdenin dönüşünü olduğu gibi al.
       kamera.position.set(...salondaTut(H, [ucus.x, ucus.y + YER + 0.08, ucus.z]));
