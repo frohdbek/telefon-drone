@@ -227,7 +227,7 @@ export function kanyonKur({cizici, H, kalite}) {
 
   // --- Kıyı boyunca bitki ve taş. Vadide olanlar duvara 0,8 m'den yakın: drone oraya giremez ---
   const kiyiNokta = ust => {                                // ust: kaya basamağının üstü
-    const k = kiyilar[r() < 0.5 ? 0 : 1], v = k.n[Math.floor(r() * k.n.length)], o = ust ? 1.6 + r() * 0.7 : -(0.1 + r() * 0.55), x = v.x + v.nx * o, z = v.z + v.nz * o;
+    const k = kiyilar[r() < 0.5 ? 0 : 1], v = k.n[Math.floor(r() * k.n.length)], o = ust ? 1.6 + r() * 0.7 : -(0.05 + r() * 0.2), x = v.x + v.nx * o, z = v.z + v.nz * o;
     return [x, ust ? ustYuk(o, x, z) - 0.1 : 0, z];
   };
   const dik = (geo, malz, liste, golge = true) => {

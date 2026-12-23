@@ -55,6 +55,16 @@ console.log('HATALAR:', hatalar, await js('JSON.stringify([document.readyState, 
 kontrol('oyun ekranı açıldı, sensör geliyor', d.egim !== null, d.kumanda.neden);
 kontrol('başta motorlar kapalı', !d.kumanda.arm);
 
+// Bu test ekran kartı olmadan (yazılımla) çizer: ayrıntılı manzara çok yavaştır. Oyun bunu görüp ARM'dan
+// önce kendiliğinden düşük kaliteye inmeli, yoksa yavaş kareler sensörü geciktirir ve failsafe keser.
+const kaliteSonu = Date.now() + 25000;
+while (await js('document.getElementById("kalite").value') !== 'dusuk' && Date.now() < kaliteSonu) await bekle(200);
+kontrol('yavaş cihazda kalite kendiliğinden düştü', await js('document.getElementById("kalite").value') === 'dusuk');
+// Geçiş ekranı kısa süre dondurur: art arda 15 kare 100 ms'den hızlı gelene kadar bekle (en çok 20 sn).
+const akti = await js(`new Promise(r => { let o = performance.now(), n = 0; const son = o + 20000;
+  const f = () => { const t = performance.now(); n = t - o < 100 ? n + 1 : 0; o = t; n >= 15 || t > son ? r(n >= 15) : requestAnimationFrame(f); }; requestAnimationFrame(f); })`);
+kontrol('düşük kalitede kareler akıyor', akti);
+
 // Düz tutarak ARM: önce eğ, sonra 2+ sn düz tut.
 await egim(40); await bekle(600); await egim(0); await bekle(2600);
 d = await durum();

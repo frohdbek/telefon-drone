@@ -5,9 +5,12 @@
 import * as THREE from './three.module.min.js';
 import {birlestir, cayKur, islemeKur} from './manzara.js';
 import {geceKur} from './manzara_gece.js'; import {kanyonKur} from './manzara_kanyon.js';
+import {sehirKur} from './manzara_sehir.js'; import {ormanKur} from './manzara_orman.js';
+import {salonKur} from './manzara_salon.js'; import {yarisKur} from './manzara_yaris.js';
 
 // Ayrıntılı manzarası olan haritalar (orta ve yüksek kalitede). Ötekiler eski, yalın görünümde.
-const MANZARALAR = {cay: cayKur, gece: geceKur, kanyon: kanyonKur};
+const MANZARALAR = {cay: cayKur, gece: geceKur, kanyon: kanyonKur, sehir: sehirKur, orman: ormanKur, kapali: salonKur,
+                    egitim: yarisKur, yaris: yarisKur, zaman: yarisKur, hayatta: yarisKur, gunluk: yarisKur};
 
 const YER = 0.13;        // drone govdeCubuksinin yerden yüksekliği (m)
 // Renk körlüğüne uygun (Okabe-Ito) renkler. Sıradaki kapı ayrıca parlar ve ok onu gösterir:
@@ -32,7 +35,7 @@ export function bolmeDuzeni(n, en, boy, bosluk = 2) {
           kutu(0, alt, yarimEn, yarimBoy), kutu(sag, alt, yarimEn, yarimBoy)];
 }
 
-// kap: çizimin konacağı öğe.  olay(tur, bilgi): 'kapi', 'bitti', 'sure' (zaman doldu), 'carpma'.
+// kap: çizimin konacağı öğe.  olay(tur, bilgi): 'kapi', 'bitti', 'sure' (zaman doldu), 'carpma', 'yavas' (kalite düşürüldü).
 // bilgi.oyuncu olayın hangi oyuncuya ait olduğunu söyler.
 // kalite: 'dusuk' zayıf cihaz için gölgesiz, düşük çözünürlüklü; 'orta' telefon; 'yuksek' bilgisayar
 // (daha çok ayrıntı, parlama ve güneş ışınları).
@@ -52,6 +55,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
   const sahne = new THREE.Scene();
   const kamera = new THREE.PerspectiveCamera(60, 1, 0.1, 400);
   let ekranEn = 1, ekranBoy = 1, bol = false, netlik = 1, yavas = 0;
+  let kareNo = 0, agir = 0, agirSure = 0, kaliteElle = false;     // zayıf cihazda düşük kaliteye inme
   // Kameranın en/boy oranı ve görüş açısı. Dar alanda (dik telefon, yan yana bölme)
   // görüş açısını büyüt ki kapılar yine görünsün.
   function oranAyarla(kam, en, boy){
@@ -332,7 +336,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     grup.add(kalkis);
 
     // Kapalı salon: dört duvar. İçeriden bakınca görünsün, dışarıdan kamerayı kapatmasın diye tek yüzlü.
-    if (H.kapali) {
+    if (H.kapali && !manzara) {
       const duvarMalz = new THREE.MeshStandardMaterial({color: 0xb8b0a4, side: THREE.BackSide});
       const kutu = new THREE.Mesh(new THREE.BoxGeometry(en, H.tavan, derin), duvarMalz);
       kutu.position.set(ox, H.tavan / 2, oz);
@@ -342,15 +346,15 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     // Engeller. Çarpışma her zaman kutudur; ağaç, bina ve kaya yalnızca görünüşü değiştirir.
     const pencere = dusuk ? null : pencereDokusu();
     for (const e of H.engeller) {
+      if (manzara) continue;                                   // bütün engelleri manzara çizdi
       if (e.gorsel === 'agac') { grup.add(agacYap(e)); continue; }
-      if (manzara && ['cay', 'bina', 'kaya'].includes(e.gorsel)) continue;       // manzara.js çizdi
       let malzeme;
       if (e.gorsel === 'bina') {
         const ton = 0.55 + ((e.x * 7 + e.z * 13) % 10 + 10) % 10 / 40;       // binalar birbirine benzemesin
         malzeme = new THREE.MeshStandardMaterial({color: new THREE.Color(ton * 0.8, ton * 0.85, ton), map: pencere});
         if (pencere) { malzeme.map = pencere.clone(); malzeme.map.needsUpdate = true; malzeme.map.repeat.set(e.en / 5, e.boy / 5); }
       } else {
-        malzeme = new THREE.MeshStandardMaterial({color: e.gorsel === 'kaya' ? 0xa8704a : e.gorsel === 'cay' ? 0x2f7d32 :
+        malzeme = new THREE.MeshStandardMaterial({color: e.gorsel === 'kaya' ? 0xa8704a : e.gorsel === 'cay' ? 0x2f7d32 : e.gorsel === 'araba' ? [0xb8bcc0, 0x8e2a20, 0x2a4f7a, 0x33363b][Math.abs(Math.round(e.x + e.z * 3)) % 4] :
                                                          e.y > 0 ? RENK.KIRIS : RENK.ENGEL});
       }
       const m = new THREE.Mesh(new THREE.BoxGeometry(e.en, e.boy, e.derin), malzeme);
@@ -539,7 +543,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
   }
 
   function grafikAyarla(tam = true){          // tam: false = yalnızca çözünürlük değişti
-    if (tam) { netlik = 1; yavas = 0; }
+    if (tam) { netlik = 1; yavas = kareNo = agir = agirSure = 0; }
     const ince = kalite === 'yuksek' && !!manzara;
     if (ince && !isleme) isleme = islemeKur(cizici);
     if (!ince && isleme) { isleme.bosalt(); isleme = null; }
@@ -819,7 +823,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
   // liste: [{oyuncu, k}, ...]. k: drone komutu {arm, pitch, roll, gaz, yaw}.
   // gecen: son kareden beri geçen süre (sn).
   function kareCoklu(liste, gecen){
-    netlikAyarla(gecen);
+    netlikAyarla(gecen, liste.some(i => i.k?.arm));
     gecen = Math.min(Math.max(gecen, 0), 0.25);
     for (const {oyuncu, k} of liste) oyuncuAdim(oyuncu, k, gecen);
     kapilariBoya();
@@ -901,10 +905,23 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
   }
 
   // Manzara ağır gelirse çözünürlüğü kademe kademe düşür: kumanda gecikmesin.
-  function netlikAyarla(gecen){
-    if (!manzara || gecen <= 0 || gecen > 0.2 || netlik <= 0.5) return;       // 0,2 sn üstü: sekme değişti, derleme vb.
+  // Yine de yetişmiyorsa düşük kaliteye in: çok yavaş çizim sensörü geciktirir, failsafe motoru keser.
+  // Yalnızca motorlar kapalıyken (geçiş ekranı kısa süre dondurur) ve kullanıcı kaliteyi eliyle seçmediyse.
+  function netlikAyarla(gecen, ucuyor){
+    if (!manzara || gecen <= 0) return;
+    if (++kareNo > 2 && gecen > 0.12) { agir++; agirSure += Math.min(gecen, 1); } else agir = agirSure = 0;      // ilk kareler: derleme
+    const bitik = netlik <= 0.5 && yavas > 1.5;
+    if (!ucuyor && !kaliteElle && (bitik || agir >= 3 && agirSure > 0.8)) { kaliteDegis('dusuk'); olay('yavas', {}); return; }
+    if (gecen > 0.2 || bitik) return;                                         // 0,2 sn üstü: sekme değişti vb.
     yavas = Math.max(0, yavas + (gecen > 0.030 ? gecen : -gecen * 2));        // 33 kare/sn altı sürerse
-    if (yavas > 1.5) { yavas = 0; netlik = Math.max(0.5, netlik * 0.8); grafikAyarla(false); }
+    if (yavas > 1.5 && netlik > 0.5) { yavas = 0; netlik = Math.max(0.5, netlik * 0.8); grafikAyarla(false); }
+  }
+
+  function kaliteDegis(yeni){
+    if (!['dusuk', 'orta', 'yuksek'].includes(yeni) || yeni === kalite) return;
+    kalite = yeni; dusuk = kalite === 'dusuk';
+    if (MANZARALAR[haritaId]) haritaKur(true);
+    grafikAyarla();
   }
 
   // Tek drone için eski kullanım: kare(k, gecen).
@@ -937,12 +954,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     get harita() { return haritaId; }, get ses() { return !!ses; }, get kalite() { return kalite; },
     haritaSec(id) { if (HARITALAR[id] && id !== haritaId) { haritaId = id; haritaKur(); grafikAyarla(); } },
     // 'dusuk', 'orta' ya da 'yuksek'. Uçarken de değişebilir: yarış sürer, yalnızca görüntü yenilenir.
-    kaliteSec(yeni) {
-      if (!['dusuk', 'orta', 'yuksek'].includes(yeni) || yeni === kalite) return;
-      kalite = yeni; dusuk = kalite === 'dusuk';
-      if (MANZARALAR[haritaId]) haritaKur(true);
-      grafikAyarla();
-    },
+    kaliteSec(yeni) { kaliteElle = true; kaliteDegis(yeni); },
     // Bölünmüş ekran (çok oyuncuda her oyuncuya ayrı görüntü).
     bolunmus(acik) { bol = !!acik; },
     get bol() { return bol; },

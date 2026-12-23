@@ -883,6 +883,7 @@ function yildizHesapla(b, kapiSkoru, toplam){
   return 1 + (b.ceza === 0 ? 1 : 0) + (b.hassasSayi * 2 >= toplam ? 1 : 0);
 }
 function pistOlayi(tur, b){
+  if (tur === 'yavas') { ayar.kalite = $('kalite').value = 'dusuk'; return mesaj(t('Bu cihaz için grafik kalitesi düşürüldü'), 3); }
   if (tur === 'geri') {
     titret(b.n > 0 ? 30 : [80, 40, 80]);
     return mesaj(b.n > 0 ? String(b.n) : t('BAŞLA!'), b.n > 0 ? 1.05 : 0.8, true);

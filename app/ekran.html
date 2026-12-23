@@ -141,6 +141,7 @@ koduGoster(kod);
 
 // --- Pist: her telefona bir drone ---
 const pist = pistKur({harita: ayar.harita, kalite: ayar.kalite, yalniz: false, olay: (tur, b) => {
+  if (tur === 'yavas') { ayar.kalite = $('kalite').value = 'dusuk'; return; }
   const o = oyuncular.liste.find(x => x.drone === b.oyuncu);
   if (!o) return;
   // Birden çok oyuncu varken mesajın kime ait olduğu yazılsın.

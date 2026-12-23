@@ -244,6 +244,19 @@ HARITALAR.sehir = (() => {
   const r = rastgele(5), engeller = [];
   for (const bx of [-20, 20, 60, 100]) for (const bz of [20, -20, -60, -100, -140])
     engeller.push({x: bx, z: bz, en: 20, derin: 20, y: 0, boy: Math.round(18 + r() * 14), gorsel: 'bina'});
+  // Pistin geçtiği sokaklarda ağaçlar ve park etmiş arabalar (kapı yolunun en az 4,7 m uzağında), solda park.
+  const r2 = rastgele(6), yuv = v => Math.round(v * 10) / 10;
+  const agac = (x, z) => engeller.push({x: yuv(x), z: yuv(z), en: 1.6, derin: 1.6, y: 0, boy: 6, gorsel: 'agac'});
+  for (const b of engeller.slice()) for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const sx = b.x + nx * 20, sz = b.z + nz * 20;                    // baktığı sokağın ortası
+    if (nx ? sx !== 0 && sx !== 40 : sz !== -40 && sz !== -80) continue;
+    for (const u of [-6.5, 6.5]) if (r2() < 0.8) agac(b.x + nx * 12.2 + nz * u, b.z + nz * 12.2 + nx * u);
+    if (r2() < 0.65) {
+      const u = r2() * 4 - 2;
+      engeller.push({x: yuv(b.x + nx * 14.3 + nz * u), z: yuv(b.z + nz * 14.3 + nx * u), en: nx ? 1.8 : 4.4, derin: nx ? 4.4 : 1.8, y: 0, boy: 1.4, gorsel: 'araba'});
+    }
+  }
+  for (let z = -140; z <= 24; z += 13) { agac(-38 - r2() * 3, z + r2() * 4); agac(-56 - r2() * 3, z + r2() * 4); }
   const g = (x, z, yon) => ({x, y: 3, z, yon, en: 5, boy: 3.2});
   return {
     ad: {tr: 'Şehir', en: 'City'},
