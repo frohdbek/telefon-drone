@@ -604,6 +604,7 @@ class Yaris {
     this.ceza = 0;         // sn. Çarpmalardan gelen, son süreye eklenir.
     this.hassas = 0;       // kaç kapıdan ortadan geçti
     this.sonHassas = false;
+    this.hemen = false;
   }
 
   // Bitiş süresi: gerçek süre − bonus + ceza. Süre HUD'da ham gösterilir, sıralama bunu kullanır.
@@ -621,8 +622,8 @@ class Yaris {
   // Olay olduysa 'kapi', 'bitti' ya da 'sure' (zaman doldu) döner.
   adim(once, simdi, dt) {
     if (this.bitti) return null;
+    if (this.gecilen > 0 || this.hemen) this.sure += dt;     // hemen: uzaktan yarışta saat BAŞLA ile işler
     if (this.gecilen > 0) {
-      this.sure += dt;
       if (this.kalan !== null) {
         this.kalan -= dt;
         if (this.kalan <= 0) { this.kalan = 0; this.bitti = this.basarisiz = true; return 'sure'; }

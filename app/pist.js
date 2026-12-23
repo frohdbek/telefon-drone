@@ -212,6 +212,32 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     oyuncuBastan(o);
     return o;
   }
+  // --- Uzaktan yarış: başka bilgisayarda uçan rakip. Fiziği orada, burada yalnızca çizilir. ---
+  // Tepesindeki numara uzakta da aynı boyda durur ve ağaçların arkasından görünür.
+  function rakipEkle({renk, no}){
+    const {drone, pervaneler} = droneYap(renk);
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const x = c.getContext('2d');
+    x.fillStyle = renk; x.beginPath(); x.arc(32, 32, 30, 0, 7); x.fill();
+    x.fillStyle = '#111315'; x.font = 'bold 42px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(no, 32, 35);
+    const doku = new THREE.CanvasTexture(c); doku.colorSpace = THREE.SRGBColorSpace;
+    const isim = new THREE.Sprite(new THREE.SpriteMaterial({map: doku, sizeAttenuation: false, depthTest: false, depthWrite: false, fog: false, toneMapped: false}));
+    isim.scale.setScalar(0.045); isim.renderOrder = 10;
+    drone.visible = isim.visible = false;
+    sahne.add(drone, isim);
+    return {drone, pervaneler, isim, doku};
+  }
+  // k: [x, y, z, yon, pitch, roll]
+  function rakipGuncelle(r, k, {arm = false, gaz = 0} = {}, gecen = 0){
+    r.drone.visible = r.isim.visible = !!k;
+    if (!k) return;
+    r.drone.position.set(k[0], k[1] + YER, k[2]);
+    r.drone.rotation.set(k[4] * RAD, -k[3] * RAD, -k[5] * RAD);
+    r.isim.position.set(k[0], k[1] + YER + 0.9, k[2]);
+    for (const [pal, yonu] of r.pervaneler) { pal.disk.visible = arm; if (arm) pal.rotation.y += yonu * (12 + gaz * 0.4) * gecen; }
+  }
+  function rakipCikar(r){ yokEt(r.drone); sahne.remove(r.isim); r.isim.material.dispose(); r.doku.dispose(); }
+
   function ucusYap(H, profil){ return new Ucus(H, profil, {gercek: oyun.gercek, ruzgarKat: oyun.ruzgar}); }
   function oyuncuCikar(o){
     const i = oyuncular.indexOf(o);
@@ -616,6 +642,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
   // Tur bitince (ya da süre dolunca) sonucu listeye koyar, rekorsa hayaleti kaydeder.
   // Hayatta kal gibi "kapı sayısı" haritalarında skor geçilen kapıdır.
   function turBitti(o, tur){
+    if (o.uzak) return {sira: 0, rekor: false, skor: null};     // uzaktan yarışın saati farklı işler, rekor listesine karışmasın
     const kapiSkoru = skorKapi(), basarili = tur === 'bitti';
     if (!kapiSkoru && !basarili) return {sira: 0, rekor: false, skor: null};
     const skor = kapiSkoru ? o.yaris.gecilen : o.yaris.sonuc;
@@ -727,11 +754,12 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
   function oyuncuAdim(o, k, gecen){
     const {ucus, yaris} = o;
     // ARM'ın ilk karesi: 3-2-1 başlar. Bu sürede motorlar dönüyor ama drone yerde bekler.
-    if (k.arm && !o.armOnce) {
+    // Uzaktan yarış: o.bekle = rakipler hazır olana kadar yerde tut, o.devam = yarış ortasında yeniden ARM (geri sayımsız sürer).
+    if (k.arm && !o.armOnce && !o.bekle) {
       o.armOnce = true;
-      o.geriSayim = oyun.geriSayim ? GERI_SAYIM : 0;
+      o.geriSayim = (oyun.geriSayim || o.uzak) && !o.devam ? GERI_SAYIM : 0;
       o.sonGeri = -1;
-      if (!o.geriSayim) olay('geri', {n: 0, oyuncu: o});
+      if (!o.geriSayim && !o.devam) olay('geri', {n: 0, oyuncu: o});
     }
     if (!k.arm) { o.armOnce = false; o.geriSayim = 0; }
     if (o.geriSayim > 0) {
@@ -739,7 +767,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
       const n = Math.ceil(o.geriSayim);        // 3, 2, 1, sonra 0 (BAŞLA)
       if (n !== o.sonGeri) { o.sonGeri = n; efekt('geri', n); olay('geri', {n, oyuncu: o}); }
     }
-    const bekliyor = o.geriSayim > 0;
+    const bekliyor = o.geriSayim > 0 || !!o.bekle && k.arm;
     const kf = bekliyor ? {...k, arm: false, nitro: false} : k;   // fizik için: bekleyen drone yerde durur
 
     // Yavaş cihazda da fizik aynı çıksın diye uzun kareyi küçük adımlara böl.
@@ -1014,7 +1042,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     kare, kareCoklu, bastan, sesAc,
     // Haritanın tanıtım çekimini başlatır (yoksa ya da kullanıcı az hareket istiyorsa bir şey yapmaz).
     tanitimBaslat() { if (yalniz && !sakin) tanitimT = 0; }, get tanitimda() { return tanitimT !== null && !!aktif().tanitim; },
-     oyuncuEkle, oyuncuCikar,
+    oyuncuEkle, oyuncuCikar, rakipEkle, rakipGuncelle, rakipCikar,
     get oyuncular() { return oyuncular.slice(); },
     get ucus() { return oyuncular[0]?.ucus; }, get yaris() { return oyuncular[0]?.yaris; }, get enIyi() { return enIyi; },
     get liste() { return liste.slice(); }, get hayalet() { return !!hayalet; },

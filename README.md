@@ -26,6 +26,7 @@ Telefonun ya da eldivenin hareketiyle kontrol edilen drone projesi. İki parças
 | iPhone sensör izni | Denenmedi | — |
 | PID açı kontrolü | Simülasyonda | `pid_sim.py`, `app/pid.js` |
 | Drone ve eldiven kartı (KiCad) | Tasarım | ERC 0 hata. Eldiven DRC 0 hata. Drone kartı prototip: 1 bağlantı eksik, ölçüler doğrulanmadı |
+| Uzaktan yarış (2-4 kişi, herkes kendi bilgisayarı ve telefonuyla) | Kod hazır | Otomatik test (aynı bilgisayarda). **İki ayrı internet arasında denenmedi** |
 | Firmware (drone + eldiven) | Derleniyor | Kumanda mantığı bilgisayarda test edildi (47 test). **Donanımda denenmedi** |
 | Gerçek uçuş | Yapılmadı | — |
 

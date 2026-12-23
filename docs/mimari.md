@@ -9,6 +9,8 @@
 
  İki cihaz:   telefon ─► kumanda.js ──WebRTC (PeerJS)──► bilgisayar: esles.js (Alici) ─► pist
 
+ Uzaktan yarış: her oyuncu iki cihaz modunda; bilgisayarlar arası ──WebRTC──► uzak.js (yalnız konum, kapı, sonuç)
+
  Sunucu modu: telefon.html ──WebSocket/HTTPS──► server.py (Kumanda) ──► drone.html
 
  Eldiven:     MPU6050 ─► kumanda.h ──ESP-NOW (50 Hz)──► drone: drone_mantik.h ─► PID ─► 4 motor
@@ -27,6 +29,7 @@ Hareket tanıma (`app/hareket.js`) ve açı kontrolü (`app/pid.js` ← `pid_sim
 
 ## Neden böyle
 
+- **Uzaktan yarışta fizik sahibinde:** her drone kendi oyuncusunun bilgisayarında hesaplanır, odayı kuran bilgisayar yalnızca hakemlik yapar. İnternet yavaşlarsa rakibin görüntüsü takılır, kumanda gecikmez. Bedeli: sonuçları oyuncunun bilgisayarı bildirir, hileye karşı koruma yoktur.
 - **Hareket tanıma kumandada:** gaz hareketi 0,2 sn sürüyor. Bağlantı takılsa karşı taraf hareketin yarısını göremezdi.
 - **Failsafe alıcıda:** kumanda kapanırsa kendi kararını yollayamaz. Motorları kesme kararını motorların yanındaki taraf vermeli. Sanal drone'da bu ekran (ya da tek cihazda zamanlayıcı), gerçek drone'da drone'un kendisi.
 - **ARM iki tarafta da kontrol edilir:** eldiven ARM ister, drone kendi kurallarına (jumper, gaz 0, sensör hazır, önce "kapalı" görmüş olmak) bakıp kabul eder ya da nedenini geri yollar.

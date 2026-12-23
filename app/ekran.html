@@ -73,6 +73,26 @@
  #yuvalar .dolu{background:var(--renk);border:2px solid var(--renk);color:var(--murekkep)}
  #eslesDurum{font-weight:600;min-height:24px}
  #pisteDon{height:56px;flex:none;background:var(--vurgu);font:700 24px/1 var(--dar)}
+ #uzakYaris{border-top:1px solid var(--cizgi);padding-top:14px;display:grid;gap:10px}
+ #uzakYaris h3{font-size:24px}
+ #uzakYaris .sira2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #uzakYaris button{min-height:44px;padding:0 14px;font-weight:600}
+ #uzakYaris form{display:flex;background:var(--gri);border-radius:10px}
+ #uzakYaris form input{width:0;flex:1;border:0;background:none;padding:0 0 0 12px;text-transform:uppercase;letter-spacing:.06em}
+ #uzakYaris form input::placeholder{text-transform:none;letter-spacing:0;color:var(--ikincil);opacity:1}
+ #odaKod{font:700 34px/1 var(--dar);letter-spacing:.08em;user-select:all;color:var(--murekkep)}
+ #odaUst{display:flex;justify-content:space-between;align-items:center;gap:10px}
+ #odaDurum{font-weight:600;color:var(--murekkep)!important}
+ #odaDurum.hata{color:var(--dur)!important}
+ #odaBasla{background:var(--vurgu)!important}#odaBasla:disabled{background:var(--gri)!important;color:var(--ikincil)}
+ /* Uzaktan yarış sıralaması: sağ üstte, uçarken hep görünür */
+ #siralama{position:fixed;right:16px;top:16px;width:270px;background:var(--kunye);color:#fff;border-radius:10px;overflow:hidden}
+ #siralama h3{font-size:18px;padding:9px 14px 7px;display:flex;justify-content:space-between;gap:8px}
+ #siralama ol{list-style:none;margin:0;padding:0}
+ #siralama li{display:grid;grid-template-columns:24px 34px minmax(0,1fr) auto;align-items:center;gap:8px;height:42px;padding-left:14px;padding-right:14px;border-top:1px solid #ffffff26;font-size:15px}
+ #siralama li.ben{background:#ffffff24;font-weight:700}
+ #siralama li i{background:var(--renk);color:var(--murekkep);font-style:normal;border-radius:5px;height:26px;display:grid;place-items:center;font-size:19px}
+ #siralama li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  #ayarlar{border-top:1px solid var(--cizgi);padding-top:8px;display:grid}
  #ayarlar label,#ayarlar>div{display:flex;justify-content:space-between;align-items:center;min-height:46px;gap:12px}
  #ayarlar .secenekler button{min-height:36px;padding:4px 14px}
@@ -82,6 +102,7 @@
  @media (max-height:800px) and (min-width:901px){#kart{padding:18px 28px 14px;gap:9px}#kart h2{font-size:30px}#qr img{width:150px;height:150px}#kodAlan{grid-template-columns:150px minmax(0,1fr)}#ayarlar label,#ayarlar>div{min-height:42px}#yuvalar b{font-size:24px}#haritaSec button{height:58px}}
 </style></head><body>
 <div id="panel"></div>
+<section id="siralama" hidden><h3><span id="siralamaAd"></span><span id="siralamaSon" class="sayi"></span></h3><ol id="siralamaListe"></ol></section>
 <div id="mesaj" aria-live="polite"></div>
 <div id="anlatim" class="anlatim" aria-live="polite"></div>
 <div id="arac">
@@ -124,13 +145,26 @@
     <div id="yuvalar"></div>
     <div id="eslesDurum" role="status" aria-live="polite"></div>
     <button id="pisteDon" hidden data-t>Piste dön</button>
+    <section id="uzakYaris">
+      <h3 data-t>Uzaktan yarış</h3>
+      <div id="odaYok">
+        <p data-t>Her biriniz kendi bilgisayarını ve telefonunu kullanır. Biri oda kurar, ötekiler kodu yazar (2-4 kişi).</p>
+        <div class="sira2" style="margin-top:10px"><button id="odaKur" data-t>Oda kur</button>
+          <form id="odaForm"><input id="odaGir" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" data-t-ph="Yarış kodu" data-t-aria="Yarış kodu"><button data-t>Katıl</button></form></div>
+      </div>
+      <div id="odaVar" hidden>
+        <div id="odaUst"><div><p data-t>Yarış kodu</p><div id="odaKod"></div></div><button id="odaKopya" data-t>Bağlantıyı kopyala</button></div>
+        <div class="sira2" style="margin-top:10px"><button id="odaBasla"></button><button id="odaCik" data-t>Odadan çık</button></div>
+      </div>
+      <p id="odaDurum" role="status" aria-live="polite"></p>
+    </section>
     <div id="ayarlar">
       <label for="bol"><span data-t>Ekranı böl</span><input type="checkbox" class="anahtar" id="bol"></label>
       <label for="ses"><span data-t>Ses</span><input type="checkbox" class="anahtar" id="ses"></label>
       <label for="kalite"><span data-t>Grafik kalitesi</span><select id="kalite"><option value="dusuk" data-t>Düşük</option><option value="orta" data-t>Orta</option><option value="yuksek" data-t>Yüksek</option></select></label>
       <div><span data-t>Dil</span><div class="secenekler" id="dilSecenek"><button data-dil="tr">Türkçe</button><button data-dil="en">English</button></div></div>
     </div>
-    <p id="gizli" data-t>Bağlantı telefonla bu bilgisayar arasında doğrudan kurulur. Eşleşme sunucusu (PeerJS) yalnızca ilk tanışmada aracılık eder; eğim verisi ondan geçmez.</p>
+    <p id="gizli" data-t>Bağlantı telefonla bu bilgisayar arasında doğrudan kurulur. Eşleşme sunucusu (PeerJS) yalnızca ilk tanışmada aracılık eder; eğim verisi ondan geçmez. Uzaktan yarışta drone'unun konumu öteki bilgisayarlara da doğrudan gider; bilgisayarlar birbirinin IP adresini öğrenir.</p>
   </div>
 </div>
 
@@ -141,6 +175,7 @@
 <script src="ucus.js"></script>
 <script src="kroki.js"></script>
 <script src="esles.js"></script>
+<script src="uzak.js"></script>
 <script type="module">
 import {pistKur} from './pist.js';
 const $ = id => document.getElementById(id);
@@ -188,6 +223,10 @@ koduGoster(kod);
 
 // --- Pist: her telefona bir drone ---
 const pist = pistKur({harita: ayar.harita, kalite: ayar.kalite, yalniz: false, olay: (tur, b) => {
+  if ((tur === 'bitti' || tur === 'sure') && uzak) {          // sonuç yazısını oda sıralaması gösterir
+    uzak.yarisci.bitti(b.oyuncu.yaris);
+    if (uzak.yarisci.bitis) return;
+  }
   if (tur === 'yavas') { ayar.kalite = $('kalite').value = 'dusuk'; return; }
   const o = oyuncular.liste.find(x => x.drone === b.oyuncu);
   if (!o) return;
@@ -232,7 +271,9 @@ let kartDegisti = true, oncekiBagli = 0;
 function esitle(){
   for (const o of oyuncular.temizle(saniye())) { pist.oyuncuCikar(o.drone); kartDegisti = true; }
   for (const o of oyuncular.liste) if (!o.drone) {
+    if (uzak) { o.no = uzak.no; o.renk = OYUNCU_RENK[uzak.no - 1]; }       // odadaki numaram ve rengim
     o.drone = pist.oyuncuEkle({renk: o.renk.hex, yer: o.no - 1});
+    o.drone.uzak = !!uzak;
     o.armli = false;
     kartDegisti = true;
   }
@@ -258,7 +299,7 @@ setInterval(() => {
   for (const o of oyuncular.liste) {
     if (!o.bagli || !o.drone) continue;
     const {yaris: y, ucus} = o.drone;
-    gonder(o, {tip: 'ekran', oyuncu: o.no, renk: o.renk.hex, renkAd: o.renk.ad, oyuncuSayisi: oyuncular.bagliSayisi,
+    gonder(o, {tip: 'ekran', oyuncu: o.no, renk: o.renk.hex, renkAd: o.renk.ad, oyuncuSayisi: uzak?.yarisci.oda ? uzak.yarisci.oda.yarisci.length : oyuncular.bagliSayisi,
                kilit: o.alici.kilit, harita: pist.harita, gecilen: y.gecilen, toplam: y.kapilar.length,
                sure: y.sure, bitti: y.bitti, kalan: y.kalan, enIyi: pist.enIyi, carpma: ucus.carpma,
                nitro: Math.round(ucus.nitro), nitroAktif: ucus.nitroAktif, hiz: Math.round(ucus.hiz * 10) / 10});
@@ -284,7 +325,15 @@ function kartlariKur(){
 }
 // Salondaki dört yer: dolu olan oyuncunun renginde.
 function yuvalariYaz(){
+  const oda = uzak && uzak.yarisci.oda;
   $('yuvalar').replaceChildren(...OYUNCU_RENK.map((renk, i) => {
+    if (oda) {                              // uzaktan yarışta dört yer = odadaki yarışçılar
+      const y = oda.yarisci.find(x => x.no === i + 1), d = document.createElement('div'), b = document.createElement('b');
+      b.textContent = i + 1;
+      d.append(b, t(!y ? 'boş' : !y.bagli ? 'bağlantı yok' : y.hazir ? 'hazır' : !y.telefon ? 'telefon yok' : y.no === oda.ben ? 'sen' : 'bağlı'));
+      if (y) { d.className = 'dolu'; d.style.setProperty('--renk', renk.hex); }
+      return d;
+    }
     const o = oyuncular.liste.find(x => x.no === i + 1), d = document.createElement('div'), b = document.createElement('b');
     b.textContent = i + 1;
     d.append(b, o ? t(o.bagli ? 'bağlı' : 'bağlantı yok') : t('boş'));
@@ -341,8 +390,8 @@ function haritaYaz(id = pist.harita){
   }
 }
 let haritaKuruluyor = false;
-function haritaSec(id){
-  if (armli || haritaKuruluyor || id === pist.harita) return;            // uçarken harita değişmez
+function haritaSec(id, hakemden = false){
+  if (armli || haritaKuruluyor || id === pist.harita || haritaKilidi() && !hakemden) return;            // uçarken harita değişmez
   haritaKuruluyor = true;
   haritaYaz(id);
   $('haritaNot').textContent = t('Harita yükleniyor...');
@@ -350,10 +399,164 @@ function haritaSec(id){
   requestAnimationFrame(() => setTimeout(() => {
     haritaKuruluyor = false;
     if (armli) { haritaYaz(); return; }
-    ayar.harita = id; ayarSakla();
+    if (!hakemden) { ayar.harita = id; ayarSakla(); }
     pist.haritaSec(id);
+    if (uzak) { uzak.imza = haritaImza(HARITALAR[id]); uzak.odam?.haritaSec(id, uzak.imza, HARITALAR[id].skor === 'kapi'); }
     mesajSonu = 0;
   }, 30));
+}
+
+// --- Uzaktan yarış (kurallar uzak.js'te) ---
+// uzak: null = odada değiliz. odam yalnızca odayı kuranda (hakem) vardır.
+let uzak = null;
+const rakipler = new Map();                // numara -> {cizim, yol, son}
+const oyuncuNo = no => `${t('Oyuncu')} ${no} · ${t(OYUNCU_RENK[no - 1].ad)}`;
+// Haritayı yalnızca hakem seçer, o da yarış sürmüyorken.
+const haritaKilidi = () => !!uzak && (!uzak.odam || uzak.odam.asama === 'yaris');
+const ODA_HATA = {
+  yok: 'Oda bulunamadı: kod doğru mu, arkadaşının sayfası açık mı?',
+  kurulamadi: 'Bağlantı kurulamadı. İki internetten biri doğrudan bağlantıya izin vermiyor olabilir. Yeniden deneniyor...',
+  koptu: 'Odayla bağlantı koptu, yeniden bağlanılıyor...', sunucu: 'Eşleşme sunucusuna ulaşılamıyor, yeniden deneniyor...',
+  dolu: 'Oda dolu: en çok 4 kişi yarışabilir.', ariyor: 'Oda aranıyor...',
+};
+function odaNotu(yazi, hata = false){ yaz($('odaDurum'), yazi); $('odaDurum').classList.toggle('hata', hata); }
+function odaGir(kod, kuran){
+  if (uzak || armli) return armli ? odaNotu(t('Önce motorları durdur.'), true) : undefined;
+  if (oyuncular.liste.length > 1) return odaNotu(t('Uzaktan yarışta her bilgisayara bir telefon bağlanır. Fazla telefonun sayfasını kapat, birkaç saniye bekle.'), true);
+  oyuncular.enCok = 1;
+  uzak = {kod, no: 1, yarisci: new Yarisci(), odam: null, hal: kuran ? 'bagli' : 'ariyor', imza: haritaImza(HARITALAR[pist.harita]), sonPaket: 0};
+  if (kuran) {
+    const odam = uzak.odam = new YarisOdasi(pist.harita, uzak.imza);
+    odam.haritaSec(pist.harita, uzak.imza, HARITALAR[pist.harita].skor === 'kapi');
+    uzak.gonder = ekranAc({kod, onEk: UZAK.ON_EK, oyuncular: odam, degisti: () => {}, durum: () => {},
+      mesaj: (y, d) => odam.al(y, d, saniye()), kodDegisti: k => { if (uzak) uzak.kod = k; }});
+  } else {
+    let kimlik = null;                     // yenilenen ya da kopan sayfa kendi yerine dönsün
+    try { kimlik = sessionStorage.getItem('yarisKimlik'); } catch {}
+    if (!kimlik) kimlik = crypto.randomUUID?.() || yeniKod() + yeniKod();
+    try { sessionStorage.setItem('yarisKimlik', kimlik); } catch {}
+    uzak.gonder = kumandaBagla({kod, kimlik, onEk: UZAK.ON_EK, sessiz: 4000,
+      mesaj: d => { if (!uzak) return; if (d && d.tip === 'dolu') uzak.dolu = true; else if (uzak.yarisci.al(d, saniye())) { uzak.dolu = false; uzak.hal = 'bagli'; } },
+      durum: (_, bagli, tur) => { if (uzak && !(uzak.dolu && !bagli)) uzak.hal = tur; }});
+  }
+  kendimiYenile();
+}
+function odadanCik(){
+  if (!uzak) return;
+  uzak.gonder.kapat();
+  uzak = null;
+  oyuncular.enCok = ESLES.EN_COK;
+  for (const r of rakipler.values()) pist.rakipCikar(r.cizim);
+  rakipler.clear();
+  for (const o of oyuncular.liste) { o.no = 1; o.renk = OYUNCU_RENK[0]; }
+  kendimiYenile();
+  odaNotu('');
+  mesajSonu = 0;
+}
+// Odaya girince, çıkınca ya da numaram belli olunca drone'um yeni renginde ve yerinde baştan kurulur.
+function kendimiYenile(){
+  for (const o of oyuncular.liste) if (o.drone) { pist.oyuncuCikar(o.drone); o.drone = null; }
+  esitle();
+  kartDegisti = true;
+}
+$('odaKur').onclick = () => odaGir(yeniKod(), true);
+$('odaForm').onsubmit = e => {
+  e.preventDefault();
+  const kod = kodTemizle($('odaGir').value);
+  if (!kod) return odaNotu(t('Kod 5 karakter olmalı.'), true);
+  odaGir(kod, false);
+};
+$('odaCik').onclick = () => { if (armli) { uzak.uyariSonu = saniye() + 3; return; } odadanCik(); };
+$('odaBasla').onclick = () => { const o = uzak?.odam; if (!o) return; if (o.asama === 'yaris') o.bitir(); else o.baslat(saniye()); };
+$('odaKopya').onclick = async () => {
+  const adres = new URL('ekran.html?yaris=' + uzak.kod, location.href).href;
+  try { await navigator.clipboard.writeText(adres); yaz($('odaKopya'), t('Kopyalandı')); } catch { prompt(t('Bağlantıyı kopyala'), adres); }
+  setTimeout(() => yaz($('odaKopya'), t('Bağlantıyı kopyala')), 2000);
+};
+
+// Ağ işi kareden ayrı zamanlayıcıda: sekme arkaya gidip çizim dursa da oda yaşasın.
+function uzakAg(){
+  if (!uzak) return;
+  const simdi = saniye(), {yarisci, odam} = uzak, o = oyuncular.liste[0];
+  const bos = {ucus: {x: 0, y: 0, z: 0, yon: 0, pitch: 0, roll: 0}, yaris: {gecilen: 0}};
+  const durum = yarisci.durum({ucus: (o?.drone || bos).ucus, yaris: (o?.drone || bos).yaris, k: o ? o.alici.komut(simdi) : KAPALI_KOMUT,
+    telefon: !!o?.bagli, harita: haritaKuruluyor ? '' : pist.harita, imza: uzak.imza}, simdi);
+  if (odam) {
+    odam.al(odam.bul('ev'), durum, simdi);
+    odam.adim(simdi);
+    yarisci.al(odam.paket(1, simdi), simdi);
+    for (const y of odam.liste) if (y.bagli && y.kimlik !== 'ev') uzak.gonder(y, odam.paket(y.no, simdi));
+  } else uzak.gonder(durum);
+  const oda = yarisci.oda;
+  if (!oda) return;
+  if (oda.ben !== uzak.no && !armli) { uzak.no = oda.ben; kendimiYenile(); }
+  if (!odam && HARITALAR[oda.harita] && oda.harita !== pist.harita) haritaSec(oda.harita, true);
+  for (const y of oda.yarisci) if (y.no !== oda.ben) {
+    let r = rakipler.get(y.no);
+    if (!r) rakipler.set(y.no, r = {cizim: pist.rakipEkle({renk: OYUNCU_RENK[y.no - 1].hex, no: y.no}), yol: new RakipYolu()});
+    r.y = y;
+    if (y.d) r.yol.ekle(y.d.t, y.d.k, simdi);
+  }
+  for (const [no, r] of rakipler) if (!oda.yarisci.some(y => y.no === no && no !== oda.ben)) { pist.rakipCikar(r.cizim); rakipler.delete(no); }
+}
+setInterval(uzakAg, UZAK.PAKET * 1000);
+
+// Her karede: rakipleri çiz, bekleme ve yarış yazılarını güncelle.
+function uzakKare(liste, gecen, simdi){
+  $('odaYok').hidden = !!uzak; $('odaVar').hidden = !uzak;
+  if (!uzak) { $('siralama').hidden = true; return; }
+  const oda = uzak.yarisci.oda, odam = uzak.odam;
+  for (const r of rakipler.values()) pist.rakipGuncelle(r.cizim, r.y.bagli ? r.yol.al(simdi) : null, r.y.d || {}, gecen);
+  yaz($('odaKod'), uzak.kod);
+  $('odaBasla').hidden = !odam;
+  const suren = oda?.asama === 'yaris', hazir = oda ? oda.yarisci.filter(y => y.hazir).length : 0, bagli = oda ? oda.yarisci.filter(y => y.bagli).length : 0;
+  yaz($('odaBasla'), t(suren ? 'Yarışı bitir' : 'Beklemeden başlat'));
+  $('odaBasla').disabled = !suren && hazir < 2;
+  const ben = oda?.yarisci.find(y => y.no === oda.ben), farkli = oda && oda.yarisci.some(y => y.bagli && y.telefon && !y.uygun) && !haritaKuruluyor;
+  const bekleme = bagli < 2 ? t('Rakip bekleniyor: yarış kodunu arkadaşına gönder.') : `${t('Hazır')}: ${hazir} / ${bagli}`;
+  // Harita kurulurken imza kısa süre tutmaz: uyarı ancak sürerse yazılsın.
+  if (!farkli) uzak.farkliAn = null; else uzak.farkliAn ??= simdi;
+  const hata = uzak.dolu ? 'dolu' : uzak.hal !== 'bagli' ? uzak.hal : null;
+  if (simdi < (uzak.uyariSonu || 0)) odaNotu(t('Önce motorları durdur.'), true);
+  else if (hata) odaNotu(t(ODA_HATA[hata] || ODA_HATA.koptu), hata !== 'ariyor');
+  else if (uzak.farkliAn !== null && simdi - uzak.farkliAn > 6) odaNotu(t('Bir bilgisayarda harita farklı: motorları durdurun, olmazsa herkes sayfayı yenilesin.'), true);
+  else odaNotu(suren ? t('Yarış sürüyor') : bagli < 2 ? bekleme : !ben?.telefon ? t('Telefonunu bağla, sonra ARM yap.') : `${bekleme}. ${t('Herkes ARM yapınca yarış başlar.')}`);
+  // Yuvalar yalnızca değişince yeniden kurulsun.
+  const ozet = JSON.stringify(oda?.yarisci.map(y => [y.no, y.bagli, y.hazir, y.telefon])) + dilNe();
+  if (ozet !== uzak.ozet) { uzak.ozet = ozet; yuvalariYaz(); }
+
+  // Sıralama künyesi: yarışta canlı, yarış bitince sonuç; yarış yokken kim hazır.
+  $('siralama').hidden = !oda || kartAcik && !armli;
+  if (!oda) return;
+  const sonuclu = oda.asama !== 'bekle', satir = sonuclu ? oda.sira : oda.yarisci;
+  const kapi = oda.kapiSkoru;
+  yaz($('siralamaAd'), t(oda.asama === 'yaris' ? 'Sıralama' : oda.asama === 'bitti' ? 'Sonuç' : 'Yarışçılar'));
+  yaz($('siralamaSon'), oda.son === null ? '' : `${Math.ceil(oda.son)} ${t('sn')}`);
+  const metin = satir.map((s, i) => [sonuclu ? i + 1 : '', s.no, s.no === oda.ben ? t('Sen') : t(OYUNCU_RENK[s.no - 1].ad),
+    !sonuclu ? t(s.hazir ? 'hazır' : s.bagli ? 'bekliyor' : 'bağlantı yok') : s.bitti && !kapi ? `${s.sonuc.toFixed(1)} ${t('sn')}` : `${s.gecilen} ${t('kapı')}`]);
+  if (JSON.stringify(metin) !== uzak.metin) {
+    uzak.metin = JSON.stringify(metin);
+    $('siralamaListe').replaceChildren(...metin.map(([yer, no, ad, deger]) => {
+      const li = document.createElement('li');
+      li.style.setProperty('--renk', OYUNCU_RENK[no - 1].hex);
+      li.classList.toggle('ben', no === oda.ben);
+      for (const [etiket, yazi, sinif] of [['b', yer, 'sayi'], ['i', no, 'sayi'], ['span', ad, ''], ['b', deger, 'sayi']]) {
+        const e = document.createElement(etiket); e.textContent = yazi; e.className = sinif; li.append(e);
+      }
+      return li;
+    }));
+  }
+  // Ortadaki yazı: beklerken kimin beklendiği, bitirince yerim, yarış kapanınca kazanan.
+  const o = liste[0], benYer = oda.sira.findIndex(s => s.no === oda.ben);
+  if (o && o.k.arm && o.oyuncu.bekle) mesaj(suren ? t('Yarış sürüyor, sıradaki yarışı bekle') : t('Hazırsın') + '\n' + bekleme, 0.3);
+  else if (oda.asama === 'bitti' && oda.sira.length && uzak.gorulen !== oda.no) {
+    uzak.gorulen = oda.no;
+    mesaj(`${benYer === 0 ? t('KAZANDIN!') : t('KAZANAN') + ': ' + oyuncuNo(oda.sira[0].no)}\n${t('Yeni yarış için durdur, sonra ARM yap')}`, 12);
+  } else if (suren && uzak.yarisci.bitis && uzak.bitirdim !== oda.no) {
+    uzak.bitirdim = oda.no;
+    const b = uzak.yarisci.bitis;
+    mesaj(`${b.bitti ? t('BİTTİ') + ': ' + b.sonuc.toFixed(1) + ' ' + t('sn') : t('SÜRE BİTTİ')}\n${t('Ötekiler bekleniyor')}`, 6);
+  }
 }
 // --- Ayarlar ---
 // Tarayıcı sesi ancak bir tıklamadan sonra açar: kutu işaretliyse ilk tıklamada aç.
@@ -403,22 +606,30 @@ function kare(zaman){
   if (kartDegisti) kartlariKur();
   const liste = oyuncular.liste.map(o => ({o, oyuncu: o.drone, k: o.alici.komut(simdi)}));
   for (const {o, k} of liste) {
-    if (k.arm && !o.armli) {             // her ARM o oyuncu için yeni bir tur
+    if (uzak) {                          // turu oda yönetir: herkes hazır olunca, aynı anda
+      const c = uzak.yarisci.adim(k.arm, simdi);
+      if (c.bastan) { o.drone.bastan(); kartGoster(false); }
+      o.drone.bekle = c.bekle; o.drone.devam = c.devam;
+      if (c.saat) o.drone.yaris.hemen = true;
+    } else if (k.arm && !o.armli) {      // her ARM o oyuncu için yeni bir tur
       o.drone.bastan();
       oyuncuMesaj(o, t('Gazı %50 üstüne çıkar, turuncu kapıdan geç'), 4);
     }
     o.armli = k.arm;
   }
   armli = liste.some(x => x.k.arm);      // biri uçarken harita değişmez
-  $('haritaSec').disabled = $('kalite').disabled = armli;     // kalite değişimi ekranı kısa süre dondurur
+  $('haritaSec').disabled = armli || haritaKilidi();
+  $('kalite').disabled = armli;     // kalite değişimi ekranı kısa süre dondurur
   pist.kareCoklu(liste, (zaman - onceki) / 1000);
+  const gecen = Math.min((zaman - onceki) / 1000, 0.25);
   onceki = zaman;
+  uzakKare(liste, gecen, simdi);
 
   kartYerlestir(pist.bolmeler());
   for (const {o, k} of liste) kartYaz(o, k);
   const n = oyuncular.bagliSayisi;
   yaz($('eslesDurum'), n ? `${t('Bağlı telefon')}: ${n} / ${oyuncular.enCok}` : t(sunucuYazi === 'Eşleşme sunucusuna bağlı' ? 'Telefon bekleniyor' : sunucuYazi));
-  if (!haritaKuruluyor) yaz($('haritaNot'), armli ? t('Uçarken harita ve grafik değişmez.') : '');
+  if (!haritaKuruluyor) yaz($('haritaNot'), armli ? t('Uçarken harita ve grafik değişmez.') : uzak && !uzak.odam ? t('Haritayı odayı kuran seçer.') : '');
   yaz($('eniyi'), rekorYazi(pist.enIyi));
   yaz($('olguRekor'), rekorYazi(pist.enIyi));
   $('pisteDon').hidden = !n;
@@ -430,6 +641,8 @@ function kare(zaman){
     $('mesaj').textContent = armli || liste.some(x => x.oyuncu.yaris.gecilen) ? '' : n && !kartAcik ? t('Başlamak için telefondan ARM yap') : '';
 }
 requestAnimationFrame(kare);
+// Arkadaşının yolladığı bağlantı (?yaris=KOD): odaya kendiliğinden gir.
+{ const k = kodTemizle(new URLSearchParams(location.search).get('yaris')); if (k) odaGir(k, false); }
 // Testler için: ilk oyuncunun durumu (eski biçim) ve bütün oyuncular.
 function oyuncuDurumu(o){
   const {ucus, yaris} = o.drone, k = o.alici.komut(saniye());
@@ -437,6 +650,9 @@ function oyuncuDurumu(o){
           gecilen: yaris.gecilen, sure: yaris.sure, bitti: yaris.bitti, komut: k,
           sonKomutMs: Math.round((saniye() - o.alici.son) * 1000), sira: o.alici.sira};
 }
+window.uzakDurumu = () => uzak && {kod: uzak.kod, hal: uzak.hal, dolu: !!uzak.dolu, no: uzak.no, rtt: uzak.yarisci.rtt, bitis: uzak.yarisci.bitis, oda: uzak.yarisci.oda,
+  bekle: !!oyuncular.liste[0]?.drone?.bekle, sure: oyuncular.liste[0]?.drone?.yaris.sure ?? 0,
+  rakipler: [...rakipler].map(([no, r]) => ({no, gorunur: r.cizim.drone.visible, x: r.cizim.drone.position.x, y: r.cizim.drone.position.y, z: r.cizim.drone.position.z}))};
 window.droneDurumu = () => {
   const hepsi = oyuncular.liste.filter(o => o.drone).map(oyuncuDurumu);
   const ilk = hepsi[0] || {x: 0, y: 0, z: 0, yon: 0, hiz: 0, gecilen: 0, sure: 0, bitti: false,

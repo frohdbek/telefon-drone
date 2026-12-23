@@ -11,6 +11,7 @@
 <li><b>Hareket sensörü:</b> telefonun eğimi ve hareketi yalnızca drone'u sürmek için kullanılır. Tek cihaz modunda telefondan çıkmaz.</li>
 <li><b>Cihazda saklananlar:</b> ayarlar, en iyi süreler, hayalet turun, yıldızların ve oyunun dosyaları. Tarayıcının ya da uygulamanın site verilerini silersen bunlar da silinir.</li>
 <li><b>Bilgisayar ekranıyla oynarken:</b> kumanda komutları (eğim, gaz, düğmeler) telefonundan bilgisayara doğrudan ve şifreli gider (WebRTC). İki cihazın birbirini bulması için PeerJS'in genel sunucusu (0.peerjs.com) oda kodunu, rastgele bir oyuncu kimliğini ve bağlantı bilgilerini; Google'ın STUN sunucusu da IP adresini görür. Cihazlar birbirinin IP adresini öğrenir.</li>
+<li><b>Uzaktan yarışta:</b> drone'unun konumu, geçtiğin kapı sayısı ve sonucun yarıştığın bilgisayarlara gider. Odayı kuran bilgisayar bunları ötekilere aktarır. Aynı eşleşme ve STUN sunucuları kullanılır; bilgisayarın ve odayı kuran bilgisayar birbirinin IP adresini öğrenir. Yarış kodunu yalnızca tanıdığın kişilerle paylaş.</li>
 <li><b>Barındırma:</b> sayfa GitHub Pages'te durur. GitHub güvenlik için ziyaretçi IP adreslerini kaydedebilir.</li>
 </ul>
 <p>Soru için: <a href="https://github.com/frohdbek/telefon-drone/issues">GitHub sayfası</a>.</p>
@@ -20,6 +21,7 @@
 <li><b>Motion sensors</b> are used only to fly the drone. In single-device mode the readings never leave your phone.</li>
 <li><b>Stored on your device:</b> settings, best times, your ghost lap, stars and the game files. Clearing the site data removes them.</li>
 <li><b>Playing on a computer screen:</b> control commands (tilt, throttle, buttons) go from your phone directly to the computer, encrypted (WebRTC). To let the devices find each other, the public PeerJS server (0.peerjs.com) sees the room code, a random player ID and connection details, and Google's STUN server sees your IP address. The two devices learn each other's IP address.</li>
+<li><b>Remote races:</b> your drone's position, gate count and result go to the computers you race against, relayed by the computer that created the room. The same pairing and STUN servers are used; your computer and the room creator's computer learn each other's IP address. Share the race code only with people you know.</li>
 <li><b>Hosting:</b> the page is served by GitHub Pages. GitHub may log visitor IP addresses for security.</li>
 </ul>
 <p>Questions: <a href="https://github.com/frohdbek/telefon-drone/issues">GitHub page</a>.</p>

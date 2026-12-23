@@ -146,8 +146,9 @@ class Oyuncular {
 // mesaj(oyuncu, veri): telefondan veri geldi.  degisti(): biri katıldı ya da ayrıldı.
 // durum(yazi): eşleşme sunucusu durumu.
 // Geri verdiği gonder(oyuncu, veri) o telefona veri yollar.
-function ekranAc({kod, oyuncular, mesaj, degisti, durum, kodDegisti}) {
-  let peer = null, deneme = 0;
+// onEk: uzaktan yarış odası için ayrı ad alanı. Dönen fonksiyonun kapat()'ı bağlantıyı bitirir.
+function ekranAc({kod, oyuncular, mesaj, degisti, durum, kodDegisti, onEk = ''}) {
+  let peer = null, deneme = 0, kapandi = false;
   const saniye = () => performance.now() / 1000;
   const baglantilar = new Map();          // kimlik -> {conn, son (ms)}
 
@@ -155,13 +156,15 @@ function ekranAc({kod, oyuncular, mesaj, degisti, durum, kodDegisti}) {
     const b = baglantilar.get(kimlik);
     if (!b || (conn && b.conn !== conn)) return;
     baglantilar.delete(kimlik);
+    if (kapandi) return;
     try { b.conn.close(); } catch {}
     oyuncular.ayril(kimlik, saniye());
     degisti();
   }
 
   function kaydol() {
-    peer = new Peer(ESLES.ONEK + kod, peerAyar());
+    if (kapandi) return;
+    peer = new Peer(ESLES.ONEK + onEk + kod, peerAyar());
     peer.on('open', () => { deneme = 0; durum('Eşleşme sunucusuna bağlı'); });
     peer.on('connection', baglanti => {
       const m = baglanti.metadata && baglanti.metadata.oyuncu;
@@ -211,41 +214,47 @@ function ekranAc({kod, oyuncular, mesaj, degisti, durum, kodDegisti}) {
   kaydol();
   // WebRTC, telefonun gittiğini her zaman hemen söylemez. Uzun sessizlik = ayrıldı.
   // (Motor zaten 1 sn'de kesilir; bu ekrandaki "bağlı" yazısı ve yuvanın boşalması için.)
-  setInterval(() => {
+  const zaman = setInterval(() => {
     for (const [kimlik, b] of baglantilar) if (performance.now() - b.son > 3000) birak(kimlik);
   }, 500);
-  return (o, veri) => {
+  const gonder = (o, veri) => {
     const b = o && baglantilar.get(o.kimlik);
     if (!b || !b.conn.open) return false;
+    if (b.conn.dataChannel && b.conn.dataChannel.bufferedAmount > 16000) return false;   // yavaş hatta eski paketler birikmesin
     try { b.conn.send(veri); return true; } catch { return false; }
   };
+  gonder.kapat = () => { kapandi = true; clearInterval(zaman); peer.destroy(); };
+  return gonder;
 }
 
 // Telefon: koda bağlanır, koparsa kendiliğinden yeniden bağlanır.
 // Bilgisayar sürekli konuştuğu için sessizlik = kopma (kablosuz ağ gidince
 // tarayıcı bunu hemen söylemez).
 // kimlik: bu sekmenin oyuncu kimliği (bilgisayar yuvayı buna göre tutar).
-function kumandaBagla({kod, kimlik, mesaj, durum}) {
-  let peer = null, conn = null, son = 0, bekle = 500, kuruldu = false;
+// sessiz: bu kadar ms haber gelmezse bağlantı kopmuş sayılır.
+// durum'un üçüncü bilgisi (tur): 'bagli', 'yok' (kod bulunamadı), 'kurulamadi' (ağ izin vermedi), 'koptu', 'sunucu', 'ariyor'.
+function kumandaBagla({kod, kimlik, mesaj, durum, onEk = '', sessiz: SESSIZ = 1500}) {
+  let peer = null, conn = null, son = 0, bekle = 500, kuruldu = false, kapandi = false;
 
   function baglan() {
-    if (!peer || peer.destroyed) return;
+    if (kapandi || !peer || peer.destroyed) return;
     if (peer.disconnected) { peer.reconnect(); return; }    // 'open' gelince yeniden çağrılır
-    const bu = conn = peer.connect(ESLES.ONEK + kod, {reliable: false, serialization: 'json', metadata: {oyuncu: kimlik}});
+    const bu = conn = peer.connect(ESLES.ONEK + onEk + kod, {reliable: false, serialization: 'json', metadata: {oyuncu: kimlik}});
     son = performance.now();
     kuruldu = false;
-    bu.on('open', () => { if (bu !== conn) return; kuruldu = true; son = performance.now(); bekle = 500; durum('Bilgisayara bağlandı', true); });
+    bu.on('open', () => { if (bu !== conn) return; kuruldu = true; son = performance.now(); bekle = 500; durum('Bilgisayara bağlandı', true, 'bagli'); });
     bu.on('data', d => { if (bu !== conn) return; son = performance.now(); mesaj(d); });
     bu.on('close', () => { if (bu === conn) koptu('Bağlantı koptu, yeniden deneniyor...'); });
-    bu.on('error', () => { if (bu === conn) koptu('Bağlantı kurulamadı, yeniden deneniyor...'); });
+    bu.on('error', () => { if (bu === conn) koptu('Bağlantı kurulamadı, yeniden deneniyor...', 'kurulamadi'); });
   }
 
-  function koptu(yazi) {
+  function koptu(yazi, tur = 'koptu') {
+    if (kapandi) return;
     const eski = conn;
     conn = null;
     kuruldu = false;
     try { eski && eski.close(); } catch {}
-    durum(yazi, false);
+    durum(yazi, false, tur);
     setTimeout(baglan, bekle);               // 0,5 - 1 - 2 - 2... saniye
     bekle = Math.min(bekle * 2, 2000);
   }
@@ -255,27 +264,29 @@ function kumandaBagla({kod, kimlik, mesaj, durum}) {
   peer.on('disconnected', () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1000));
   peer.on('error', e => {
     if (e.type === 'peer-unavailable') {
-      if (conn) koptu('Bilgisayar bulunamadı: kod doğru mu, bilgisayardaki sayfa açık mı?');
+      if (conn) koptu('Bilgisayar bulunamadı: kod doğru mu, bilgisayardaki sayfa açık mı?', 'yok');
     } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) {
-      durum('Eşleşme sunucusuna ulaşılamıyor (internet var mı?)', false);
+      durum('Eşleşme sunucusuna ulaşılamıyor (internet var mı?)', false, 'sunucu');
     } else if (e.type === 'browser-incompatible') {
       durum('Bu tarayıcı WebRTC desteklemiyor', false);
     }
   });
-  durum('Bilgisayar aranıyor...', false);
+  durum('Bilgisayar aranıyor...', false, 'ariyor');
 
-  setInterval(() => {
+  const zaman = setInterval(() => {
     if (!conn) return;
     const sessiz = performance.now() - son;
-    if (kuruldu ? sessiz > 1500 : sessiz > 8000) koptu('Bilgisayardan haber yok, yeniden bağlanıyor...');
+    if (kuruldu ? sessiz > SESSIZ : sessiz > 8000) koptu('Bilgisayardan haber yok, yeniden bağlanıyor...', kuruldu ? 'koptu' : 'kurulamadi');
   }, 250);
 
-  return veri => {
+  const gonder = veri => {
     if (!conn || !kuruldu || !conn.open) return false;
     // Yollanamayan paketler birikmesin: eski komut sonradan ulaşmamalı.
     if (conn.dataChannel && conn.dataChannel.bufferedAmount > 4000) return false;
     try { conn.send(veri); return true; } catch { return false; }
   };
+  gonder.kapat = () => { kapandi = true; clearInterval(zaman); peer.destroy(); };
+  return gonder;
 }
 
 if (typeof module !== 'undefined') module.exports = {ESLES, yeniKod, kodTemizle, Alici, KAPALI_KOMUT, Oyuncular, OYUNCU_RENK};
