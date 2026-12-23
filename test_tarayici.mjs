@@ -154,6 +154,19 @@ const r = await cdp('Page.captureScreenshot', {format: 'png'});
 const {writeFileSync} = await import('node:fs');
 writeFileSync(join(tmpdir(), 'telefon-drone-tek.png'), Buffer.from(r.result.data, 'base64'));
 
+// Menüye dönüş: motor kapalı kalır, menüdeyken ARM olmaz, başka harita seçilip yeniden uçulabilir.
+await js(`document.getElementById('menuDugme').click()`); await bekle(500);
+const menuGorunur = () => js(`getComputedStyle(document.getElementById('giris')).display !== 'none'`);
+kontrol('menü düğmesi menüye döndürüyor', await menuGorunur());
+await js(`document.getElementById('arm').click()`); await bekle(200);
+kontrol('menü açıkken ARM olmuyor', !(await durum()).kumanda.arm);
+await js(`{ const k = document.getElementById('kayan'); k.scrollLeft = 0; }`); await bekle(600);
+await js(`document.getElementById('basla').click()`);
+for (let i = 0; i < 100 && await menuGorunur(); i++) await bekle(200);
+kontrol('kaydırılan harita açıldı', !(await menuGorunur()) && (await durum()).harita === 'egitim', (await durum()).harita);
+await js('history.back()'); await bekle(500);
+kontrol('Android geri tuşu menüye döndürüyor', await menuGorunur());
+
 kontrol('sayfada JavaScript hatası yok', hatalar.length === 0, hatalar.join(' | '));
 ws.close(); edge.kill();
 console.log(sonuc.every(Boolean) ? 'HEPSİ GEÇTİ' : 'HATA VAR');

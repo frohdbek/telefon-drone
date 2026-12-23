@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "tr.com.trendsai.drone",
+      "sha256_cert_fingerprints": [
+        "1A:72:FD:93:76:BF:85:59:60:07:12:43:06:04:DB:16:E7:68:ED:6B:16:FB:26:F0:8A:1F:7E:FF:38:88:AD:53"
+      ]
+    }
+  }
+]

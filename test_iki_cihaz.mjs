@@ -59,6 +59,12 @@ const kod = (await pcDurum()).kod;
 kontrol('bilgisayar eşleşme sunucusuna kaydoldu', kayitli, 'kod=' + kod);
 kontrol('QR çizildi', await pc.js(`!!document.querySelector('#qr img')?.naturalWidth`));
 
+// Test ekran kartı olmadan çizer: ayrıntılı manzara çok yavaş, sayfa kendiliğinden düşük kaliteye iner ve o sırada
+// kısa süre donar. Bu donma ARM anına denk gelirse failsafe haklı olarak keser; o yüzden önce kareler aksın.
+kontrol('yavaş bilgisayarda kalite kendiliğinden düştü', await bekleKadar(() => pc.js(`document.getElementById('kalite').value === 'dusuk'`), 25000));
+kontrol('bilgisayarda kareler akıyor', await pc.js(`new Promise(r => { let o = performance.now(), n = 0; const son = o + 20000;
+  const f = () => { const t = performance.now(); n = t - o < 150 ? n + 1 : 0; o = t; n >= 15 || t > son ? r(n >= 15) : requestAnimationFrame(f); }; requestAnimationFrame(f); })`));
+
 // --- Telefon ---
 async function telefonAc(k, ad = 'tel') {
   const tel = await sekme(ad, KOK + '?oda=' + k);

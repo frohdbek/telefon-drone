@@ -15,7 +15,20 @@ const SOZLUK = {
     '<b>ARM (start motors):</b> tilt the phone, then hold it flat for 2 s. Or press ARM.',
   '<b>Acil durdurma:</b> telefonu sertçe salla ya da DURDUR düğmesi.':
     '<b>Emergency stop:</b> shake the phone hard, or press STOP.',
-  'Başlat': 'Start', 'Yükleniyor...': 'Loading...', 'Ayarlar': 'Settings', 'Kapat': 'Close',
+  'UÇ': 'FLY', 'Harita hazırlanıyor...': 'Preparing map...', 'Henüz bitirmedin': 'Not finished yet', 'En iyin': 'Your best',
+  'Harita seç: yana kaydır': 'Choose a map: swipe sideways', 'Büyük ekran': 'Big screen', 'Nasıl uçulur': 'How to fly',
+  'Tek başına oyna': 'Play solo', 'Menüye dön': 'Back to menu', 'Büyük ekranda oyna': 'Play on a big screen', 'Renk': 'Colour',
+  'Pist bilgisayarda görünür, telefonun kumanda olur. 4 kişiye kadar. Bilgisayarda bu adresi aç:':
+    'The track shows on the computer and your phone becomes the controller. Up to 4 players. Open this address on the computer:',
+  'Sonra ekrandaki QR kodu telefonla okut ya da 5 karakterli kodu yaz:': 'Then scan the QR code on that screen with your phone, or type the 5-character code:',
+  '<b>Motorları aç</b> Telefonu eğ, sonra 2 saniye düz tut. Ya da yeşil ARM düğmesine bas.': '<b>Start the motors</b> Tilt the phone, then hold it flat for 2 seconds. Or press the green ARM button.',
+  '<b>Yüksel</b> Elini hızlıca yukarı çek, gaz artar. Aşağı çekince azalır. %50\'de drone havada asılı kalır.': '<b>Climb</b> Flick your hand up to add throttle, down to reduce it. At 50% the drone hovers.',
+  '<b>İlerle</b> Telefonu gitmek istediğin yöne eğ.': '<b>Move</b> Tilt the phone the way you want to go.',
+  '<b>Dön</b> Telefonu yatayda çevir ya da dönüş düğmelerini basılı tut.': '<b>Turn</b> Rotate the phone flat, or hold the turn buttons.',
+  '<b>Acil durdur</b> Telefonu sertçe salla ya da DURDUR\'a bas.': '<b>Emergency stop</b> Shake the phone hard, or press STOP.',
+  'Sensör verisi telefonundan dışarı çıkmaz. Hesap, reklam ve takip yok.': 'Sensor data never leaves your phone. No accounts, ads or tracking.',
+  'menü açık': 'menu is open', 'NİTRO': 'NITRO',
+  'Yükleniyor...': 'Loading...', 'Ayarlar': 'Settings', 'Kapat': 'Close',
   'Chrome ya da Safari önerilir. Brave hareket sensörünü engelleyebilir.':
     'Chrome or Safari recommended. Brave may block motion sensors.',
   'Bilgisayar ekranında oyna': 'Play on a computer screen',
@@ -27,14 +40,14 @@ const SOZLUK = {
   'Sayfa güvenli (https) açılmadı, telefon sensörleri çalışmaz.': 'Page is not secure (https); phone sensors will not work.',
   'Bu tarayıcıda hareket sensörü yok. Telefonda Chrome ya da Safari ile aç.': 'This browser has no motion sensors. Open in Chrome or Safari on a phone.',
   'Hareket sensörü izni verilmedi.': 'Motion sensor permission was not granted.',
-  'iPhone: sayfayı yenile, Başlat\'a bas ve çıkan soruda <b>İzin Ver</b> de. Soru çıkmıyorsa Safari\'yi tamamen kapatıp yeniden aç.':
-    'iPhone: reload the page, press Start and choose <b>Allow</b>. If no prompt appears, fully close Safari and reopen it.',
+  'iPhone: sayfayı yenile, UÇ\'a bas ve çıkan soruda <b>İzin Ver</b> de. Soru çıkmıyorsa Safari\'yi tamamen kapatıp yeniden aç.':
+    'iPhone: reload the page, press FLY and choose <b>Allow</b>. If no prompt appears, fully close Safari and reopen it.',
   'Sensör verisi gelmiyor.\nBu cihazda hareket sensörü olmayabilir.': 'No sensor data.\nThis device may not have motion sensors.',
   // --- Oyun ekranı ---
   'MOTORLAR AÇIK': 'MOTORS ON', 'KAPALI': 'OFF', 'DURDUR': 'STOP', 'ARM': 'ARM',
   'Sola dön': 'Turn left', 'Sağa dön': 'Turn right', 'Gaz': 'Throttle', 'Kapı': 'Gate', 'en iyi': 'best',
   'kalan': 'left', 'yükseklik': 'altitude', 'hız': 'speed', 'dönüş': 'yaw', 'sn': 's', 'm/sn': 'm/s',
-  'Hareketle ARM: AÇIK': 'ARM by motion: ON', 'Hareketle ARM: KAPALI (açmak için dokun)': 'ARM by motion: OFF (tap to enable)',
+  'Hareketle ARM: AÇIK': 'ARM by motion: ON', 'Hareketle ARM: KAPALI': 'ARM by motion: OFF',
   'ARM için telefonu eğ, sonra 2 sn düz tut': 'To ARM, tilt the phone, then hold it flat for 2 s',
   'Eli hızlıca yukarı çekerek gazı %50 üstüne çıkar,\nturuncu kapıdan geç': 'Flick your hand up to raise throttle above 50%,\nfly through the orange gate',
   'Gazı %50 üstüne çıkar, turuncu kapıdan geç': 'Raise throttle above 50%, fly through the orange gate',
@@ -121,9 +134,9 @@ const SOZLUK = {
   'Gri: ham eğim. Renkli: kumandaya giden (ölü bölge, yumuşatma, eğri uygulanmış). Turuncu pitch, mavi roll.':
     'Gray: raw tilt. Colored: sent to the controller (dead zone, smoothing and curve applied). Orange pitch, blue roll.',
   'El hareketini öğren': 'Learn the hand flick', 'Öğren': 'Learn',
-  'Eli hızlıca yukarı çekmeyi 3 kez yap. Eşik senin hızına göre ayarlanır. (Önce Başlat\'a bas.)':
-    'Flick your hand up quickly 3 times. The threshold adapts to your speed. (Press Start first.)',
-  'Eli hızlıca çek': 'Flick your hand', 'Eşik': 'Threshold', 'Varsayılan eşik': 'Default threshold', 'Önce Başlat\'a bas': 'Press Start first',
+  'Eli hızlıca yukarı çekmeyi 3 kez yap. Eşik senin hızına göre ayarlanır. (Önce UÇ\'a bas.)':
+    'Flick your hand up quickly 3 times. The threshold adapts to your speed. (Press FLY first.)',
+  'Eli hızlıca çek': 'Flick your hand', 'Eşik': 'Threshold', 'Varsayılan eşik': 'Default threshold', 'Önce UÇ\'a bas': 'Press FLY first',
   // --- Ayarlar: oyun ---
   '3-2-1 başlangıç': '3-2-1 start', 'Hayalet drone (en iyi turun)': 'Ghost drone (your best lap)', 'Işıklı iz': 'Light trail',
   'Gerçek itki (zor)': 'Real thrust (hard)',
