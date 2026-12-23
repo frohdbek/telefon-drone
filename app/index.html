@@ -83,6 +83,7 @@
  .ayar input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--murekkep)}
  .ayar .secenekler{margin-top:8px}
  .secenekler.eylem{background:none;padding:0;gap:8px}.secenekler.eylem button{background:var(--gri);font-weight:600}
+ #modSecenek{margin-top:12px}
  #kalibreDurum,#ogrenDurum,#sihirbazDurum{min-height:20px;color:var(--murekkep);font-weight:600}
  #grafik{width:100%;height:110px;background:var(--murekkep);border-radius:10px;display:block;margin-top:8px}
  #grafikIpucu{font-size:13px;line-height:1.4;color:var(--ikincil);margin-top:6px}
@@ -152,6 +153,20 @@
  #gaz::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:54px;background:#fff}
  #gaz::-moz-range-thumb{width:10px;height:54px;border-radius:0;background:#fff;border:0}
  #gaz:disabled{opacity:.5}
+ /* Gerçekçi mod: gaz, sağ başparmağın altında dikey çubuk. Kalan düğmeler solda toplanır. */
+ #oyun.gercekci #altIc{display:grid;grid-template-columns:minmax(0,1fr) 96px;column-gap:14px;align-content:end}
+ #oyun.gercekci #altIc>*{grid-column:1}
+ #oyun.gercekci #surus{align-self:end;gap:6px}
+ #oyun.gercekci .yaw{width:58px;height:58px}#oyun.gercekci .yaw svg.i{width:26px;height:26px}
+ #oyun.gercekci #arm{width:96px;height:96px;padding:6px}#oyun.gercekci #armAd{font-size:22px}#oyun.gercekci #arm.acik #armAd{font-size:18px}
+ #oyun.gercekci #kameraDugme{width:84px}
+ #oyun.gercekci #gazSira{grid-column:2;grid-row:1/4;height:250px;touch-action:none;cursor:grab;
+   background:linear-gradient(0deg,#b8440c var(--v,0%),#0000 var(--v,0%)),var(--kunye)}
+ #oyun.gercekci #gazSira:focus-within{outline:3px solid #fff;outline-offset:2px}
+ #oyun.gercekci #gazSira::before{left:0;right:0;width:auto;top:50%;bottom:auto;height:2px}
+ #oyun.gercekci #gazSira::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--v,0%) - 4px);height:8px;background:#fff;pointer-events:none}
+ #oyun.gercekci #gazSira label{flex-direction:column;justify-content:space-between;padding:12px 0}
+ #oyun.gercekci #gaz{opacity:0;pointer-events:none}    /* klavye ve ekran okuyucu için durur */
  #nitroSira{display:flex;gap:10px;margin-top:10px}
  #nitro,#kameraDugme{height:58px;background:var(--kunye);border:2px solid #ffffff66;color:#fff}
  #nitro{flex:1;position:relative;overflow:hidden;font:700 22px/1 var(--dar);touch-action:none}
@@ -189,6 +204,7 @@
    #basla{height:54px;margin-top:10px}#menuNav{margin-top:4px}#menuNav button{min-height:50px}#noktalar button{width:52px;height:38px}
    #arm{width:98px;height:98px;padding:6px}#armAd{font-size:23px}#arm.acik #armAd{font-size:19px}.yaw{width:70px;height:70px}#surus{margin-bottom:8px}#gazSira{height:48px}#nitro,#kameraDugme{height:48px}
    #sure{font-size:32px}#durumSatir{top:calc(var(--ustBosluk) + 92px);padding:10px 12px}#ipucu{font-size:18px}#uzakGaz{font-size:56px}#uzak{padding:98px 16px 262px}#oyun:not(.ucuyor) #uzak{padding-top:244px}
+   #oyun.gercekci #gazSira{height:210px}
    #sonucDeger{font-size:46px}#sonuc{padding:12px 14px}#sonucListe li{padding:2px 8px;font-size:15px}#mesaj.buyuk{font-size:110px}}
  /* Geniş ekranda (tablet, bilgisayar) levha yana geçer */
  @media (min-width:800px){#giris{flex-direction:row}#levha{width:420px;align-self:center;padding:28px}}
@@ -214,6 +230,7 @@
         <div><dt data-t>Uzunluk</dt><dd id="olguUzunluk"></dd></div>
         <div><dt data-t>Rekorun</dt><dd id="haritaRekor"></dd></div>
       </dl>
+      <div class="secenekler" id="modSecenek" role="group" data-t-aria="Uçuş modu"><button data-mod="kolay" data-t>Kolay</button><button data-mod="gercekci" data-t>Gerçekçi</button></div>
     </div>
     <div id="eslesBilgi" hidden><p data-t>Bilgisayar ekranına bağlanılacak:</p><h2 id="eslesKod"></h2></div>
     <div id="girisDurum" role="status" aria-live="polite"></div>
@@ -313,6 +330,7 @@
   <ol>
     <li data-t><b>Motorları aç</b> Telefonu eğ, sonra 2 saniye düz tut. Ya da yeşil ARM düğmesine bas.</li>
     <li data-t><b>Yüksel</b> Elini hızlıca yukarı çek, gaz artar. Aşağı çekince azalır. %50'de drone havada asılı kalır.</li>
+    <li data-t><b>Gerçekçi mod</b> Gazı sağdaki çubukla verirsin, el hareketi gazı değiştirmez. Gaz burada güçtür: kesersen düşersin, düşüşü durdurmak için %50'nin üstüne çıkman gerekir.</li>
     <li data-t><b>İlerle</b> Telefonu gitmek istediğin yöne eğ.</li>
     <li data-t><b>Dön</b> Telefonu yatayda çevir ya da dönüş düğmelerini basılı tut.</li>
     <li data-t><b>Acil durdur</b> Telefonu sertçe salla ya da DURDUR'a bas.</li>
@@ -337,8 +355,6 @@
     <label for="geriSayim"><span data-t>3-2-1 başlangıç</span> <input id="geriSayim" type="checkbox" class="anahtar"></label>
     <label for="hayalet"><span data-t>Hayalet drone (en iyi turun)</span> <input id="hayalet" type="checkbox" class="anahtar"></label>
     <label for="iz"><span data-t>Işıklı iz</span> <input id="iz" type="checkbox" class="anahtar"></label>
-    <label for="gercek"><span data-t>Gerçek itki (zor)</span> <input id="gercek" type="checkbox" class="anahtar"></label>
-    <p data-t>Gerçek itkide gaz hız değil güçtür: %50 havada asılı tutar, fazlası hızlandırarak çıkarır.</p><br>
     <div data-t>Kamera</div>
     <div class="secenekler" id="kameraSecenek"><button data-kamera="takip" data-t>Arkadan</button><button data-kamera="fpv" data-t>FPV</button><button data-kamera="tepe" data-t>Yüksekten</button></div><br>
     <div data-t>Rüzgâr</div>
@@ -532,6 +548,7 @@ function dilYenile(){
   modGoster();
   droneSecimiYaz();
   kameraDugmeYaz();
+  modYaz();
 }
 for (const b of $('dilSecenek').children) b.onclick = () => { dilSec(b.dataset.dil); dilYenile(); };
 
@@ -564,7 +581,7 @@ function ayarlariAc(){
   for (const b of $('kademeSecenek').children) b.setAttribute('aria-pressed', +b.dataset.kademe === ayar.kademe);
   $('kalite').value = ayar.kalite; $('ses').checked = ayar.ses;
   duyarYenile();
-  $('geriSayim').checked = ayar.geriSayim; $('hayalet').checked = ayar.hayalet; $('iz').checked = ayar.iz; $('gercek').checked = ayar.gercek;
+  $('geriSayim').checked = ayar.geriSayim; $('hayalet').checked = ayar.hayalet; $('iz').checked = ayar.iz;
   secenekIsaretle($('ruzgarSecenek'), 'ruzgar', ayar.ruzgar); secenekIsaretle($('kameraSecenek'), 'kamera', ayar.kamera);
   droneSecimiYaz();
   kalibreYaz();
@@ -692,7 +709,21 @@ function oyunAyariUygula(){
   if (pist) pist.ayarla({geriSayim: ayar.geriSayim, hayalet: ayar.hayalet, ruzgar: ayar.ruzgar, gercek: ayar.gercek, kamera: ayar.kamera, iz: ayar.iz});
   kameraDugmeYaz();
 }
-for (const alan of ['geriSayim', 'hayalet', 'iz', 'gercek']) $(alan).onchange = () => { ayar[alan] = $(alan).checked; ayarSakla(); oyunAyariUygula(); };
+// Kolay: gaz tırmanma hızı, kamera arkada. Gerçekçi: gaz itki (ucus.js 'gercek'), FPV kamera, gaz çubuğu.
+// İki cihaz modunda yok: fizik ve kamera bilgisayarda.
+const gercekci = () => ayar.gercek && !ekranKodu;
+function modYaz(){
+  secenekIsaretle($('modSecenek'), 'mod', ayar.gercek ? 'gercekci' : 'kolay');
+  $('oyun').classList.toggle('gercekci', gercekci());
+  $('gaz').step = gercekci() ? 1 : 5;
+}
+for (const b of $('modSecenek').children) b.onclick = () => {
+  if (armli) return;
+  ayar.gercek = b.dataset.mod === 'gercekci';
+  ayar.kamera = ayar.gercek ? 'fpv' : 'takip';      // istenirse uçarken kamera düğmesiyle değişir
+  ayarSakla(); oyunAyariUygula(); modYaz();
+};
+for (const alan of ['geriSayim', 'hayalet', 'iz']) $(alan).onchange = () => { ayar[alan] = $(alan).checked; ayarSakla(); oyunAyariUygula(); };
 for (const b of $('ruzgarSecenek').children) b.onclick = () => { ayar.ruzgar = +b.dataset.ruzgar; ayarSakla(); oyunAyariUygula(); secenekIsaretle($('ruzgarSecenek'), 'ruzgar', ayar.ruzgar); };
 for (const b of $('kameraSecenek').children) b.onclick = () => { ayar.kamera = b.dataset.kamera; ayarSakla(); oyunAyariUygula(); secenekIsaretle($('kameraSecenek'), 'kamera', ayar.kamera); };
 const KAMERA_YAZI = {takip: 'Arkadan', fpv: 'FPV', tepe: 'Yüksekten'};
@@ -876,7 +907,7 @@ function ekranMesaji(d){
   if (d.kilit && kumanda.arm) kumanda.durdur('Bağlantı koptuğu için bilgisayar motorları kesti');
 }
 
-function gaziAyarla(x){ gaz = x; $('gaz').value = x; $('gazYazi').textContent = x; $('gaz').style.setProperty('--v', x + '%'); }
+function gaziAyarla(x){ gaz = x; $('gaz').value = x; $('gazYazi').textContent = x; $('gazSira').style.setProperty('--v', x + '%'); }
 
 let mesajSonu = 0;
 function mesaj(yazi, sn, buyuk = false){
@@ -906,6 +937,7 @@ function hareketOlc(e){
     return;
   }
   if (ar) return;                         // gaz kameradan geliyor
+  if (gercekci()) return;                 // gaz çubukta: elin sarsılması gazı oynatmasın
   const a = dikeyIvme(e.acceleration, e.accelerationIncludingGravity);
   if (a === null) return;
   const h = gazHareketi.olc(a, zaman);
@@ -978,9 +1010,10 @@ function armDegisti(acik){
     yukseklik.ayarla(0);                 // telefonun şu anki yüksekliği = gaz 0
     if (pist) pist.bastan();             // her ARM yeni bir tur (iki cihazda bilgisayar başlatır)
     titret([100, 60, 100]);              // ekrana bakmadan da ARM olduğu anlaşılsın
-    mesaj(t('Eli hızlıca yukarı çekerek gazı %50 üstüne çıkar,\nturuncu kapıdan geç'), 4);
+    mesaj(t(gercekci() ? 'Sağdaki çubukla gazı %50 üstüne çıkar,\nturuncu kapıdan geç'
+      : 'Eli hızlıca yukarı çekerek gazı %50 üstüne çıkar,\nturuncu kapıdan geç'), 4);
   } else {
-    gaziAyarla(0);
+    gaziAyarla(0); gazHam = 0;
     if (!yaris().bitti) mesajSonu = 0;   // eski "gazı çıkar" yazısı kalmasın (bitiş yazısı kalsın)
     titret(200);
   }
@@ -1107,6 +1140,30 @@ $('gaz').oninput = () => {
   gaziAyarla(armli ? +$('gaz').value : 0);
   yukseklik.ayarla(gaz);                 // kamera modunda yükseklik buradan devam etsin
 };
+
+// Gaz çubuğu (gerçekçi mod). Parmağın yeri değil kayması sayılır: çubuğa bakmadan dokununca gaz
+// sıçramaz. Parmak kalkınca gaz olduğu yerde kalır (gerçek kumandanın gaz kolu gibi).
+let gazParmak = null, gazY = 0, gazHam = 0;    // gazHam: yuvarlanmamış değer, yavaş kaydırma kaybolmasın
+$('gazSira').onpointerdown = e => {
+  if (!gercekci() || gazParmak !== null) return;
+  e.preventDefault();
+  $('gazSira').setPointerCapture(e.pointerId);
+  gazParmak = e.pointerId; gazY = e.clientY; gazHam = gaz;
+};
+$('gazSira').onpointermove = e => {
+  if (e.pointerId !== gazParmak) return;
+  const kayma = (gazY - e.clientY) / $('gazSira').clientHeight * 100;
+  gazY = e.clientY;
+  if (!armli) { gazHam = 0; return; }          // motor kapalıyken gaz hep 0
+  // Uçta sınırlı: çubuğu aşan parmak geri dönünce gaz beklemeden değişir.
+  gazHam = Math.max(0, Math.min(100, gazHam + kayma));
+  const yeni = Math.round(gazHam);
+  if (yeni === gaz) return;
+  if (yeni === 50 || (yeni - 50) * (gaz - 50) < 0) titret(15);        // asılı kalma noktasını parmak hissetsin
+  gaziAyarla(yeni);
+};
+$('gazSira').onpointerup = $('gazSira').onpointercancel = $('gazSira').onlostpointercapture = e => { if (e.pointerId === gazParmak) gazParmak = null; };
+$('gazSira').oncontextmenu = e => e.preventDefault();
 
 // Nitro: basılı tuttukça etkili (parmak kalkınca ya da dokunuş iptal olunca hemen kesilir).
 $('nitro').onpointerdown = e => { $('nitro').setPointerCapture(e.pointerId); nitroBasili = true; };

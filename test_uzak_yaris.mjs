@@ -119,7 +119,7 @@ await t2.js(`{ const t0 = performance.now(); while (performance.now() - t0 < 150
 kontrol('telefon donunca motor kesildi, yarışa hazır sayılmıyor', await bekleKadar(async () => { const d = await B.d(); return !d.e.komut.arm && !d.u.oda.yarisci[1].hazir; }, 3000));
 // B gider: A görür. Odadan çıkınca her şey eski haline döner.
 await B.cdp('Page.navigate', {url: 'about:blank'});
-kontrol('giden rakip "bağlantı yok" oldu ve çizilmiyor', await bekleKadar(async () => { const u = (await A.d()).u; return !u.oda.yarisci[1]?.bagli && !u.rakipler.some(r => r.gorunur); }, 8000));
+kontrol('giden rakip "bağlantı yok" oldu ve çizilmiyor', await bekleKadar(async () => { const u = (await A.d()).u; return !u.oda.yarisci[1]?.bagli && !u.rakipler.some(r => r.gorunur); }, 8000), JSON.stringify(await A.d().then(d => ({yarisci: d.u.oda.yarisci.map(y => ({no: y.no, bagli: y.bagli})), rakipler: d.u.rakipler}))));
 const cik = () => A.js(`document.getElementById('odaCik').click(); true`);
 if ((await A.d()).e.komut.arm) {
   await cik(); await bekle(200);

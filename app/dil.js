@@ -185,9 +185,10 @@ const SOZLUK = {
   'Eli hızlıca çek': 'Flick your hand', 'Eşik': 'Threshold', 'Varsayılan eşik': 'Default threshold', 'Önce UÇ\'a bas': 'Press FLY first',
   // --- Ayarlar: oyun ---
   '3-2-1 başlangıç': '3-2-1 start', 'Hayalet drone (en iyi turun)': 'Ghost drone (your best lap)', 'Işıklı iz': 'Light trail',
-  'Gerçek itki (zor)': 'Real thrust (hard)',
-  'Gerçek itkide gaz hız değil güçtür: %50 havada asılı tutar, fazlası hızlandırarak çıkarır.':
-    'With real thrust, throttle is power, not speed: 50% hovers, more accelerates upward.',
+  'Uçuş modu': 'Flight mode', 'Kolay': 'Easy', 'Gerçekçi': 'Realistic',
+  '<b>Gerçekçi mod</b> Gazı sağdaki çubukla verirsin, el hareketi gazı değiştirmez. Gaz burada güçtür: kesersen düşersin, düşüşü durdurmak için %50\'nin üstüne çıkman gerekir.':
+    '<b>Realistic mode</b> You control throttle with the lever on the right; hand flicks do not change it. Throttle is power here: cut it and you fall, and stopping a fall takes more than 50%.',
+  'Sağdaki çubukla gazı %50 üstüne çıkar,\nturuncu kapıdan geç': 'Push the right lever above 50% throttle,\nfly through the orange gate',
   'Rüzgâr': 'Wind', 'Yalnızca rüzgârlı haritada (Kanyon) etkili.': 'Only affects the windy map (Canyon).',
   'Kilitli: açmak için': 'Locked: needs', 'gerekli': 'to unlock', 'Sıradaki renk': 'Next color',
   'Bu sayfa localhost ile açıldı: telefon QR\'daki adrese ulaşamaz. Bilgisayarda https://<bilgisayarın IP>:8443/app/ekran.html adresini aç.':

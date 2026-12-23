@@ -167,6 +167,39 @@ kontrol('kaydırılan harita açıldı', !(await menuGorunur()) && (await durum(
 await js('history.back()'); await bekle(500);
 kontrol('Android geri tuşu menüye döndürüyor', await menuGorunur());
 
+// Gerçekçi mod: menüden seçilir, gaz sağdaki dikey çubukla kesintisiz verilir.
+await js(`document.querySelector('[data-mod=gercekci]').click(); document.getElementById('basla').click(); true`);
+for (let i = 0; i < 100 && await menuGorunur(); i++) await bekle(200);
+await bekle(1000);
+kontrol('Gerçekçi: gerçek itki ve FPV kamera açıldı', await js(`pistNesnesi().ucus.gercek === true && pistNesnesi().kamera === 'fpv'`));
+const cubuk = await js(`(() => { const k = document.getElementById('gazSira').getBoundingClientRect(); return JSON.stringify({x: k.x + k.width / 2, alt: k.bottom, boy: k.height, en: k.width, tas: k.right > innerWidth || k.bottom > innerHeight}); })()`).then(JSON.parse);
+kontrol('gaz çubuğu dikey ve ekrana sığıyor', cubuk.boy > cubuk.en * 2 && !cubuk.tas, JSON.stringify(cubuk));
+const dokun = (type, y) => cdp('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x: cubuk.x, y, id: 7}]});
+const ortaY = cubuk.alt - cubuk.boy / 2;
+await dokun('touchStart', ortaY); await dokun('touchMove', ortaY - 60); await dokun('touchEnd');
+kontrol('motor kapalıyken çubuk gaz vermiyor', (await durum()).gaz === 0);
+await js(`{ const a = document.getElementById('arm'); a.dispatchEvent(new PointerEvent('pointerdown')); a.click(); } true`); await bekle(300);
+await dokun('touchStart', ortaY); await bekle(50);
+kontrol('çubuğa dokunmak gazı sıçratmıyor', (await durum()).gaz === 0 && (await durum()).kumanda.arm);
+await dokun('touchMove', ortaY - cubuk.boy * 0.4); await dokun('touchMove', ortaY - cubuk.boy * 0.63); await dokun('touchEnd'); await bekle(100);
+d = await durum();
+kontrol('gaz %5 kademesiz değişti ve parmak kalkınca kaldı', d.gaz >= 61 && d.gaz <= 65 && d.gaz % 5 !== 0, `gaz=${d.gaz}`);
+const vyOku = () => js(`pistNesnesi().ucus.vy`);
+let vy1 = 0; for (let i = 0; i < 60 && vy1 < 0.3; i++) { await bekle(100); vy1 = await vyOku(); }
+await bekle(600); const vy2 = await vyOku();
+kontrol('sabit gazda tırmanma hızlanıyor (itki)', vy1 >= 0.3 && vy2 > vy1 + 0.3, `${vy1.toFixed(2)} → ${vy2.toFixed(2)} m/sn`);
+const gazOnce = (await durum()).gaz;
+await js(`dispatchEvent(new DeviceMotionEvent('devicemotion', {acceleration: {x: 0, y: 0, z: 9}, accelerationIncludingGravity: {x: 0, y: 0, z: 18.8}, interval: 16})); true`);
+await bekle(100);
+await dokun('touchStart', ortaY); await dokun('touchMove', ortaY + 500); await dokun('touchMove', ortaY + 500 - cubuk.boy * 0.2); await dokun('touchEnd'); await bekle(100);
+d = await durum();
+kontrol('el sarsılması gazı değiştirmedi, çubuk uçtan hemen geri döndü', gazOnce > 60 && d.gaz >= 18 && d.gaz <= 22, `${gazOnce} → ${d.gaz}`);
+await js(`document.getElementById('arm').dispatchEvent(new PointerEvent('pointerdown')); true`); await bekle(300);
+kontrol('durunca gaz 0', (await durum()).gaz === 0);
+await js('history.back()'); await bekle(500);
+await js(`document.querySelector('[data-mod=kolay]').click(); true`);
+kontrol('Kolay moda dönünce eski uçuş geri geldi', await js(`pistNesnesi().ucus.gercek === false && pistNesnesi().kamera === 'takip' && document.getElementById('gazSira').clientHeight < 80`));
+
 kontrol('sayfada JavaScript hatası yok', hatalar.length === 0, hatalar.join(' | '));
 ws.close(); edge.kill();
 console.log(sonuc.every(Boolean) ? 'HEPSİ GEÇTİ' : 'HATA VAR');
