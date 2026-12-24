@@ -7,8 +7,8 @@ android {
         applicationId 'tr.com.trendsai.drone'   // Play'e yüklendikten sonra BİR DAHA DEĞİŞTİRİLEMEZ
         minSdk 26
         targetSdk 36
-        versionCode 2                           // mağazaya her yeni pakette bir artır
-        versionName '1.1'
+        versionCode 3                           // mağazaya her yeni pakette bir artır
+        versionName '1.2'
     }
     // Anahtar ve parola projede durmaz: paketle.ps1 parolayı sorar, ortam değişkeniyle verir.
     def anahtar = System.getenv('DRONE_ANAHTAR')

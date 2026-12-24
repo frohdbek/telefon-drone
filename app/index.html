@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#111315">
-<title>Telefon Drone</title>
+<title>AirWrist</title>
 <link rel="icon" href="simge/simge-192.png">
 <link rel="apple-touch-icon" href="simge/simge-192.png">
 <link rel="manifest" href="manifest.json">  <!-- telefona uygulama gibi kurulabilsin -->
@@ -243,7 +243,7 @@
   <div id="vitrin">
     <div id="kayan" tabindex="0" role="group" data-t-aria="Harita seç: yana kaydır"></div>
     <div id="menuUst">
-      <h1 class="marka"><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="6.5" cy="6.5" r="4.6"/><circle cx="21.5" cy="6.5" r="4.6"/><circle cx="6.5" cy="21.5" r="4.6"/><circle cx="21.5" cy="21.5" r="4.6"/></g><path d="M7 7l14 14M21 7L7 21" stroke="currentColor" stroke-width="2.4"/><rect x="10" y="9" width="8" height="10" rx="3" fill="#ff6a1f"/></svg>Telefon Drone</h1>
+      <h1 class="marka"><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="6.5" cy="6.5" r="4.6"/><circle cx="21.5" cy="6.5" r="4.6"/><circle cx="6.5" cy="21.5" r="4.6"/><circle cx="21.5" cy="21.5" r="4.6"/></g><path d="M7 7l14 14M21 7L7 21" stroke="currentColor" stroke-width="2.4"/><rect x="10" y="9" width="8" height="10" rx="3" fill="#ff6a1f"/></svg>AirWrist</h1>
       <div id="menuYildiz"></div>
     </div>
     <div id="noktalar" class="serit" role="group" data-t-aria="Haritalar"></div>
@@ -1433,7 +1433,7 @@ $('odaBasla').onclick = () => { const o = yarisOda?.odam; if (!o) return; if (o.
 $('odaDavet').onclick = async () => {
   const url = new URL('?yaris=' + yarisOda.kod, location.href.split(/[?#]/)[0]).href;
   if (navigator.share) {
-    try { await navigator.share({title: 'Telefon Drone', text: `${t('Drone yarışına gel! Kod:')} ${yarisOda.kod}`, url}); return; }
+    try { await navigator.share({title: 'AirWrist', text: `${t('Drone yarışına gel! Kod:')} ${yarisOda.kod}`, url}); return; }
     catch (e) { if (e.name === 'AbortError') return; }              // vazgeçti
   }
   try { await navigator.clipboard.writeText(url); yaz($('odaDavet'), t('Kopyalandı')); setTimeout(() => yaz($('odaDavet'), t('Davet et')), 2000); }

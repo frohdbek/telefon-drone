@@ -1,4 +1,4 @@
-# Telefon Drone
+# AirWrist
 
 Telefonun ya da eldivenin hareketiyle kontrol edilen drone projesi. İki parçası var:
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ad">Telefon Drone</string>
+    <string name="ad">AirWrist</string>
     <color name="arka">#16202C</color>
     <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://drone.trendsai.com.tr\"}}]</string>
     <style name="Tema" parent="android:Theme.Material.NoActionBar">

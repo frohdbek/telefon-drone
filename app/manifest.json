@@ -1,7 +1,7 @@
 {
   "id": "/app/",
-  "name": "Telefon Drone",
-  "short_name": "Telefon Drone",
+  "name": "AirWrist",
+  "short_name": "AirWrist",
   "description": "Telefonu eğerek sanal drone uçur: 3D haritalar, kapılar, çok oyunculu yarış.",
   "lang": "tr",
   "start_url": "./",
