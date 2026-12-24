@@ -88,6 +88,25 @@
  #grafik{width:100%;height:110px;background:var(--murekkep);border-radius:10px;display:block;margin-top:8px}
  #grafikIpucu{font-size:13px;line-height:1.4;color:var(--ikincil);margin-top:6px}
 
+ /* telefondan telefona yarış: panel, menüdeki oda şeridi */
+ #odaKur,#odaBasla{width:100%;height:56px;margin-top:10px;background:var(--vurgu);font:700 22px/1 var(--dar)}
+ #odaKod{font:700 46px/1 var(--dar);letter-spacing:.14em;user-select:text;-webkit-user-select:text}
+ #odaUst{display:flex;justify-content:space-between;align-items:center;gap:12px}
+ #odaDavet{height:56px;padding:0 20px;background:var(--vurgu);font:700 20px/1 var(--dar)}
+ #odaForm{display:flex;gap:8px;margin-top:10px}
+ #odaGir{flex:1;min-width:0;height:60px;font:700 30px/1 var(--dar);padding:0 14px;border-radius:10px;border:2px solid var(--murekkep);background:var(--kagit);text-transform:uppercase;letter-spacing:.2em}
+ #odaForm button{font:700 20px/1 var(--dar);padding:0 22px}
+ #odaKisiler{list-style:none;margin:14px 0 0;padding:0}
+ #odaKisiler li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:46px;border-top:1px solid var(--cizgi);font-size:17px}
+ #odaKisiler i,#yarisSira i{font:700 19px/1 var(--dar);font-style:normal;background:var(--renk);color:var(--murekkep);border-radius:5px;display:grid;place-items:center;height:28px}
+ #odaBasla:disabled{background:var(--gri);color:var(--ikincil)}
+ #odaCik{width:100%;height:50px;margin-top:8px}
+ #odaDurum{min-height:1.5em;font-weight:600;color:var(--murekkep)!important}#odaDurum.hata{color:var(--dur)!important}
+ #odaSerit{width:100%;min-height:46px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 14px;font-size:15px}
+ #odaSerit[hidden]{display:none}#odaSerit b{font:700 20px/1 var(--dar);letter-spacing:.08em}
+ #giris.kilitli #kayan{overflow:hidden}#giris.kilitli #noktalar{display:none}
+ #modSecenek button:disabled{opacity:.45}
+
  /* --- Oyun ekranı --- */
  #oyun{position:fixed;inset:0;display:none;isolation:isolate;color:#fff;--ustBosluk:max(12px,env(safe-area-inset-top))}
  #sahne{position:absolute;inset:0;z-index:-1}
@@ -95,6 +114,16 @@
  #ustSol{display:flex;gap:8px;justify-self:start}
  #ustSol button{background:var(--kunye)}
  #oyun.ucuyor #ustSol,#oyun.ucuyor #ustSag{visibility:hidden}
+ /* yarışta: sağ üstte yerim, sol üstte sıralama */
+ #oyun.yarista.ucuyor #ustSag{visibility:visible}
+ #oyun.yarista #eniyi{font:700 30px/1 var(--dar)}
+ #oyun.yarista .osdRec,#oyun.yarista .osdSinyal{display:none}
+ #yarisSira{position:absolute;top:var(--ustBosluk);left:12px;width:104px;margin:0;padding:0;list-style:none;background:var(--kunye);border-radius:10px;overflow:hidden;pointer-events:none}
+ #oyun:not(.yarista) #yarisSira,#oyun:not(.ucuyor) #yarisSira,#oyun.bitti #yarisSira{display:none}
+ #yarisSira li{display:grid;grid-template-columns:14px 26px 1fr;gap:6px;align-items:center;height:34px;padding:0 8px;font:700 16px/1 var(--dar)}
+ #yarisSira i{height:24px;font-size:17px}#yarisSira span{text-align:right}
+ #yarisSira li.ben{background:#ffffff33}
+ #odaSatir{font-size:15px;font-weight:600;margin-top:6px}#odaSatir:empty{display:none}
  #sayac{background:var(--kunye);border-radius:10px;padding:8px 12px 10px;width:100%;max-width:168px;text-align:center}
  #sure{font-size:38px;white-space:nowrap}
  #kapi{font-size:14px;margin:2px 0 6px}
@@ -233,10 +262,12 @@
       <div class="secenekler" id="modSecenek" role="group" data-t-aria="Uçuş modu"><button data-mod="kolay" data-t>Kolay</button><button data-mod="gercekci" data-t>Gerçekçi</button></div>
     </div>
     <div id="eslesBilgi" hidden><p data-t>Bilgisayar ekranına bağlanılacak:</p><h2 id="eslesKod"></h2></div>
+    <button id="odaSerit" hidden><span id="odaSeritYazi"></span><b id="odaSeritKod"></b></button>
     <div id="girisDurum" role="status" aria-live="polite"></div>
     <button id="basla" disabled>Yükleniyor...</button>
     <nav id="menuNav">
       <button data-panel="droneAyar" id="navDrone"><svg class="i" viewBox="0 0 24 24"><circle cx="5.5" cy="6" r="3"/><circle cx="18.5" cy="6" r="3"/><circle cx="5.5" cy="18" r="3"/><circle cx="18.5" cy="18" r="3"/><path d="m7.7 8 2.3 2m4 4 2.3 2m0-8L14 10m-4 4-2.3 2"/><rect x="9.5" y="9" width="5" height="6" rx="1.5"/></svg><span data-t>Drone</span></button>
+      <button data-panel="yarisPanel" id="navYaris"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4m0 0h14l-3 4.5L19 13H5"/></svg><span data-t>Yarış</span></button>
       <button data-panel="ikinci" id="navEkran"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><span data-t>Büyük ekran</span></button>
       <button id="navAyril" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg><span data-t>Tek başına oyna</span></button>
       <button data-panel="yardim"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 1 1 4 2.5c-.9.5-1.3 1-1.3 2M12 17v.1"/></svg><span data-t>Nasıl uçulur</span></button>
@@ -267,13 +298,15 @@
       <div id="kapiCubuk" class="cubuk" aria-hidden="true"></div>
       <div id="kalanSatir" hidden><span data-t>kalan</span> <span id="kalan" class="sayi"></span></div>
     </div>
-    <div id="ustSag"><span data-t>en iyi</span><br><span id="eniyi" class="sayi">-</span></div>
+    <div id="ustSag"><span id="ustSagAd">en iyi</span><br><span id="eniyi" class="sayi">-</span></div>
   </div>
   <div id="durumSatir">
     <span id="armYazi">KAPALI</span> <span id="neden" role="status" aria-live="polite"></span>
     <div id="ipucu"></div>
+    <div id="odaSatir"></div>
     <button id="harm"></button>
   </div>
+  <ol id="yarisSira"></ol>
   <div id="mesaj" aria-live="polite"></div>
   <div id="anlatim" class="anlatim" aria-live="polite"></div>
   <div id="sonuc" role="status" hidden>
@@ -324,6 +357,22 @@
     <button id="kodBagla" data-t>Bağlan</button>
   </div>
   <p id="kodDurum" role="status" aria-live="polite"></p>
+</div></div>
+
+<div class="panel" id="yarisPanel" role="dialog" aria-modal="true" aria-labelledby="yarisBaslik"><div class="panelKutu">
+  <div class="panelBas"><h2 id="yarisBaslik" data-t>Arkadaşınla yarış</h2><button class="yuvarlak kapat" data-t-aria="Kapat"><svg class="i" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div id="odaYok">
+    <p data-t>Herkes kendi telefonuyla, kendi evinden yarışır. Bilgisayar gerekmez. 2-4 kişi.</p>
+    <button id="odaKur" data-t>Oda kur</button>
+    <p data-t>Arkadaşın oda kurduysa kodunu yaz:</p>
+    <form id="odaForm"><input id="odaGir" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" data-t-ph="KOD" data-t-aria="Yarış kodu"><button data-t>Katıl</button></form>
+  </div>
+  <div id="odaVar" hidden>
+    <div id="odaUst"><div><p data-t>Yarış kodu</p><div id="odaKod"></div></div><button id="odaDavet" data-t>Davet et</button></div>
+    <ul id="odaKisiler"></ul>
+  </div>
+  <p id="odaDurum" role="status" aria-live="polite"></p>
+  <div id="odaIs" hidden><button id="odaBasla"></button><button id="odaCik" data-t>Odadan çık</button></div>
 </div></div>
 
 <div class="panel" id="yardim" role="dialog" aria-modal="true" aria-labelledby="yardimBaslik"><div class="panelKutu">
@@ -413,6 +462,7 @@
 <script src="kumanda.js"></script>
 <script src="kutuphane/peerjs.min.js"></script>
 <script src="esles.js"></script>
+<script src="uzak.js"></script>
 <script type="module">
 import {pistKur} from './pist.js';
 const $ = id => document.getElementById(id);
@@ -431,7 +481,11 @@ if (!['dusuk', 'orta', 'yuksek'].includes(ayar.kalite)) ayar.kalite = ayar.dusuk
 delete ayar.dusuk;
 if (!HARITALAR[ayar.harita]) ayar.harita = 'yaris';
 if (!PROFILLER[ayar.profil]) ayar.profil = 'tracker';
-function ayarSakla(){ try { localStorage.setItem('ayarlar', JSON.stringify(ayar)); } catch {} }
+// Telefondan telefona yarış (kurallar uzak.js'te, arayüzü aşağıda). null = odada değiliz.
+// evHarita: odaya katılınca haritayı hakem seçer; benim seçtiğim burada durur ve ayarlarda o saklanır.
+let yarisOda = null, evHarita = null;
+const rakipler = new Rakipler();
+function ayarSakla(){ try { localStorage.setItem('ayarlar', JSON.stringify({...ayar, harita: evHarita ?? ayar.harita})); } catch {} }
 
 // Kumanda kuralları (ARM, failsafe) server.py ile aynı, ama burada telefonda çalışır.
 const kumanda = new Kumanda(yazi => console.log('[kumanda]', yazi));
@@ -472,7 +526,7 @@ if (ekranKodu) {
   $('grafikAyar').hidden = $('sesAyar').hidden = $('telemetri').hidden = true;
   $('oyun').classList.add('uzakMod');
   // Drone, kamera, rüzgâr ve hayalet bilgisayar ekranında (pist orada çizilir).
-  $('navEkran').hidden = $('navDrone').hidden = $('oyunAyarlari').hidden = true;
+  $('navEkran').hidden = $('navYaris').hidden = $('navDrone').hidden = $('oyunAyarlari').hidden = true;
   $('kameraDugme').hidden = true;
   // Bilgisayara bağlı değilken motor açılmasın: drone'u gören ekran orada.
   kumanda.armEngeli = () => menude ? 'menü açık' : !bagli ? 'bilgisayara bağlı değil' : dolu ? 'ekran dolu' : null;
@@ -528,13 +582,14 @@ function haritaYaz(){
 $('kayan').onscroll = () => {
   const en = $('kayan').clientWidth;
   if (!en || ekranKodu) return;
+  if (haritaKilidi()) return kapagaGit();
   const id = haritalar[Math.round($('kayan').scrollLeft / en)];
   if (id && id !== ayar.harita) haritaSec(id);
 };
 addEventListener('resize', () => { if (menude) kapagaGit(); });
 // Pist burada kurulmaz (birkaç saniye sürer), UÇ'a basınca kurulur.
 function haritaSec(id){
-  if (armli) return;                     // uçarken harita değişmez
+  if (armli || haritaKilidi()) return;   // uçarken ve başkasının odasında harita değişmez
   ayar.harita = id;
   ayarSakla();
   haritaYaz();
@@ -551,6 +606,7 @@ function dilYenile(){
   droneSecimiYaz();
   kameraDugmeYaz();
   modYaz();
+  if (yarisOda) yarisOda.ozet = null;    // oda yazıları yeni dilde yeniden yazılsın
 }
 for (const b of $('dilSecenek').children) b.onclick = () => { dilSec(b.dataset.dil); dilYenile(); };
 
@@ -708,19 +764,22 @@ function ogrenAdim(e, zaman){
 
 // --- Oyun ayarları ---
 function oyunAyariUygula(){
-  if (pist) pist.ayarla({geriSayim: ayar.geriSayim, hayalet: ayar.hayalet, ruzgar: ayar.ruzgar, gercek: ayar.gercek, kamera: ayar.kamera, iz: ayar.iz});
+  // Yarışta koşullar herkeste aynı: hafif rüzgâr, hayalet yok, uçuş modu odanınki.
+  if (pist) pist.ayarla({geriSayim: ayar.geriSayim, hayalet: ayar.hayalet && !yarisOda, ruzgar: yarisOda ? 1 : ayar.ruzgar, gercek: gercekci(), kamera: ayar.kamera, iz: ayar.iz});
   kameraDugmeYaz();
 }
 // Kolay: gaz tırmanma hızı, kamera arkada. Gerçekçi: gaz itki (ucus.js 'gercek'), FPV kamera, gaz çubuğu.
 // İki cihaz modunda yok: fizik ve kamera bilgisayarda.
-const gercekci = () => ayar.gercek && !ekranKodu;
+// Başkasının odasında modu odayı kuran belirler.
+const gercekci = () => !ekranKodu && (yarisOda && !yarisOda.odam && yarisOda.yarisci.oda ? yarisOda.yarisci.oda.gercek : ayar.gercek);
 function modYaz(){
-  secenekIsaretle($('modSecenek'), 'mod', ayar.gercek ? 'gercekci' : 'kolay');
+  secenekIsaretle($('modSecenek'), 'mod', gercekci() ? 'gercekci' : 'kolay');
+  for (const b of $('modSecenek').children) b.disabled = haritaKilidi();
   $('oyun').classList.toggle('gercekci', gercekci());
   $('gaz').step = gercekci() ? 1 : 5;
 }
 for (const b of $('modSecenek').children) b.onclick = () => {
-  if (armli) return;
+  if (armli || haritaKilidi()) return;
   ayar.gercek = b.dataset.mod === 'gercekci';
   ayar.kamera = ayar.gercek ? 'fpv' : 'takip';      // istenirse uçarken kamera düğmesiyle değişir
   ayarSakla(); oyunAyariUygula(); modYaz();
@@ -802,7 +861,15 @@ function droneSecimiYaz(){
   $('onizlemeGovde').setAttribute('fill', '#' + renkBul(ayar.renk).renk.toString(16).padStart(6, '0'));
   $('onizlemeGrup').style.transform = `scale(${PROFILLER[ayar.profil].olcek * 0.88})`;
 }
-function droneUygula(){ if (pist && !armli) pist.droneDegis({profil: ayar.profil, renk: renkBul(ayar.renk).renk}); }
+function droneUygula(){
+  if (!pist || armli) return;
+  const o = pist.oyuncular[0];
+  o.uzak = !!yarisOda;                                // yarış süresi rekor listesine yazılmaz
+  o.bekle = o.devam = false;
+  o.yer = yarisOda ? yarisOda.no - 1 : null;          // kalkışta yan yana dizilelim
+  // Yarış adil olsun: herkes aynı drone'la, odadaki kendi renginde uçar.
+  pist.droneDegis(yarisOda ? {profil: 'tracker', renk: OYUNCU_RENK[yarisOda.no - 1].hex} : {profil: ayar.profil, renk: renkBul(ayar.renk).renk});
+}
 
 // Kalibrasyon: 1 sn ölçüp ortalamasını "düz" kabul eder. Kıpırdarsa kabul etmez.
 function kalibreYaz(){
@@ -986,6 +1053,7 @@ function kare(zaman){
   const k = kumanda.komut(saniye());
   if (k.arm !== armli) armDegisti(k.arm);
   k.nitro = nitroBasili && k.arm;
+  if (yarisOda) yarisKare(k, (zaman - onceki) / 1000, saniye());
   if (pist && !menude) pist.kare(k, (zaman - onceki) / 1000);
   onceki = zaman;
   ekranYaz(k);
@@ -1020,9 +1088,10 @@ function armDegisti(acik){
     gazHareketi.sifirla();
     sallama.sifirla();
     yukseklik.ayarla(0);                 // telefonun şu anki yüksekliği = gaz 0
-    if (pist) pist.bastan();             // her ARM yeni bir tur (iki cihazda bilgisayar başlatır)
+    if (pist && !yarisOda) pist.bastan();     // her ARM yeni bir tur (iki cihazda bilgisayar başlatır)
     titret([100, 60, 100]);              // ekrana bakmadan da ARM olduğu anlaşılsın
-    if (hedefli()) mesaj(t('Turuncu işaretli tanka uç ve dal.\nTepeden vuruş süre kazandırır'), 4);
+    if (yarisOda) ;                      // ne yapılacağını yarisKare yazar
+    else if (hedefli()) mesaj(t('Turuncu işaretli tanka uç ve dal.\nTepeden vuruş süre kazandırır'), 4);
     else mesaj(t(gercekci() ? 'Sağdaki çubukla gazı %50 üstüne çıkar,\nturuncu kapıdan geç'
       : 'Eli hızlıca yukarı çekerek gazı %50 üstüne çıkar,\nturuncu kapıdan geç'), 4);
   } else {
@@ -1052,7 +1121,7 @@ function ekranYaz(k){
     $('kalan').textContent = `${y.kalan.toFixed(1)} ${sn}`;
     $('kalan').classList.toggle('az', y.kalan < 5 && y.gecilen > 0);
   }
-  $('eniyi').textContent = y.enIyi === null ? '-' : HARITALAR[y.harita]?.skor === 'kapi' ? `${y.enIyi} ${t('kapı')}` : `${y.enIyi.toFixed(1)} ${sn}`;
+  if (!yarisOda) $('eniyi').textContent = y.enIyi === null ? '-' : HARITALAR[y.harita]?.skor === 'kapi' ? `${y.enIyi} ${t('kapı')}` : `${y.enIyi.toFixed(1)} ${sn}`;
   if (pist) {
     $('yukYazi').textContent = `${pist.ucus.y.toFixed(1)} m`;
     $('hizYazi').textContent = `${pist.ucus.hiz.toFixed(1)} ${t('m/sn')}`;
@@ -1112,6 +1181,7 @@ function pistOlayi(tur, b){
     return mesaj(t('Çarptın!') + (pist.yaris.isliyor && !pist.yaris.bitti ? ` +${OYUN.CARPMA_CEZA} ${t('sn')}` : ''), 0.8);
   }
   if (!hedefli()) titret([60, 40, 60, 40, 200]);
+  if (yarisOda) return yarisBitti(b.oyuncu.yaris);        // yıldız ve rekor yok, sonucu oda yazar
   const kapiSkoru = HARITALAR[pist.harita].skor === 'kapi', toplam = pist.yaris.kapilar.length;
   const yildizlar = tur === 'bitti' || kapiSkoru ? yildizHesapla(b, kapiSkoru, toplam) : 0;
   const acilan = yildizlar ? yildizEkle(yildizlar) : [];
@@ -1197,6 +1267,188 @@ for (const [id, yon] of [['sol', -1], ['sag', 1]]) {
   b.oncontextmenu = e => e.preventDefault();
 }
 
+// --- Telefondan telefona yarış ---
+// Bilgisayar yok: her telefon kendi drone'unu uçurur ve çizer, odayı kuran telefon hakemdir.
+// Ağdan yalnızca konum, kapı sayısı ve sonuç gider; ARM ve failsafe hep telefonun kendisinde.
+const haritaKilidi = () => !!yarisOda && (!yarisOda.odam || yarisOda.odam.asama === 'yaris');
+const oyuncuAd = no => `${t('Oyuncu')} ${no} · ${t(OYUNCU_RENK[no - 1].ad)}`;
+const yaz = (e, yazi) => { if (e.textContent !== yazi) e.textContent = yazi; };
+let imzaOnce = '', imza = 0;
+function yarisImza(){                     // büyük haritada özet çıkarmak pahalı: yalnızca harita ya da mod değişince
+  const ad = ayar.harita + gercekci();
+  if (ad !== imzaOnce) { imzaOnce = ad; imza = haritaImza(HARITALAR[ayar.harita], gercekci()); }
+  return imza;
+}
+// Oda bu sekmede hatırlanır: davet için WhatsApp'a geçince telefon sayfayı kapatırsa aynı koda dönülür.
+function odaHatirla(){ try { yarisOda ? sessionStorage.setItem('yarisOda', JSON.stringify([yarisOda.kod, !!yarisOda.odam])) : sessionStorage.removeItem('yarisOda'); } catch {} }
+function odaGir(kod, kuran){
+  if (yarisOda || armli) return;
+  yarisOda = odaBaglan({kod, kuran, harita: ayar.harita, imza: yarisImza(), kapiSkoru: HARITALAR[ayar.harita].skor === 'kapi', gercek: gercekci(), kodDegisti: odaHatirla});
+  if (!kuran) evHarita = ayar.harita;
+  yarisOda.uyari = '';
+  odaHatirla();
+  odaDegisti();
+}
+function odadanCik(){
+  if (!yarisOda || armli) return;
+  yarisOda.kapat(); yarisOda = null;
+  odaHatirla();
+  if (pist) rakipler.sil(pist);
+  if (evHarita) { ayar.harita = evHarita; evHarita = null; }
+  sonucKapat();
+  odaDegisti();
+  haritaYaz(); if (menude) kapagaGit();
+}
+function odaDegisti(){
+  $('oyun').classList.toggle('yarista', !!yarisOda);
+  $('giris').classList.toggle('kilitli', haritaKilidi());
+  $('odaYok').hidden = !!yarisOda;
+  $('odaVar').hidden = $('odaIs').hidden = $('odaSerit').hidden = !yarisOda;
+  $('odaKisiler').replaceChildren(); $('odaDurum').textContent = $('odaSatir').textContent = ''; $('odaDurum').classList.remove('hata');
+  yaz($('ustSagAd'), t(yarisOda ? 'yerin' : 'en iyi')); yaz($('eniyi'), '-');
+  oyunAyariUygula(); modYaz(); droneUygula();
+}
+// Hakem haritayı ya da modu değiştirdi: aynısına geç.
+function odaHaritasi(oda){
+  if (armli) return;
+  if (!HARITALAR[oda.harita]) { yarisOda.eskiSurum = true; return; }
+  ayar.harita = oda.harita;
+  haritaYaz();
+  if (menude) return kapagaGit();
+  if (!pist) return;
+  mesaj(t('Harita hazırlanıyor...'), 60);          // kurulum ekranı kısa süre dondurur: önce yazı görünsün
+  requestAnimationFrame(() => setTimeout(() => {
+    if (!armli && yarisOda) { pist.haritaSec(ayar.harita); droneUygula(); sonucKapat(); }
+    mesajSonu = 0;
+  }, 30));
+}
+const pistHazir = () => !!pist && !menude && pist.harita === ayar.harita;
+const BOS_DRONE = {ucus: {x: 0, y: 0, z: 0, yon: 0, pitch: 0, roll: 0}, yaris: {gecilen: 0}};
+function yarisAg(){
+  if (!yarisOda) return;
+  const u = yarisOda, simdi = saniye(), d = pistHazir() ? pist : BOS_DRONE;
+  u.imza = yarisImza();
+  if (u.odam && u.odam.asama !== 'yaris') u.odam.haritaSec(ayar.harita, u.imza, HARITALAR[ayar.harita].skor === 'kapi', gercekci());
+  const oda = u.tik({ucus: d.ucus, yaris: d.yaris, k: kumanda.komut(simdi), telefon: pistHazir(), harita: ayar.harita}, simdi);
+  if (oda) {
+    if (oda.ben !== u.no && !armli) { u.no = oda.ben; droneUygula(); }
+    if (!u.odam && oda.harita !== ayar.harita && !u.eskiSurum) odaHaritasi(oda);
+    if (oda.gercek !== u.gercek) { u.gercek = oda.gercek; if (!u.odam) { oyunAyariUygula(); modYaz(); } }
+    if (pist) rakipler.guncelle(pist, oda, simdi, !u.yarisci.yarista);
+  }
+  odaYaz(oda, simdi);
+}
+setInterval(yarisAg, UZAK.PAKET * 1000);
+
+// Oda paneli, menüdeki şerit ve uçuştaki sıralama. Yalnızca bir şey değişince yeniden kurulur.
+function odaYaz(oda, simdi){
+  const u = yarisOda, suren = oda?.asama === 'yaris', bagli = oda ? oda.yarisci.filter(y => y.bagli) : [], hazir = bagli.filter(y => y.hazir).length;
+  const farkli = bagli.some(y => !y.uygun);
+  if (!farkli) u.farkliAn = null; else u.farkliAn ??= simdi;          // harita kurulurken kısa süre farklı olur
+  const {hata} = u;
+  let not = '', kotu = false;
+  if (u.eskiSurum) { not = t('Odanın haritası sende yok: sayfayı yenile.'); kotu = true; }
+  else if (hata) { not = t(ODA_HATA[hata] || ODA_HATA.koptu) + (hata === 'kurulamadi' ? ' ' + t('Mobil internet yerine Wi-Fi dene.') : ''); kotu = hata !== 'ariyor'; }
+  else if (u.farkliAn !== null && simdi - u.farkliAn > 6) { not = t('Birinizde harita farklı: herkes sayfayı yenilesin.'); kotu = true; }
+  else if (suren) not = t('Yarış sürüyor');
+  else if (bagli.length < 2) not = t('Rakip bekleniyor: yarış kodunu arkadaşına gönder.');
+  else not = `${t('Hazır')}: ${hazir} / ${bagli.length}. ${t(menude ? 'UÇ\'a bas, sonra ARM yap.' : 'Herkes ARM yapınca yarış başlar.')}`;
+  yaz($('odaDurum'), not); $('odaDurum').classList.toggle('hata', kotu);
+  yaz($('odaSatir'), not);
+  yaz($('odaKod'), u.kod); yaz($('odaSeritKod'), u.kod);
+  yaz($('odaSeritYazi'), kotu ? t('Yarış odası: sorun var') : `${t('Yarış odası')} · ${Math.max(1, bagli.length)} ${t('kişi')}`);
+  $('odaBasla').hidden = !u.odam; $('odaBasla').disabled = !suren && hazir < 2;
+  yaz($('odaBasla'), t(suren ? 'Yarışı bitir' : 'Beklemeden başlat'));
+  if (!oda) return;
+  const benYer = oda.sira.findIndex(s => s.no === oda.ben);
+  yaz($('eniyi'), oda.asama === 'bekle' || benYer < 0 ? '-' : `${benYer + 1}/${oda.sira.length}`);
+  const ozet = JSON.stringify([oda.asama, oda.no, oda.sira, oda.yarisci.map(y => [y.no, y.bagli, y.hazir, y.telefon])]);
+  if (ozet === u.ozet) return;
+  u.ozet = ozet;
+  $('giris').classList.toggle('kilitli', haritaKilidi()); modYaz();
+  const satir = (no, hucre) => {
+    const li = document.createElement('li');
+    li.style.setProperty('--renk', OYUNCU_RENK[no - 1].hex);
+    li.classList.toggle('ben', no === oda.ben);
+    for (const [tur, yazi] of hucre) { const e = document.createElement(tur); e.textContent = yazi; li.append(e); }
+    return li;
+  };
+  $('odaKisiler').replaceChildren(...oda.yarisci.map(y => satir(y.no, [['i', y.no], ['span', t(OYUNCU_RENK[y.no - 1].ad) + (y.no === oda.ben ? ` (${t('sen')})` : '')],
+    ['span', t(!y.bagli ? 'bağlantı yok' : y.hazir ? 'hazır' : y.telefon ? 'pistte' : 'menüde')]])));
+  $('yarisSira').replaceChildren(...(oda.asama === 'bekle' ? [] : oda.sira.map((s, i) => satir(s.no, [['b', i + 1], ['i', s.no], ['span', s.bitti ? '✓' : s.gecilen]]))));
+}
+
+function yarisKare(k, gecen, simdi){
+  const u = yarisOda, c = u.yarisci.adim(k.arm, simdi), oda = u.yarisci.oda;
+  if (!pist || menude) return;
+  const o = pist.oyuncular[0];
+  if (c.bastan) pist.bastan();
+  o.bekle = c.bekle; o.devam = c.devam;
+  u.yarisci.saatYaz(o.yaris, c, gecen);
+  rakipler.ciz(pist, simdi, gecen);
+  if (!oda) { if (k.arm) mesaj(t('Hazırsın') + '\n' + t(ODA_HATA[u.hata] || ODA_HATA.ariyor), 0.3); return; }
+  if (k.arm && c.bekle) {
+    const bagli = oda.yarisci.filter(y => y.bagli), hazir = bagli.filter(y => y.hazir).length;
+    if (!u.yarisci.yarista) mesaj(oda.asama === 'yaris' ? t('Yarış sürüyor, sıradaki yarışı bekle')
+      : t('Hazırsın') + '\n' + (bagli.length < 2 ? t('Rakip bekleniyor') : `${t('Hazır')}: ${hazir} / ${bagli.length}`), 0.3);
+  }
+  if (oda.asama === 'bitti' && oda.sira.length && u.gorulen !== oda.no) { u.gorulen = oda.no; yarisSonucu(oda); }
+}
+// Ben bitirdim (ya da sürem doldu), ötekiler hâlâ uçuyor olabilir.
+function yarisBitti(y){
+  yarisOda.yarisci.bitti(y);
+  const b = yarisOda.yarisci.bitis;
+  if (b) mesaj(`${b.bitti ? `${t('BİTTİ')}: ${b.sonuc.toFixed(1)} ${t('sn')}` : t('SÜRE BİTTİ')}\n${t('Ötekiler bekleniyor')}`, 6);
+}
+function yarisSonucu(oda){
+  const birim = t(hedefli() ? 'hedef' : 'kapı'), deger = s => s.bitti && !oda.kapiSkoru ? `${s.sonuc.toFixed(1)} ${t('sn')}` : `${s.gecilen} ${birim}`;
+  const ben = oda.sira.find(s => s.no === oda.ben), kazandim = oda.sira[0].no === oda.ben;
+  $('sonucAd').textContent = `${HARITALAR[pist.harita].ad[dilNe()]} · ${t('Yarış sonucu')}`;
+  $('sonucYildiz').textContent = ''; $('sonucYildiz').removeAttribute('aria-label');
+  $('sonucDeger').textContent = ben ? deger(ben) : '–';
+  $('sonucEk').textContent = '';
+  $('sonucSira').textContent = kazandim ? t('KAZANDIN!') : `${t('KAZANAN')}: ${oyuncuAd(oda.sira[0].no)}`;
+  $('sonucListe').replaceChildren(...oda.sira.map((s, i) => {
+    const l = document.createElement('li'), a = document.createElement('span'), d = document.createElement('span');
+    a.textContent = `${i + 1}. ${oyuncuAd(s.no)}`; d.textContent = deger(s); d.className = 'sayi';
+    if (s.no === oda.ben) l.className = 'ben';
+    l.append(a, d);
+    return l;
+  }));
+  $('sonucNot').textContent = t('Yeni yarış için durdur, sonra ARM yap');
+  $('sonuc').hidden = false; $('oyun').classList.add('bitti');
+  if (kazandim) titret([60, 40, 60, 40, 200]);
+}
+$('odaSerit').onclick = () => panelAc('yarisPanel');
+$('odaKur').onclick = () => odaGir(yeniKod(), true);
+$('odaForm').onsubmit = e => {
+  e.preventDefault();
+  const kod = kodTemizle($('odaGir').value);
+  if (!kod) { yaz($('odaDurum'), t('Kod 5 karakter olmalı.')); $('odaDurum').classList.add('hata'); return; }
+  $('odaGir').blur();
+  odaGir(kod, false);
+};
+$('odaCik').onclick = odadanCik;
+$('odaBasla').onclick = () => { const o = yarisOda?.odam; if (!o) return; if (o.asama === 'yaris') o.bitir(); else o.baslat(saniye()); };
+$('odaDavet').onclick = async () => {
+  const url = new URL('?yaris=' + yarisOda.kod, location.href.split(/[?#]/)[0]).href;
+  if (navigator.share) {
+    try { await navigator.share({title: 'Telefon Drone', text: `${t('Drone yarışına gel! Kod:')} ${yarisOda.kod}`, url}); return; }
+    catch (e) { if (e.name === 'AbortError') return; }              // vazgeçti
+  }
+  try { await navigator.clipboard.writeText(url); yaz($('odaDavet'), t('Kopyalandı')); setTimeout(() => yaz($('odaDavet'), t('Davet et')), 2000); }
+  catch { prompt(t('Bağlantıyı kopyala'), url); }
+};
+// Davet bağlantısıyla (?yaris=KOD) gelindi ya da sayfa odadayken yenilendi.
+if (!ekranKodu) {
+  const davet = kodTemizle(adresParam.get('yaris'));
+  let eski = null;
+  try { eski = JSON.parse(sessionStorage.getItem('yarisOda')); } catch {}
+  if (davet) history.replaceState(null, '', location.pathname);     // odadan çıkıp yenileyen geri girmesin
+  if (davet && !(eski && eski[0] === davet)) odaGir(davet, false);
+  else if (eski && kodTemizle(eski[0])) odaGir(eski[0], !!eski[1]);
+}
+
 // --- Ekran ve sayfa ---
 // İnternetsiz açılış (sw.js). Kaydolmazsa (ör. server.py'nin kendi sertifikası) oyun yine çalışır.
 navigator.serviceWorker?.register('sw.js').catch(() => {});
@@ -1247,7 +1499,7 @@ $('basla').onclick = async () => {
     await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
     if (pist) pist.haritaSec(ayar.harita);
   }
-  if (oyunda) { oyunaGec(); return; }    // menüden dönüş: sensörler ve pist zaten çalışıyor
+  if (oyunda) { if (pist) { oyunAyariUygula(); droneUygula(); } oyunaGec(); return; }    // menüden dönüş: sensörler ve pist zaten çalışıyor
   oyunda = true;
   if (ekranKodu) {
     // Pist bilgisayarda: telefonda çizmeyiz (pil ve ısı).
@@ -1311,6 +1563,8 @@ kapagaGit();
 
 // Testler ve hata ayıklama için: sayfanın dışından durum okunabilsin.
 window.pistNesnesi = () => pist;
+window.yarisDurumu = () => yarisOda && {kod: yarisOda.kod, no: yarisOda.no, hal: yarisOda.hal, hakem: !!yarisOda.odam, oda: yarisOda.yarisci.oda, bekle: !!pist?.oyuncular[0].bekle, sure: pist?.yaris.sure ?? 0,
+  rakipler: [...rakipler.m].map(([no, r]) => ({no, gorunur: r.cizim.drone.visible, x: r.cizim.drone.position.x, y: r.cizim.drone.position.y, z: r.cizim.drone.position.z}))};
 window.durum = () => ({kumanda: kumanda.komut(saniye()), gaz, egim, bagli, dolu, uzakYaris, ayar, oyuncuKimlik, yildiz,
                        nitro: pist && {seviye: pist.ucus.nitro, aktif: pist.ucus.nitroAktif}, geriSayim: pist?.geriSayim, liste: pist?.liste,
                        hayalet: pist?.hayalet, profil: pist?.ucus.profilAd,

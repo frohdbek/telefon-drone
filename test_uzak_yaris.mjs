@@ -1,6 +1,6 @@
 // Uzaktan yarış uçtan uca: iki "bilgisayar" (ekran.html) ve her birinin kendi telefonu, gerçek PeerJS sunucusu üzerinden.
 // Aynı bilgisayarda çalışır: iki ayrı internet arasındaki bağlantıyı SINAMAZ. İnternet ve Edge gerekir.
-// Kullanım: node test_uzak_yaris.mjs [tr|en]
+// Kullanım: node test_uzak_yaris.mjs [tr|en]   (GPU=1 ile ekran kartını kullanır: daha hızlı ve kararlı)
 import {spawn} from 'node:child_process';
 import {mkdtempSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -10,7 +10,8 @@ const sunucu = await sunucuAc(), KOK = `http://127.0.0.1:${sunucu.port}/`;
 const DIL = process.argv[2] || 'tr', TR = DIL === 'tr';
 const edge = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', ['--headless=new',
   '--remote-debugging-port=9337', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'edge-test-'))}`,
-  '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=1000,700',
+  // GPU=1: gerçek ekran kartıyla çizer. Yazılımsal çizimde pencereler yavaşlayıp adımları kaçırabiliyor.
+  ...(process.env.GPU ? ['--use-angle=d3d11', '--force_high_performance_gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--window-size=1000,700',
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
   'about:blank']);
 process.on("uncaughtException", e => { console.log(e); edge.kill(); process.exit(1); });

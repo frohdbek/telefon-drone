@@ -1,7 +1,7 @@
 // Service worker: oyunun dosyalarını telefonda saklar, tek cihaz modu internetsiz de açılır.
 // Kural: internet varsa HER ZAMAN sunucudaki güncel dosya, yoksa saklanan kopya.
 // Neden önce saklanan değil: eski pist.js ile yeni ucus.js karışırsa oyun bozulur.
-const DEPO = 'telefon-drone-5';
+const DEPO = 'telefon-drone-6';
 const DOSYALAR = ['./', 'index.html', 'manifest.json', 'arayuz.css', 'kroki.js', 'dil.js', 'hareket.js', 'pid.js', 'ucus.js', 'kumanda.js', 'esles.js', 'uzak.js',
   'pist.js', 'manzara.js', 'manzara_arac.js', 'manzara_gece.js', 'manzara_kanyon.js', 'manzara_sehir.js', 'manzara_orman.js',
   'manzara_salon.js', 'manzara_yaris.js', 'manzara_selale.js', 'manzara_poligon.js', 'tank.js', 'bodycam.js', 'three.module.min.js', 'kutuphane/peerjs.min.js', 'gizlilik.html',

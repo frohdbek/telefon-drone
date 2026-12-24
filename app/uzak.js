@@ -1,4 +1,5 @@
-// Uzaktan yarış: 2-4 kişi, herkes kendi bilgisayarı ve kendi telefonuyla.
+// Uzaktan yarış: 2-4 kişi. Herkes ya yalnız telefonuyla (index.html) ya da bilgisayarı ve telefonuyla (ekran.html)
+// katılır; kurallar aynı olduğu için ikisi aynı odada yarışabilir. Aşağıda "bilgisayar" = drone'u çizen cihaz.
 //
 // Neden böyle: her drone'un fiziği ve failsafe'i sahibinin bilgisayarında çalışır, ağdan
 // yalnızca "neredeyim, kaç kapı geçtim" gider. İnternet yavaşlarsa rakibin görüntüsü
@@ -20,23 +21,24 @@ const UZAK = {
 
 // Haritanın kapı ve engellerinin özeti. İki bilgisayarda aynı değilse (eski sürüm açık kalmış
 // ya da "günlük pist" iki ayrı günden) yarış adil olmaz, o yarışçı hazır sayılmaz.
-function haritaImza(H) {
-  const yazi = JSON.stringify([H.kapilar, H.engeller, H.halkalar, H.toplanabilir]);
+// gercek: Gerçekçi uçuş modu da imzaya girer, yoksa iki ayrı fizik birbiriyle yarışırdı.
+function haritaImza(H, gercek = false) {
+  const yazi = JSON.stringify([H.kapilar, H.engeller, H.halkalar, H.toplanabilir, ...(gercek ? ['gercek'] : [])]);
   let h = 2166136261;
   for (let i = 0; i < yazi.length; i++) h = Math.imul(h ^ yazi.charCodeAt(i), 16777619);
   return h >>> 0;
 }
 
-const sayi = v => typeof v === 'number' && Number.isFinite(v);
+const sayiMi = v => typeof v === 'number' && Number.isFinite(v);
 
 // Ağdan gelen yarışçı durumunu denetler, yalnızca bilinen alanları alır. Bozuksa null.
 function durumTemizle(d) {
-  if (!d || d.tip !== 'yarisci' || !sayi(d.t) || !Array.isArray(d.k) || d.k.length !== 6 || !d.k.every(sayi)) return null;
+  if (!d || d.tip !== 'yarisci' || !sayiMi(d.t) || !Array.isArray(d.k) || d.k.length !== 6 || !d.k.every(sayiMi)) return null;
   const b = d.bitis, tam = v => Number.isInteger(v) && v >= 0 && v < 1000 ? v : 0;
-  return {t: d.t, k: d.k.slice(), arm: d.arm === true, gaz: sayi(d.gaz) ? Math.max(0, Math.min(100, d.gaz)) : 0,
+  return {t: d.t, k: d.k.slice(), arm: d.arm === true, gaz: sayiMi(d.gaz) ? Math.max(0, Math.min(100, d.gaz)) : 0,
           hazir: d.hazir === true, telefon: d.telefon === true, harita: String(d.harita || '').slice(0, 20), imza: d.imza,
           yaris: tam(d.yaris), gecilen: tam(d.gecilen),
-          bitis: b && Number.isInteger(b.yaris) && sayi(b.sonuc) && b.sonuc >= 0
+          bitis: b && Number.isInteger(b.yaris) && sayiMi(b.sonuc) && b.sonuc >= 0
             ? {yaris: b.yaris, bitti: b.bitti === true, gecilen: tam(b.gecilen), sonuc: b.sonuc} : null};
 }
 
@@ -50,15 +52,15 @@ class YarisOdasi {
     this.basla = 0; this.son = null;    // son: ilk biten olunca konan bitiş sınırı
     this.katilan = [];                  // bu yarıştakilerin numaraları
     this.kayit = new Map();             // numara -> {gecilen, an, bitis}
-    this.kapiSkoru = false;
+    this.kapiSkoru = false; this.gercek = false;
     this.liste = [{no: 1, kimlik: 'ev', bagli: true, son: 0, d: null, an: 0}];
     this.haritaSec(harita, imza);
   }
 
-  haritaSec(harita, imza, kapiSkoru = false) {
+  haritaSec(harita, imza, kapiSkoru = false, gercek = false) {
     if (this.asama === 'yaris') return false;
-    if (harita !== this.harita) { this.asama = 'bekle'; this.katilan = []; }   // eski sonuç başka haritanındı
-    this.harita = harita; this.imza = imza; this.kapiSkoru = kapiSkoru;
+    if (harita !== this.harita || gercek !== this.gercek) { this.asama = 'bekle'; this.katilan = []; }   // eski sonuç başka haritanındı
+    this.harita = harita; this.imza = imza; this.kapiSkoru = kapiSkoru; this.gercek = gercek;
     return true;
   }
 
@@ -140,7 +142,7 @@ class YarisOdasi {
   paket(no, simdi) {
     const ben = this.liste.find(y => y.no === no);
     return {tip: 'oda', ben: no, yt: ben?.d ? ben.d.t : null, yb: ben ? simdi - ben.an : 0,
-            harita: this.harita, asama: this.asama, no: this.no, katilan: this.katilan, kapiSkoru: this.kapiSkoru,
+            harita: this.harita, asama: this.asama, no: this.no, katilan: this.katilan, kapiSkoru: this.kapiSkoru, gercek: this.gercek,
             kalan: this.basla - simdi, son: this.son === null || this.asama !== 'yaris' ? null : Math.max(0, this.son - simdi),
             sira: this.siralama(),
             yarisci: this.liste.map(y => ({no: y.no, bagli: y.bagli, uygun: this.uygun(y), telefon: !!y.d?.telefon, hazir: this.hazir(y),
@@ -150,15 +152,15 @@ class YarisOdasi {
 
 // Hakemden gelen paketi denetler. Bozuksa null.
 function odaTemizle(p) {
-  if (!p || p.tip !== 'oda' || !Number.isInteger(p.ben) || !Number.isInteger(p.no) || !sayi(p.kalan) || !sayi(p.yb) ||
+  if (!p || p.tip !== 'oda' || !Number.isInteger(p.ben) || !Number.isInteger(p.no) || !sayiMi(p.kalan) || !sayiMi(p.yb) ||
       !['bekle', 'yaris', 'bitti'].includes(p.asama) || typeof p.harita !== 'string' ||
       !Array.isArray(p.katilan) || !Array.isArray(p.yarisci) || !Array.isArray(p.sira)) return null;
   const noOlur = n => Number.isInteger(n) && n >= 1 && n <= UZAK.EN_COK;
   if (!noOlur(p.ben)) return null;
-  return {...p, son: sayi(p.son) ? p.son : null,
-    sira: p.sira.filter(s => s && noOlur(s.no) && Number.isInteger(s.gecilen) && (s.sonuc === null || sayi(s.sonuc))),
+  return {...p, son: sayiMi(p.son) ? p.son : null, gercek: p.gercek === true,
+    sira: p.sira.filter(s => s && noOlur(s.no) && Number.isInteger(s.gecilen) && (s.sonuc === null || sayiMi(s.sonuc))),
     yarisci: p.yarisci.filter(y => y && noOlur(y.no)).map(y => ({...y,
-      d: y.d && sayi(y.d.t) && Array.isArray(y.d.k) && y.d.k.length === 6 && y.d.k.every(sayi) ? y.d : null}))};
+      d: y.d && sayiMi(y.d.t) && Array.isArray(y.d.k) && y.d.k.length === 6 && y.d.k.every(sayiMi) ? y.d : null}))};
 }
 
 // --- Bu bilgisayarın yarışçısı: ne zaman yerde beklenir, ne zaman tur başlar ---
@@ -196,7 +198,15 @@ class Yarisci {
       this.bekler = true;
     }
     if (!arm || this.yarista && simdi >= (this.devam ? git : this.basla)) this.bekler = false;
-    return {bastan, bekle: this.bekler, devam: this.devam, saat: this.yarista && simdi >= git};
+    return {bastan, bekle: this.bekler, devam: this.devam, saat: this.yarista && simdi >= git, gecti: simdi - git};
+  }
+
+  // Yarış saatini gerçek saate bağlar. Oyun adımı en çok 0,25 sn ilerler (pist.js): donan cihazın süresi
+  // eksik sayılır, takılmak avantaj olurdu. Pist bu karede gecen'i kendi ekleyeceği için o kadar geriden yazılır.
+  saatYaz(yaris, c, gecen) {
+    if (!c.saat) return;
+    yaris.hemen = true;
+    if (!yaris.bitti) yaris.sure = Math.max(yaris.sure, c.gecti - Math.min(Math.max(gecen, 0), 0.25));
   }
 
   bitti(yaris) {     // Yaris nesnesi bitti (ya da süresi doldu)
@@ -235,6 +245,68 @@ class RakipYolu {
       return v + f * u;
     });
   }
+}
+
+// --- Tarayıcı tarafı: iki sayfanın ortak kullandığı oda bağlantısı ve rakipler ---
+const ODA_HATA = {
+  yok: 'Oda bulunamadı: kod doğru mu, arkadaşının sayfası açık mı?',
+  kurulamadi: 'Bağlantı kurulamadı. İki internetten biri doğrudan bağlantıya izin vermiyor olabilir. Yeniden deneniyor...',
+  koptu: 'Odayla bağlantı koptu, yeniden bağlanılıyor...', sunucu: 'Eşleşme sunucusuna ulaşılamıyor, yeniden deneniyor...',
+  dolu: 'Oda dolu: en çok 4 kişi yarışabilir.', ariyor: 'Oda aranıyor...',
+};
+
+// Odaya bağlanır. Dönen nesne: kod, no (odadaki numaram), yarisci, odam (yalnızca odayı kuranda), imza,
+// hata (ODA_HATA anahtarı ya da null), tik(girdi, simdi), kapat().
+function odaBaglan({kod, kuran, harita, imza, kapiSkoru = false, gercek = false, kodDegisti = () => {}}) {
+  const s = () => performance.now() / 1000;
+  const u = {kod, no: 1, yarisci: new Yarisci(), odam: null, hal: kuran ? 'bagli' : 'ariyor', dolu: false, imza,
+             get hata() { return this.dolu ? 'dolu' : this.hal !== 'bagli' ? this.hal : null; }};
+  let gonder;
+  if (kuran) {
+    const odam = u.odam = new YarisOdasi(harita, imza);
+    odam.haritaSec(harita, imza, kapiSkoru, gercek);
+    gonder = ekranAc({kod, onEk: UZAK.ON_EK, oyuncular: odam, degisti: () => {}, durum: () => {},
+      mesaj: (y, d) => odam.al(y, d, s()), kodDegisti: k => { u.kod = k; kodDegisti(k); }});
+  } else {
+    let kimlik = null;                     // yenilenen ya da kopan sayfa kendi yerine dönsün
+    try { kimlik = sessionStorage.getItem('yarisKimlik'); } catch {}
+    if (!kimlik) kimlik = crypto.randomUUID?.() || yeniKod() + yeniKod();
+    try { sessionStorage.setItem('yarisKimlik', kimlik); } catch {}
+    gonder = kumandaBagla({kod, kimlik, onEk: UZAK.ON_EK, sessiz: 4000,
+      mesaj: d => { if (d && d.tip === 'dolu') u.dolu = true; else if (u.yarisci.al(d, s())) { u.dolu = false; u.hal = 'bagli'; } },
+      durum: (_, bagli, tur) => { if (!(u.dolu && !bagli)) u.hal = tur; }});
+  }
+  // Her PAKET'te bir: kendi durumumu yolla (hakemsem odayı yürüt). Odanın son halini döner (henüz yoksa null).
+  u.tik = (girdi, simdi) => {
+    const durum = u.yarisci.durum({...girdi, imza: u.imza}, simdi), {odam} = u;
+    if (odam) {
+      odam.al(odam.bul('ev'), durum, simdi);
+      odam.adim(simdi);
+      u.yarisci.al(odam.paket(1, simdi), simdi);
+      for (const y of odam.liste) if (y.bagli && y.kimlik !== 'ev') gonder(y, odam.paket(y.no, simdi));
+    } else gonder(durum);
+    return u.yarisci.oda;
+  };
+  u.kapat = () => gonder.kapat();
+  return u;
+}
+
+// Rakip drone'lar: ağdan gelen konumlar burada birikir, pist.js çizer.
+class Rakipler {
+  constructor() { this.m = new Map(); }      // numara -> {cizim, yol, y}
+  // ekleme: yarışırken yeni drone çizimi kurulmaz (derleme ekranı dondurur).
+  guncelle(pist, oda, simdi, ekleme = true) {
+    for (const y of oda.yarisci) if (y.no !== oda.ben) {
+      let r = this.m.get(y.no);
+      if (!r && !ekleme) continue;
+      if (!r) this.m.set(y.no, r = {cizim: pist.rakipEkle({renk: OYUNCU_RENK[y.no - 1].hex, no: y.no}), yol: new RakipYolu()});
+      r.y = y;
+      if (y.d) r.yol.ekle(y.d.t, y.d.k, simdi);
+    }
+    for (const [no, r] of this.m) if (!oda.yarisci.some(y => y.no === no && no !== oda.ben)) { pist.rakipCikar(r.cizim); this.m.delete(no); }
+  }
+  ciz(pist, simdi, gecen) { for (const r of this.m.values()) pist.rakipGuncelle(r.cizim, r.y.bagli ? r.yol.al(simdi) : null, r.y.d || {}, gecen); }
+  sil(pist) { for (const r of this.m.values()) pist.rakipCikar(r.cizim); this.m.clear(); }
 }
 
 if (typeof module !== 'undefined') module.exports = {UZAK, haritaImza, durumTemizle, odaTemizle, YarisOdasi, Yarisci, RakipYolu};

@@ -631,7 +631,7 @@ export function pistKur({kap = document.body, olay = () => {}, pikselSiniri = 2,
     o.ucus.sifirla();
     o.yaris.sifirla();
     o.toplama.sifirla();
-    o.kalkisX = o.ucus.x = oyuncular.length === 1 && yalniz ? 0 : BASLANGIC_X[o.yer ?? oyuncular.indexOf(o)] ?? 0;
+    o.kalkisX = o.ucus.x = oyuncular.length === 1 && yalniz && o.yer === null ? 0 : BASLANGIC_X[o.yer ?? oyuncular.indexOf(o)] ?? 0;
     o.kameraYon = 0;
     o.sonCarpma = 0;
     o.geriSayim = 0; o.sonGeri = -1; o.armOnce = false;     // geri sayım ARM'ın ilk karesinde başlar

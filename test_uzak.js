@@ -147,6 +147,23 @@ test('harita imzası: aynı harita aynı, ayrı günün pisti farklı', () => {
   assert.notEqual(haritaImza(gunlukHarita(20261223)), haritaImza(gunlukHarita(20261224)));
   assert.equal(new Set(Object.values(HARITALAR).map(haritaImza)).size, Object.keys(HARITALAR).length);
 });
+test('donan cihazın yarış saati geri kalmaz', () => {
+  const y = new Yarisci(), saat = new Yaris(HARITALAR.yaris), uzakta = {x: 0, y: 1, z: 50};
+  Object.assign(y, {oda: {asama: 'yaris', katilan: [1], ben: 1}, basla: 10, yarisNo: 1});
+  let t = 13;                                                  // BAŞLA anı
+  const kare = gecen => { t += gecen; y.saatYaz(saat, y.adim(true, t), gecen); const dt = Math.min(gecen, 0.25); saat.adim(uzakta, uzakta, dt); };
+  for (let i = 0; i < 60; i++) kare(1 / 60);
+  kare(5);                                                      // 5 sn donma
+  for (let i = 0; i < 60; i++) kare(1 / 60);
+  assert.ok(Math.abs(saat.sure - 7) < 0.02, String(saat.sure));
+});
+test('Gerçekçi ve Kolay mod aynı odada yarışamaz, mod değişince eski sonuç silinir', () => {
+  const H = HARITALAR.yaris, o = new YarisOdasi('yaris', haritaImza(H));
+  assert.notEqual(haritaImza(H), haritaImza(H, true));
+  o.asama = 'bitti';
+  o.haritaSec('yaris', haritaImza(H, true), false, true);
+  assert.equal(o.asama, 'bekle'); assert.equal(o.paket(1, 0).gercek, true);
+});
 test('yarış saati BAŞLA ile işler (uzaktan yarış), normal turda ilk kapıyla', () => {
   const uzakta = {x: 0, y: 1, z: 50}, a = new Yaris(HARITALAR.yaris), b = new Yaris(HARITALAR.yaris);
   b.hemen = true;

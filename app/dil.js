@@ -185,6 +185,15 @@ const SOZLUK = {
   'Eli hızlıca çek': 'Flick your hand', 'Eşik': 'Threshold', 'Varsayılan eşik': 'Default threshold', 'Önce UÇ\'a bas': 'Press FLY first',
   // --- Ayarlar: oyun ---
   '3-2-1 başlangıç': '3-2-1 start', 'Hayalet drone (en iyi turun)': 'Ghost drone (your best lap)', 'Işıklı iz': 'Light trail',
+  // --- Telefondan telefona yarış ---
+  'Yarış': 'Race', 'Arkadaşınla yarış': 'Race a friend', 'Davet et': 'Invite', 'yerin': 'place', 'kişi': 'in room', 'Yarış odası': 'Race room', 'Yarış odası: sorun var': 'Race room: problem',
+  'Herkes kendi telefonuyla, kendi evinden yarışır. Bilgisayar gerekmez. 2-4 kişi.': 'Everyone races from home on their own phone. No computer needed. 2-4 players.',
+  'Arkadaşın oda kurduysa kodunu yaz:': 'If your friend created a room, type its code:',
+  'Odanın haritası sende yok: sayfayı yenile.': 'You do not have this room\'s map: reload the page.', 'Mobil internet yerine Wi-Fi dene.': 'Try Wi-Fi instead of mobile data.',
+  'Birinizde harita farklı: herkes sayfayı yenilesin.': 'Someone has a different map version: everyone should reload the page.',
+  'UÇ\'a bas, sonra ARM yap.': 'Tap FLY, then ARM.', 'pistte': 'on track', 'menüde': 'in menu', 'Rakip bekleniyor': 'Waiting for an opponent', 'Yarış sonucu': 'Race result',
+  'Drone yarışına gel! Kod:': 'Join my drone race! Code:',
+  'Bu oda Gerçekçi modda: yalnızca telefondan yarışılır.': 'This room uses Realistic mode: only phones can race in it.',
   // --- Tank avı ve bodycam ---
   'Bodycam': 'Bodycam', 'Hedef': 'Target', 'hedef': 'targets', 'Hedef sayısı': 'Targets', 'HEDEF': 'TARGET', 'KAPI': 'GATE',
   'SİNYAL': 'SIGNAL', 'SİNYAL YOK': 'NO SIGNAL', 'HEDEF VURULDU': 'TARGET HIT', 'Tepeden isabet!': 'Hit from above!', 'Yeni drone hazır': 'New drone ready', 'Görev tamam': 'Mission complete',
