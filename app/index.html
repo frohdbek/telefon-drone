@@ -197,6 +197,41 @@
  #oyun.gercekci #gazSira label{flex-direction:column;justify-content:space-between;padding:12px 0}
  #oyun.gercekci #gaz{opacity:0;pointer-events:none}    /* klavye ve ekran okuyucu için durur */
  #nitroSira{display:flex;gap:10px;margin-top:10px}
+ /* --- Joystick: sol kol gaz ve dönüş, sağ kol yön --- */
+ .kol{display:none;position:relative;width:min(35vw,150px);aspect-ratio:1;border-radius:50%;background:var(--kunye);border:2px solid #ffffff80;touch-action:none;cursor:grab}
+ .kol::before,.kol::after{content:"";position:absolute;background:#ffffff40;pointer-events:none}
+ .kol::before{left:50%;top:14%;bottom:14%;width:1px}.kol::after{top:50%;left:14%;right:14%;height:1px}
+ .kol i{position:absolute;z-index:1;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;background:#fff;box-shadow:0 2px 8px #000a;pointer-events:none;
+        display:grid;place-items:center;font:700 17px/1 var(--dar);font-style:normal;color:var(--murekkep);font-variant-numeric:tabular-nums}
+ .kol.basili{border-color:#fff}
+ .kolAd{position:absolute;left:0;right:0;top:-20px;text-align:center;font-size:13px;line-height:1;pointer-events:none;text-shadow:0 1px 3px #000}
+ #oyun.joystick .kol{display:block}
+ #oyun.joystick .yaw,#oyun.joystick #gazSira,#oyun.joystick #harm,#oyun.joystick #telemetri{display:none}
+ #oyun.joystick #surus{margin-top:12px}
+ #oyun.joystick #arm{width:clamp(62px,20vw,96px);height:clamp(62px,20vw,96px);padding:4px}
+ #oyun.joystick #armAd,#oyun.joystick #arm.acik #armAd{font-size:clamp(14px,4.4vw,20px)}
+
+ /* --- İlk açılış tanıtımı --- */
+ #tanitim .kapat{height:48px;padding:0 18px;font-weight:600}
+ .kumandaSec{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+ .kumandaSec button{padding:10px 10px 14px;text-align:left;border:2px solid #0000;display:flex;flex-direction:column}
+ .kumandaSec button b,.anlat h3{font:700 21px/1.15 var(--dar);font-stretch:85%}
+ .kumandaSec button span{font-size:14px;line-height:1.35;color:var(--ikincil);margin-top:4px}
+ .kumandaSec svg{width:100%;height:128px;margin-bottom:8px}
+ .anlat{border-top:1px solid var(--cizgi);padding:14px 0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start}
+ .anlat:first-child{border-top:0;padding-top:4px}
+ .anlat>svg{width:100%;background:var(--gri);border-radius:12px;display:block}
+ .anlat ol{margin:6px 0 0;padding-left:20px;font-size:15px;line-height:1.4}.anlat li{margin-top:4px}
+ .anlat p{font-size:15px;line-height:1.4;margin:6px 0 0}.anlat p.not{font-size:13px}
+ .anlat.genis{grid-template-columns:1fr;border-top:0;padding-top:4px}
+ #tanitimEgitim{width:100%;height:58px;margin-top:8px;background:var(--vurgu);font:700 23px/1 var(--dar)}
+ .tanitimIki{display:flex;gap:8px;margin-top:8px}.tanitimIki button{flex:1;height:50px}
+ #tanitimAc{width:100%;height:52px;margin:0 0 12px;font-weight:600}
+ .figCizgi{fill:none;stroke-linecap:round;stroke-linejoin:round}
+ .figur{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 38%,#3a4754,#14191e 78%)}
+ .figur canvas{position:absolute;inset:0;width:100%;height:100%}
+ .anlat #figHalka{position:absolute;right:8px;top:8px;width:36px;background:none}
+
  #nitro,#kameraDugme{height:58px;background:var(--kunye);border:2px solid #ffffff66;color:#fff}
  #nitro{flex:1;position:relative;overflow:hidden;font:700 22px/1 var(--dar);touch-action:none}
  #nitro .dolu{position:absolute;left:0;top:0;bottom:0;width:0;background:#1766a8}
@@ -318,9 +353,11 @@
   </div>
   <div id="alt"><div id="altIc">
     <div id="surus">
+      <div class="kol" id="kolSol" role="group" data-t-aria="Sol kol: gaz ve dönüş"><span class="kolAd" data-t>gaz · dönüş</span><i></i></div>
       <button class="yaw" id="sol" data-t-aria="Sola dön"><svg class="i" viewBox="0 0 24 24"><path d="M4 5v5h5"/><path d="M4.6 10A8 8 0 1 1 4 13.5"/></svg></button>
       <button id="arm"><span id="armAd">ARM</span></button>
       <button class="yaw" id="sag" data-t-aria="Sağa dön"><svg class="i" viewBox="0 0 24 24"><path d="M20 5v5h-5"/><path d="M19.4 10a8 8 0 1 0 .6 3.5"/></svg></button>
+      <div class="kol" id="kolSag" role="group" data-t-aria="Sağ kol: yön"><span class="kolAd" data-t>yön</span><i></i></div>
     </div>
     <div id="telemetri"><span><span data-t>yükseklik</span> <b id="yukYazi"></b></span><span><span data-t>hız</span> <b id="hizYazi"></b></span></div>
     <div id="gazSira">
@@ -333,6 +370,37 @@
     </div>
   </div></div>
 </div>
+
+<div class="panel" id="tanitim" role="dialog" aria-modal="true" aria-labelledby="tanitimBaslik"><div class="panelKutu">
+  <div class="panelBas"><h2 id="tanitimBaslik"></h2><button class="kapat" data-t>Atla</button></div>
+  <div id="tanitimSec" class="kumandaSec">
+    <button data-kumanda="egim"><svg viewBox="0 0 140 120" aria-hidden="true"><g transform="rotate(-16 70 60)"><rect x="46" y="14" width="48" height="92" rx="9" fill="#111315"/><rect x="50" y="22" width="40" height="74" rx="3" fill="#56b4e9"/><path class="figCizgi" d="M62 52l16 14m0-14L62 66" stroke="#111315" stroke-width="4"/></g><path class="figCizgi" d="M20 78a56 56 0 0 1 0-36m-8 9 8-9 10 6M120 42a56 56 0 0 1 0 36m8-9-8 9-10-6" stroke="#ff6a1f" stroke-width="5"/></svg><b data-t>Telefonu eğerek</b><span data-t>Elini eğdiğin yöne uçar. Hareket sensörü gerekir.</span></button>
+    <button data-kumanda="joystick"><svg viewBox="0 0 140 120" aria-hidden="true"><rect x="38" y="8" width="64" height="104" rx="9" fill="#111315"/><rect x="42" y="16" width="56" height="86" rx="3" fill="#56b4e9"/><path class="figCizgi" d="M62 34l16 14m0-14L62 48" stroke="#111315" stroke-width="4"/><g fill="#111315" opacity=".75"><circle cx="56" cy="84" r="12"/><circle cx="84" cy="84" r="12"/></g><circle cx="56" cy="79" r="6" fill="#fff"/><circle cx="88" cy="82" r="6" fill="#fff"/><g class="figCizgi" stroke="#d9a07a" stroke-width="13"><path d="M10 112 50 82"/><path d="M130 112 93 85"/></g></svg><b data-t>Joystick ile</b><span data-t>Ekrandaki iki kolla. Sensör gerekmez, telefonu istediğin gibi tut.</span></button>
+  </div>
+  <div id="tanitimAnlat" hidden>
+    <div data-icin="egim">
+      <div class="anlat"><div class="figur" role="img" data-t-aria="Telefonu önünde tutan kişi: önce eğiyor, sonra 2 saniye düz tutuyor"><canvas id="figArm"></canvas>
+        <svg viewBox="0 0 40 40" id="figHalka"><circle cx="20" cy="20" r="15" fill="none" stroke="#ffffff40" stroke-width="5"/><circle cx="20" cy="20" r="15" fill="none" stroke="#2fd19b" stroke-width="5" pathLength="1" stroke-dasharray="1" transform="rotate(-90 20 20)"/><path d="m13 20 5 6 9-11" fill="none" stroke="#2fd19b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div><h3 data-t>Kamerasız: elinle ARM yap</h3><ol>
+          <li data-t>Telefonu önünde, ekranı yukarı bakacak şekilde tut.</li>
+          <li data-t>Öne eğ, sonra 2 saniye düz tut: motorlar açılır (ARM). Yeşil ARM düğmesi de olur.</li>
+          <li data-t>Yükselmek için elini hızlıca yukarı çek, ilerlemek için eğ.</li></ol></div></div>
+      <div class="anlat"><div class="figur" role="img" data-t-aria="Telefonu sağ yanında tutan kişi: arka kamera aydınlık ve düz zemini görüyor"><canvas id="figKamera"></canvas></div>
+        <div><h3 data-t>Kamerayla: gazı elinin yüksekliği verir</h3>
+          <p data-t>Telefonu sağ yanına al, arka kamera yere baksın. Aydınlık bir yerde dur, zemin düz ve boş olsun. Telefonu kaldırınca drone yükselir.</p>
+          <p class="not" data-t>Yalnızca Büyük ekran modunda, destekleyen Android telefonlarda. ARM yine elle yapılır.</p></div></div>
+    </div>
+    <div data-icin="joystick" class="anlat genis"><svg viewBox="0 0 380 170" role="img" data-t-aria="Sol kol: yukarı yüksel, aşağı alçal, yanlara dön. Sağ kol: ileri, geri, sola, sağa git"><g font-size="15" font-weight="700" fill="#111315" text-anchor="middle"><text x="96" y="20" data-t>SOL KOL</text><text x="284" y="20" data-t>SAĞ KOL</text></g><circle cx="96" cy="92" r="42" fill="#111315"/><g class="figCizgi" stroke="#fff" stroke-width="3"><path d="M91 64l5-6 5 6M91 120l5 6 5-6M68 87l-6 5 6 5M124 87l6 5-6 5"/></g><circle cx="96" cy="92" r="15" fill="#fff"/><g font-size="13" font-weight="600" fill="#111315" text-anchor="middle"><text x="96" y="42" data-t>yüksel</text><text x="96" y="150" data-t>alçal</text><text x="50" y="96" text-anchor="end" data-t>dön</text><text x="142" y="96" text-anchor="start" data-t>dön</text></g><circle cx="284" cy="92" r="42" fill="#111315"/><g class="figCizgi" stroke="#fff" stroke-width="3"><path d="M279 64l5-6 5 6M279 120l5 6 5-6M256 87l-6 5 6 5M312 87l6 5-6 5"/></g><circle cx="284" cy="92" r="15" fill="#fff"/><g font-size="13" font-weight="600" fill="#111315" text-anchor="middle"><text x="284" y="42" data-t>ileri</text><text x="284" y="150" data-t>geri</text><text x="238" y="96" text-anchor="end" data-t>sola</text><text x="330" y="96" text-anchor="start" data-t>sağa</text></g></svg>
+      <div><ol>
+        <li data-t>Yeşil ARM düğmesine bas: motorlar açılır.</li>
+        <li data-t>Sol kolu yukarı it: yükselir. Bırakınca havada asılı kalır.</li>
+        <li data-t>Sağ kolla gitmek istediğin yöne it.</li>
+        <li data-t>Durdurmak için ortadaki kırmızı DURDUR düğmesine bas.</li></ol></div>
+    </div>
+    <button id="tanitimEgitim" data-t>Eğitim uçuşuna başla</button>
+    <div class="tanitimIki"><button id="tanitimGeri" data-t>Geri</button><button id="tanitimBitir" data-t>Eğitimsiz devam et</button></div>
+  </div>
+</div></div>
 
 <div class="panel" id="droneAyar" role="dialog" aria-modal="true" aria-labelledby="droneBaslik"><div class="panelKutu">
   <div class="panelBas"><h2 id="droneBaslik" data-t>Drone</h2><button class="yuvarlak kapat" data-t-aria="Kapat"><svg class="i" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
@@ -377,12 +445,14 @@
 
 <div class="panel" id="yardim" role="dialog" aria-modal="true" aria-labelledby="yardimBaslik"><div class="panelKutu">
   <div class="panelBas"><h2 id="yardimBaslik" data-t>Nasıl uçulur</h2><button class="yuvarlak kapat" data-t-aria="Kapat"><svg class="i" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <button id="tanitimAc" data-t>Tanıtımı ve eğitimi aç</button>
   <ol>
     <li data-t><b>Motorları aç</b> Telefonu eğ, sonra 2 saniye düz tut. Ya da yeşil ARM düğmesine bas.</li>
     <li data-t><b>Yüksel</b> Elini hızlıca yukarı çek, gaz artar. Aşağı çekince azalır. %50'de drone havada asılı kalır.</li>
     <li data-t><b>Gerçekçi mod</b> Gazı sağdaki çubukla verirsin, el hareketi gazı değiştirmez. Gaz burada güçtür: kesersen düşersin, düşüşü durdurmak için %50'nin üstüne çıkman gerekir.</li>
     <li data-t><b>İlerle</b> Telefonu gitmek istediğin yöne eğ.</li>
     <li data-t><b>Dön</b> Telefonu yatayda çevir ya da dönüş düğmelerini basılı tut.</li>
+    <li data-t><b>Joystick</b> Sensör kullanmak istemiyorsan Ayarlar'dan Joystick'i seç. Sol kol gaz ve dönüş, sağ kol yön.</li>
     <li data-t><b>Acil durdur</b> Telefonu sertçe salla ya da DURDUR'a bas.</li>
   </ol>
   <p data-t>Sensör verisi telefonundan dışarı çıkmaz. Hesap, reklam ve takip yok.</p>
@@ -395,6 +465,10 @@
   <div class="ayar">
     <div data-t>Dil</div>
     <div class="secenekler" id="dilSecenek"><button data-dil="tr">Türkçe</button><button data-dil="en">English</button></div>
+  </div>
+  <div class="ayar">
+    <div data-t>Kumanda</div>
+    <div class="secenekler" id="kumandaSecenek"><button data-kumanda="egim" data-t>Telefonu eğ</button><button data-kumanda="joystick" data-t>Joystick</button></div>
   </div>
   <div class="ayar" id="sesAyar"><label for="ses"><span data-t>Motor sesi</span> <input id="ses" type="checkbox" class="anahtar"></label></div>
   <div class="ayar" id="grafikAyar">
@@ -433,7 +507,7 @@
     <canvas id="grafik" width="480" height="110" role="img" data-t-aria="Eğim grafiği"></canvas>
     <div id="grafikIpucu" data-t>Gri: ham eğim. Renkli: kumandaya giden (ölü bölge, yumuşatma, eğri uygulanmış). Turuncu pitch, mavi roll.</div>
   </div></details>
-  <details><summary data-t>Kalibrasyon</summary>
+  <details id="kalibreAyar"><summary data-t>Kalibrasyon</summary>
     <div class="ayar">
       <p data-t>Telefonu rahat tuttuğun "düz" konumda tut ve Kalibre et'e bas. Bu konum 0° sayılır.</p>
       <div class="secenekler eylem"><button id="kalibre" data-t>Kalibre et</button><button id="kalibreSil" data-t>Sıfırla</button></div>
@@ -460,6 +534,7 @@
 <script src="ucus.js"></script>
 <script src="kroki.js"></script>
 <script src="kumanda.js"></script>
+<script src="joystick.js"></script>
 <script src="kutuphane/peerjs.min.js"></script>
 <script src="esles.js"></script>
 <script src="uzak.js"></script>
@@ -470,7 +545,7 @@ const saniye = () => performance.now() / 1000;
 function titret(sure){ if (navigator.vibrate) navigator.vibrate(sure); }
 
 // --- Ayarlar: cihazda saklanır, hiçbir yere gönderilmez ---
-const ayar = {olu: 3, kademe: 5, kalite: null, ses: false, harita: 'yaris', ofset: null,
+const ayar = {kumanda: 'egim', olu: 3, kademe: 5, kalite: null, ses: false, harita: 'yaris', ofset: null,
               // duyarlılık
               duyar: 'normal', maks: 30, yumusat: 10, egri: 1, erim: null, hareketHiz: null,
               // oyun
@@ -503,6 +578,8 @@ function kumandaAyariUygula(){
 }
 kumandaAyariUygula();
 const gazHareketi = new GazHareketi(), sallama = new Sallama();
+// Ekrandaki iki kol. x sağa, y yukarı, -1..1; parmak: basan dokunuşun numarası.
+const kollar = Object.fromEntries([['sol', 'kolSol'], ['sag', 'kolSag']].map(([ad, id]) => [ad, {e: $(id), top: $(id).querySelector('i'), x: 0, y: 0, parmak: null}]));
 let pist = null, egim = null, gaz = 0, yaw = 0, armli = false, oyunda = false, nitroBasili = false;
 let menude = true;                       // menü açıkken motor açılmaz, pist çizilmez
 
@@ -622,6 +699,7 @@ function panelKapat(){
   if (!p) return false;
   p.classList.remove('acik');
   if (p.id === 'ayarlar') grafikDurdur();
+  if (p.id === 'tanitim') figurDurdur();
   if (panelOnce) panelOnce.focus({preventScroll: true});
   return true;
 }
@@ -641,6 +719,7 @@ function ayarlariAc(){
   duyarYenile();
   $('geriSayim').checked = ayar.geriSayim; $('hayalet').checked = ayar.hayalet; $('iz').checked = ayar.iz;
   secenekIsaretle($('ruzgarSecenek'), 'ruzgar', ayar.ruzgar); secenekIsaretle($('kameraSecenek'), 'kamera', kameraSimdi());
+  secenekIsaretle($('kumandaSecenek'), 'kumanda', ayar.kumanda);
   droneSecimiYaz();
   kalibreYaz();
   sihirbazYaz();
@@ -775,8 +854,9 @@ const gercekci = () => !ekranKodu && (yarisOda && !yarisOda.odam && yarisOda.yar
 function modYaz(){
   secenekIsaretle($('modSecenek'), 'mod', gercekci() ? 'gercekci' : 'kolay');
   for (const b of $('modSecenek').children) b.disabled = haritaKilidi();
-  $('oyun').classList.toggle('gercekci', gercekci());
-  $('gaz').step = gercekci() ? 1 : 5;
+  $('oyun').classList.toggle('gercekci', gercekci() && !joystick());      // sınıf yalnızca gaz çubuğunun yerleşimi
+  $('gaz').step = gercekci() || joystick() ? 1 : 5;
+  if (joystick()) gaziAyarla(gaz);         // kol yeni moda göre çizilsin
 }
 for (const b of $('modSecenek').children) b.onclick = () => {
   if (armli || haritaKilidi()) return;
@@ -801,6 +881,30 @@ $('kameraDugme').onclick = () => {
   if (!gorevKamerasi()) ayar.kamera = mod;
   ayarSakla(); kameraDugmeYaz();
 };
+
+// --- Kumanda türü: telefonu eğmek ya da ekrandaki iki kol ---
+const joystick = () => ayar.kumanda === 'joystick';
+let arVar = false;                       // bu telefonda kamerayla gaz (WebXR) var mı
+function kumandaUygula(){
+  const j = joystick();
+  $('oyun').classList.toggle('joystick', j);
+  $('kalibreAyar').hidden = j;
+  $('kameraMod').hidden = j || !arVar;
+  if (j && ar) ar.end();
+  // Kollarda "telefonu düz tut" diye bir şey yok: motor yalnızca düğmeyle açılır.
+  if (!kumanda.arm) kumanda.hareketArm = !j;
+  yaw = 0;
+  mesajSonu = 0;                         // "sensör gelmiyor" yazısı kalmasın
+  modYaz();
+}
+function kumandaSec(tur){
+  if (armli || tur === ayar.kumanda) return;
+  ayar.kumanda = tur;
+  ayarSakla(); kumandaUygula();
+  secenekIsaretle($('kumandaSecenek'), 'kumanda', tur);
+  if (tur === 'egim' && oyunda) sensorIzni().catch(() => {});      // iPhone izni ancak dokunuşla istenebilir
+}
+for (const b of $('kumandaSecenek').children) b.onclick = () => kumandaSec(b.dataset.kumanda);
 
 // --- Drone seçimi, renkler ve yıldızlar ---
 // Her bitirilen tur yıldız verir (çarpmasız ve hassas geçişli turlar daha çok). Yıldızla renkler açılır.
@@ -951,7 +1055,8 @@ $('kameraMod').onclick = () => {
 if (ekranKodu && navigator.xr) {
   navigator.xr.isSessionSupported('immersive-ar').then(var_mi => {
     if (!var_mi) return;
-    $('kameraMod').hidden = false;
+    arVar = true;
+    $('kameraMod').hidden = joystick();
     modGoster();
   }).catch(() => {});
 }
@@ -985,7 +1090,7 @@ function ekranMesaji(d){
   if (d.kilit && kumanda.arm) kumanda.durdur('Bağlantı koptuğu için bilgisayar motorları kesti');
 }
 
-function gaziAyarla(x){ gaz = x; $('gaz').value = x; $('gazYazi').textContent = x; $('gazSira').style.setProperty('--v', x + '%'); }
+function gaziAyarla(x){ gaz = x; $('gaz').value = x; $('gazYazi').textContent = kollar.sol.top.textContent = x; $('gazSira').style.setProperty('--v', x + '%'); if (joystick()) kolCiz(kollar.sol); }
 
 let mesajSonu = 0;
 function mesaj(yazi, sn, buyuk = false){
@@ -1005,7 +1110,7 @@ addEventListener('deviceorientation', olc);
 
 // Eli hızlı yukarı/aşağı çekince gaz bir kademe değişir ve orada kalır.
 function hareketOlc(e){
-  if (!e.acceleration) return;
+  if (!e.acceleration || joystick()) return;     // kollarla uçarken sensör hiç kullanılmaz
   const zaman = performance.now();
   if (ogren) { if (!armli) ogrenAdim(e, zaman); return; }   // eşik öğrenme: yalnızca motor kapalıyken
   if (!armli) return;                      // motor kapalıyken gaz hep 0
@@ -1029,9 +1134,11 @@ function hareketOlc(e){
 // Sadece ölçüm gelince kumandaya verseydik, bunu kopma sanıp motoru keserdi.
 // Bu zamanlayıcı durursa (sayfa dondu) kumanda 0,3 sn'de düzler, 1 sn'de keser.
 function olcumVer(){
-  if (!egim || document.hidden) return;
+  if (document.hidden || !(egim || joystick())) return;
   const simdi = saniye(), o = ayar.ofset || {b: 0, g: 0};
-  kumanda.paket({b: egim.b - o.b, g: egim.g - o.g, a: egim.a, gaz, yaw}, simdi);
+  // Kollar da eğim ölçümü gibi aynı kumandadan geçer: ARM ve failsafe kuralları değişmez.
+  if (joystick()) kumanda.paket({...kolEgim(kollar.sag.x, kollar.sag.y, KUMANDA_AYAR.MAKS_ACI / KUMANDA_AYAR.OLCEK), a: null, gaz, yaw}, simdi);
+  else kumanda.paket({b: egim.b - o.b, g: egim.g - o.g, a: egim.a, gaz, yaw}, simdi);
   if (!gonder) return;
   // Bilgisayardan 1 sn haber yoksa burada da motoru kes (bilgisayar zaten kesti).
   if (kumanda.arm && simdi - sonEkran > ESLES.KES) kumanda.durdur('Bilgisayarla bağlantı koptu (failsafe)');
@@ -1079,6 +1186,7 @@ function nitroGoster(){
 
 function armDegisti(acik){
   armli = acik;
+  kolBirak(kollar.sol); kolBirak(kollar.sag);      // basılı kalan parmak yeni uçuşa taşınmasın
   $('gaz').disabled = !acik;             // motor kapalıyken gaz 0'da kilitli
   $('oyunAyar').disabled = $('menuDugme').disabled = acik;
   $('oyun').classList.toggle('ucuyor', acik);      // uçarken menü düğmeleri gizlenir, ekran açılır
@@ -1092,6 +1200,7 @@ function armDegisti(acik){
     titret([100, 60, 100]);              // ekrana bakmadan da ARM olduğu anlaşılsın
     if (yarisOda) ;                      // ne yapılacağını yarisKare yazar
     else if (hedefli()) mesaj(t('Turuncu işaretli tanka uç ve dal.\nTepeden vuruş süre kazandırır'), 4);
+    else if (joystick()) mesaj(t('Sol kolu yukarı it, yüksel.\nSağ kolla turuncu kapıdan geç'), 4);
     else mesaj(t(gercekci() ? 'Sağdaki çubukla gazı %50 üstüne çıkar,\nturuncu kapıdan geç'
       : 'Eli hızlıca yukarı çekerek gazı %50 üstüne çıkar,\nturuncu kapıdan geç'), 4);
   } else {
@@ -1252,6 +1361,51 @@ $('gazSira').onpointermove = e => {
 };
 $('gazSira').onpointerup = $('gazSira').onpointercancel = $('gazSira').onlostpointercapture = e => { if (e.pointerId === gazParmak) gazParmak = null; };
 $('gazSira').oncontextmenu = e => e.preventDefault();
+
+// Joystick kolları. Kolun ortası parmağın değdiği yer sayılır: bakmadan dokununca drone sıçramaz.
+// Bırakınca ortaya döner: Kolay modda drone asılı kalır. Gerçekçi modda gaz bırakılan yerde durur.
+function kolCiz(k){
+  const r = k.e.clientWidth * 0.32;
+  const y = k === kollar.sol && gercekci() ? (gaz - 50) / 50 : k.y;
+  k.top.style.transform = `translate(${k.x * r}px,${-y * r}px)`;
+}
+function kolDegisti(k, dy = 0){
+  if (k === kollar.sol) {
+    yaw = kolOlu(k.x);
+    if (armli && gercekci()) { gazHam = Math.max(0, Math.min(100, gazHam - dy / k.e.clientHeight * 100)); gaziAyarla(Math.round(gazHam)); }
+    else if (armli) gaziAyarla(kolGaz(k.y));
+  }
+  kolCiz(k);
+}
+function kolBirak(k){
+  k.parmak = null; k.x = k.y = 0;
+  k.e.classList.remove('basili');
+  if (k === kollar.sol) yaw = 0;
+  kolCiz(k);
+}
+for (const k of Object.values(kollar)) {
+  k.e.onpointerdown = e => {
+    if (k.parmak !== null) return;
+    e.preventDefault();
+    k.e.setPointerCapture(e.pointerId);
+    k.parmak = e.pointerId; k.x0 = e.clientX; k.y0 = k.ySon = e.clientY;
+    k.e.classList.add('basili');
+    gazHam = gaz;
+    kolDegisti(k);
+  };
+  k.e.onpointermove = e => {
+    if (e.pointerId !== k.parmak) return;
+    Object.assign(k, kolYeri(e.clientX - k.x0, e.clientY - k.y0, k.e.clientWidth * 0.4));
+    const dy = e.clientY - k.ySon; k.ySon = e.clientY;
+    kolDegisti(k, dy);
+  };
+  k.e.onpointerup = k.e.onpointercancel = k.e.onlostpointercapture = e => {
+    if (e.pointerId !== k.parmak) return;
+    kolBirak(k);
+    if (k === kollar.sol && armli && !gercekci()) gaziAyarla(50);
+  };
+  k.e.oncontextmenu = e => e.preventDefault();
+}
 
 // Nitro: basılı tuttukça etkili (parmak kalkınca ya da dokunuş iptal olunca hemen kesilir).
 $('nitro').onpointerdown = e => { $('nitro').setPointerCapture(e.pointerId); nitroBasili = true; };
@@ -1476,20 +1630,28 @@ async function sensorIzni(){
   return (await Promise.all(istek)).every(r => r === 'granted');
 }
 
-$('basla').onclick = async () => {
-  const durum = $('girisDurum');
-  if (!window.isSecureContext) { durum.textContent = t('Sayfa güvenli (https) açılmadı, telefon sensörleri çalışmaz.'); return; }
+// Eğimle uçuş için gerekenler. Eksikse nedenini yazar; joystick bunların hiçbirini istemez.
+async function sensorHazir(durum){
+  if (!window.isSecureContext) { durum.textContent = t('Sayfa güvenli (https) açılmadı, telefon sensörleri çalışmaz.'); return false; }
   if (typeof DeviceOrientationEvent === 'undefined') {
-    durum.textContent = t('Bu tarayıcıda hareket sensörü yok. Telefonda Chrome ya da Safari ile aç.');
-    return;
+    durum.textContent = t('Bu tarayıcıda hareket sensörü yok. Telefonda Chrome ya da Safari ile aç.') + ' ' + t('Ya da Ayarlar\'dan Joystick\'i seç.');
+    return false;
   }
   let izin;
   try { izin = await sensorIzni(); } catch { izin = false; }
   if (!izin) {
     durum.innerHTML = t('Hareket sensörü izni verilmedi.') + '<br>' +
-      t('iPhone: sayfayı yenile, UÇ\'a bas ve çıkan soruda <b>İzin Ver</b> de. Soru çıkmıyorsa Safari\'yi tamamen kapatıp yeniden aç.');
-    return;
+      t('iPhone: sayfayı yenile, UÇ\'a bas ve çıkan soruda <b>İzin Ver</b> de. Soru çıkmıyorsa Safari\'yi tamamen kapatıp yeniden aç.') + '<br>' + t('Ya da Ayarlar\'dan Joystick\'i seç.');
+    return false;
   }
+  return true;
+}
+
+$('basla').onclick = async () => {
+  const durum = $('girisDurum');
+  panelKapat();
+  durum.textContent = '';
+  if (!joystick() && !await sensorHazir(durum)) return;
   dikeyKilitle();                        // dokunuş varken iste: tam ekran da dokunuş ister
   $('oyun').style.display = 'block';     // menünün altında hazırlanır
   if (!ekranKodu && (!pist || pist.harita !== ayar.harita)) {
@@ -1522,7 +1684,7 @@ $('basla').onclick = async () => {
   setInterval(olcumVer, 20);             // saniyede 50 ölçüm
   ekraniAcikTut();
   requestAnimationFrame(kare);
-  setTimeout(() => { if (!egim) mesaj(t('Sensör verisi gelmiyor.\nBu cihazda hareket sensörü olmayabilir.'), 1e6); }, 2000);
+  setTimeout(() => { if (!egim && !joystick()) mesaj(t('Sensör verisi gelmiyor.\nAyarlar\'dan Joystick\'i seçip sensörsüz uçabilirsin.'), 1e6); }, 2000);
 };
 
 // --- Menü <-> oyun geçişi ---
@@ -1556,10 +1718,55 @@ addEventListener('popstate', () => {
 });
 if (history.state?.oyun) history.replaceState(null, '');         // sayfa oyundayken yenilendi
 
+// --- İlk açılış tanıtımı: kumanda seçimi, nasıl tutulur, eğitim uçuşu. Her adımda atlanabilir. ---
+function tanitimAdim(anlat){
+  $('tanitimSec').hidden = anlat; $('tanitimAnlat').hidden = !anlat;
+  $('tanitimBaslik').textContent = t(!anlat ? 'Nasıl uçmak istersin?' : joystick() ? 'Kolları tanı' : 'Telefonu nasıl tutmalısın?');
+  for (const e of $('tanitimAnlat').querySelectorAll('[data-icin]')) e.hidden = e.dataset.icin !== ayar.kumanda;
+  // Bilgisayara ya da bir yarış odasına bağlanan kişinin haritasını başkası seçer: eğitim uçuşu yok.
+  const egitimYok = !!ekranKodu || !!yarisOda;
+  $('tanitimEgitim').hidden = egitimYok;
+  $('tanitimBitir').textContent = t(egitimYok ? 'Tamam' : 'Eğitimsiz devam et');
+  $('tanitim').querySelector('.panelKutu').scrollTop = 0;
+}
+// 3D manken: ilk adım okunurken arkada hazırlanır, panel kapanınca belleği boşaltılır.
+let figurKapat = null, figurIstek = 0;
+function figurDurdur(){ figurIstek++; if (figurKapat) figurKapat(); figurKapat = null; }
+async function figurAc(){
+  const no = ++figurIstek, [, dolan, tik] = $('figHalka').children;
+  try {
+    const {figurBaslat} = await import('./figur.js');
+    await new Promise(r => setTimeout(r, 300));            // panelin açılış hareketi takılmasın
+    if (no !== figurIstek) return;
+    figurKapat = figurBaslat([{ad: 'arm', tuval: $('figArm'), halka: d => { dolan.style.strokeDashoffset = 1 - d; tik.style.opacity = d >= 1 ? 1 : 0; }},
+                              {ad: 'kamera', tuval: $('figKamera')}]);
+  } catch (e) { console.warn('3D figür çizilemedi', e); }  // yazılı anlatım yeter
+}
+function tanitimGoster(){
+  panelKapat();
+  tanitimAdim(false);
+  panelAc('tanitim');
+  figurAc();
+  try { localStorage.setItem('tanitim', '1'); } catch {}           // bir kez kendiliğinden açılır
+}
+for (const b of $('tanitimSec').children) b.onclick = () => { kumandaSec(b.dataset.kumanda); tanitimAdim(true); };
+$('tanitimGeri').onclick = () => tanitimAdim(false);
+$('tanitimBitir').onclick = panelKapat;
+$('tanitimAc').onclick = tanitimGoster;
+$('tanitimEgitim').onclick = () => {
+  panelKapat();
+  haritaSec('egitim'); kapagaGit();
+  $('basla').click();                    // aynı dokunuş: sensör izni ve tam ekran istenebilsin
+};
+
 // Kod yüklenmeden basılan düğme hiçbir şey yapmazdı: hazır olunca aç.
 $('basla').disabled = false;
 dilYenile();
 kapagaGit();
+kumandaUygula();
+let tanitimGoruldu = false;
+try { tanitimGoruldu = !!localStorage.getItem('tanitim'); } catch {}
+if (!tanitimGoruldu) tanitimGoster();
 
 // Testler ve hata ayıklama için: sayfanın dışından durum okunabilsin.
 window.pistNesnesi = () => pist;
