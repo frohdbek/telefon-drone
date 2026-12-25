@@ -13,6 +13,8 @@ Telefonda **Chrome** kullan. Brave sensörleri engelliyor. iPhone'da sensör izn
 
 ### İki cihaz modu: telefon kumanda, bilgisayar ekran
 
+En kolayı: telefonda **Büyük ekran**'a bas ve çıkan kısa adresi bilgisayara yaz, telefon kendiliğinden bağlanır. Tersi de olur:
+
 1. Bilgisayarda https://frohdbek.github.io/telefon-drone/app/ekran.html adresini aç. QR kodu ve 5 karakterli oda kodu çıkar.
 2. Telefonla QR'ı okut, ya da telefonda uygulamayı açıp kodu yaz.
 3. Bağlantı doğrudan kurulur. İki cihazın aynı ağda olması gerekmez: farklı internetlerde de denendi. Bazı kurumsal ve otel ağlarında kurulamayabilir.

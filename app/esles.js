@@ -42,6 +42,11 @@ function kodTemizle(yazi) {
   return kod.length === ESLES.UZUNLUK && [...kod].every(h => ESLES.HARFLER.includes(h)) ? kod : null;
 }
 
+// Bilgisayara elle yazılan adres. Kendi alan adında kısa: alanadi/KOD (404.html, bilgisayarı ekran.html'e,
+// telefonu app/?oda=KOD'a yollar). Başka yerde (geliştirme, github.io) uzun ama çalışan adres.
+const ozelAlan = () => !/^(localhost|127\.|\d+\.\d+\.\d+\.\d+$)|github\.io$/.test(location.hostname);
+const ekranAdresi = kod => ozelAlan() ? location.host + '/' + kod : new URL('ekran.html?kod=' + kod, location.href.split(/[?#]/)[0]).href;
+
 const KAPALI_KOMUT = {arm: false, pitch: 0, roll: 0, gaz: 0, yaw: 0};
 
 // Bilgisayar tarafı: telefondan gelen komutları alır, bağlantı koparsa motoru keser.

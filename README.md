@@ -39,7 +39,7 @@ Telefonun ya da eldivenin hareketiyle kontrol edilen drone projesi. İki parças
 
 **Tek cihaz:** Telefonda Chrome ile yukarıdaki adresi aç.
 
-**İki cihaz:** Bilgisayarda https://frohdbek.github.io/telefon-drone/app/ekran.html adresini aç, telefonla QR kodu okut ya da 5 karakterli oda kodunu yaz.
+**İki cihaz (en kolayı):** Telefonda **Büyük ekran**'a bas, çıkan kısa adresi bilgisayarın tarayıcısına yaz; telefon kendiliğinden bağlanır. Ya da bilgisayarda https://frohdbek.github.io/telefon-drone/app/ekran.html adresini aç, telefonla QR kodu okut ya da 5 karakterli oda kodunu yaz.
 
 | Kontrol | Hareket | Yedek |
 |---|---|---|

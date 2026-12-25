@@ -68,11 +68,16 @@ const birak = (id, no) => js(`document.getElementById('${id}').dispatchEvent(new
 kontrol('ilk açılışta tanıtım kendiliğinden geldi', await acik('tanitim'));
 await bekle(400); await cek('1-secim');
 await tikla('#tanitimSec [data-kumanda=egim]');
+kontrol('eğim seçilince önce bilgisayar ekranı öneriliyor', await js(`!document.getElementById('tanitimOneri').hidden && document.getElementById('tanitimAnlat').hidden`));
+await bekle(300); await cek('1b-oneri');
+await tikla('#oneriTelefon');
+kontrol('yalnız telefon: kamera anlatımı yok, eğitim var', await js(`document.getElementById('anlatKamera').hidden && !document.getElementById('tanitimEgitim').hidden && !document.getElementById('tanitimBitir').hidden`));
+await tikla('#tanitimGeri'); await tikla('#oneriEkran');
 kontrol('eğim seçilince iki figürlü kart var', await js(`document.querySelectorAll('#tanitimAnlat .figur canvas').length === 2 && !document.querySelector('[data-icin=egim]').hidden && document.querySelector('[data-icin=joystick]').hidden`));
 await bekle(3900); await cek('2-egim');
 kontrol('3D figürler kart oranında çizildi', await js(`[...document.querySelectorAll('.figur canvas')].every(c => Math.abs(c.height / c.width - 4 / 3) < 0.02 && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v > 200))`));
 await js(`document.querySelector('#tanitim .panelKutu').scrollTop = 9999; true`); await bekle(200); await cek('3-egim-alt');
-await tikla('#tanitimGeri');
+await tikla('#tanitimGeri'); await tikla('#tanitimGeri');
 await tikla('#tanitim .kapat');
 kontrol('Atla tanıtımı kapattı, harita ve kumanda değişmedi', !await acik('tanitim') && (await d()).ayar.harita === 'gece' && (await d()).ayar.kumanda === 'egim');
 await A.cdp('Page.reload'); await bekle(500); await bekleKadar(() => js('!!window.durum').catch(() => false));

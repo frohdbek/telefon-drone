@@ -30,6 +30,17 @@
  #haritaAciklama{min-height:2.7em}
  #kroki .kroki{width:104px;height:92px}
  #haritaBolum .olgular{margin-top:12px;justify-content:space-between;max-width:330px}
+ #ekranOneri{width:100%;min-height:44px;margin-top:10px;padding:6px 14px;font-size:14px;line-height:1.3;text-align:left;display:flex;align-items:center;gap:10px}
+ #ekranOneri[hidden]{display:none}
+ #ekranOneri .i{flex:none}
+ #bekleAdres{display:block;margin-top:10px;padding:16px 12px;border-radius:10px;background:var(--murekkep);color:#fff;font:700 clamp(19px,6.6vw,28px)/1.25 var(--dar);text-align:center;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+ #bekleAdres b{color:var(--vurgu);letter-spacing:.06em}
+ #bekleDurum{display:flex;gap:10px;align-items:center;margin:14px 0 4px!important;color:var(--murekkep)!important;font-weight:600}
+ #bekleDurum::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--vurgu);animation:bekleNabiz 1.2s ease-in-out infinite alternate}
+ #bekleDurum.tamam::before{background:#00835a;animation:none}
+ #bekleDurum.tamam+.tanitimIki{display:none}
+ @keyframes bekleNabiz{to{opacity:.25}}
+ @media (prefers-reduced-motion:reduce){#bekleDurum::before{animation:none}}
  #eslesKod{letter-spacing:.14em;margin-top:4px}
  #girisDurum{color:var(--dur);line-height:1.4;font-size:15px}
  #girisDurum:not(:empty){margin-top:10px}
@@ -224,7 +235,9 @@
  .anlat ol{margin:6px 0 0;padding-left:20px;font-size:15px;line-height:1.4}.anlat li{margin-top:4px}
  .anlat p{font-size:15px;line-height:1.4;margin:6px 0 0}.anlat p.not{font-size:13px}
  .anlat.genis{grid-template-columns:1fr;border-top:0;padding-top:4px}
- #tanitimEgitim{width:100%;height:58px;margin-top:8px;background:var(--vurgu);font:700 23px/1 var(--dar)}
+ .anaDugme{width:100%;min-height:58px;margin-top:8px;padding:8px 12px;background:var(--vurgu);font:700 23px/1.1 var(--dar)}
+ #tanitimOneri svg{width:100%;background:var(--gri);border-radius:12px;display:block;padding:14px 0;margin-top:4px}
+ .tanitimIki button{padding:4px 8px;line-height:1.15}
  .tanitimIki{display:flex;gap:8px;margin-top:8px}.tanitimIki button{flex:1;height:50px}
  #tanitimAc{width:100%;height:52px;margin:0 0 12px;font-weight:600}
  .figCizgi{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -297,13 +310,20 @@
       <div class="secenekler" id="modSecenek" role="group" data-t-aria="Uçuş modu"><button data-mod="kolay" data-t>Kolay</button><button data-mod="gercekci" data-t>Gerçekçi</button></div>
     </div>
     <div id="eslesBilgi" hidden><p data-t>Bilgisayar ekranına bağlanılacak:</p><h2 id="eslesKod"></h2></div>
+    <div id="bekleBilgi" hidden>
+      <h2 data-t>Bilgisayarında bunu aç</h2>
+      <span id="bekleAdres"></span>
+      <p id="bekleDurum" role="status" aria-live="polite"></p>
+      <div class="tanitimIki"><button id="bekleGonder" data-t>Adresi gönder</button><button data-panel="ikinci" data-t>Ekranda kod var</button></div>
+    </div>
+    <button id="ekranOneri" hidden><svg class="i" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><span data-t>Eğerek uçarken bilgisayar ekranı çok daha rahat. Bağla</span></button>
     <button id="odaSerit" hidden><span id="odaSeritYazi"></span><b id="odaSeritKod"></b></button>
     <div id="girisDurum" role="status" aria-live="polite"></div>
     <button id="basla" disabled>Yükleniyor...</button>
     <nav id="menuNav">
       <button data-panel="droneAyar" id="navDrone"><svg class="i" viewBox="0 0 24 24"><circle cx="5.5" cy="6" r="3"/><circle cx="18.5" cy="6" r="3"/><circle cx="5.5" cy="18" r="3"/><circle cx="18.5" cy="18" r="3"/><path d="m7.7 8 2.3 2m4 4 2.3 2m0-8L14 10m-4 4-2.3 2"/><rect x="9.5" y="9" width="5" height="6" rx="1.5"/></svg><span data-t>Drone</span></button>
       <button data-panel="yarisPanel" id="navYaris"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4m0 0h14l-3 4.5L19 13H5"/></svg><span data-t>Yarış</span></button>
-      <button data-panel="ikinci" id="navEkran"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><span data-t>Büyük ekran</span></button>
+      <button id="navEkran"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><span data-t>Büyük ekran</span></button>
       <button id="navAyril" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg><span data-t>Tek başına oyna</span></button>
       <button data-panel="yardim"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 1 1 4 2.5c-.9.5-1.3 1-1.3 2M12 17v.1"/></svg><span data-t>Nasıl uçulur</span></button>
       <button id="girisAyar"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg><span data-t>Ayarlar</span></button>
@@ -377,6 +397,13 @@
     <button data-kumanda="egim"><svg viewBox="0 0 140 120" aria-hidden="true"><g transform="rotate(-16 70 60)"><rect x="46" y="14" width="48" height="92" rx="9" fill="#111315"/><rect x="50" y="22" width="40" height="74" rx="3" fill="#56b4e9"/><path class="figCizgi" d="M62 52l16 14m0-14L62 66" stroke="#111315" stroke-width="4"/></g><path class="figCizgi" d="M20 78a56 56 0 0 1 0-36m-8 9 8-9 10 6M120 42a56 56 0 0 1 0 36m8-9-8 9-10-6" stroke="#ff6a1f" stroke-width="5"/></svg><b data-t>Telefonu eğerek</b><span data-t>Elini eğdiğin yöne uçar. Hareket sensörü gerekir.</span></button>
     <button data-kumanda="joystick"><svg viewBox="0 0 140 120" aria-hidden="true"><rect x="38" y="8" width="64" height="104" rx="9" fill="#111315"/><rect x="42" y="16" width="56" height="86" rx="3" fill="#56b4e9"/><path class="figCizgi" d="M62 34l16 14m0-14L62 48" stroke="#111315" stroke-width="4"/><g fill="#111315" opacity=".75"><circle cx="56" cy="84" r="12"/><circle cx="84" cy="84" r="12"/></g><circle cx="56" cy="79" r="6" fill="#fff"/><circle cx="88" cy="82" r="6" fill="#fff"/><g class="figCizgi" stroke="#d9a07a" stroke-width="13"><path d="M10 112 50 82"/><path d="M130 112 93 85"/></g></svg><b data-t>Joystick ile</b><span data-t>Ekrandaki iki kolla. Sensör gerekmez, telefonu istediğin gibi tut.</span></button>
   </div>
+  <div id="tanitimOneri" hidden>
+    <svg viewBox="0 0 320 150" role="img" data-t-aria="Pist bilgisayar ekranında görünüyor, telefon elde kumanda oluyor"><rect x="86" y="10" width="190" height="112" rx="8" fill="#111315"/><path d="M64 128h234l10 12H54z" fill="#8a9097"/><rect x="93" y="17" width="176" height="98" rx="3" fill="#56b4e9"/><path d="M93 78l42-24 34 18 40-30 60 38v35H93z" fill="#2f7d5b"/><g fill="none" stroke="#ff6a1f" stroke-width="5"><circle cx="150" cy="62" r="13"/><circle cx="206" cy="50" r="9" stroke="#fff"/><circle cx="244" cy="60" r="6" stroke="#fff"/></g><g class="figCizgi" stroke="#111315" stroke-width="4"><path d="M168 82l24 14m0-14-24 14"/></g><g transform="rotate(-20 46 92)"><rect x="26" y="54" width="40" height="76" rx="7" fill="#111315" stroke="#eeeff1" stroke-width="4"/><rect x="31" y="62" width="30" height="58" rx="2" fill="#ff6a1f"/></g></svg>
+    <p data-t>Telefonu eğince ekranı da senden uzaklaşır, pisti görmek zorlaşır. Pist bilgisayarında görünsün, telefon elinde kumanda olsun.</p>
+    <p data-t>Kurulum yok: bilgisayara kısa bir adres yazarsın, telefon kendiliğinden bağlanır.</p>
+    <button id="oneriEkran" class="anaDugme" data-t>Bilgisayarda oyna (önerilen)</button>
+    <div class="tanitimIki"><button id="oneriJoystick" data-t>Bilgisayar yok, joystick</button><button id="oneriTelefon" data-t>Yine de telefonda</button></div>
+  </div>
   <div id="tanitimAnlat" hidden>
     <div data-icin="egim">
       <div class="anlat"><div class="figur" role="img" data-t-aria="Telefonu önünde tutan kişi: önce eğiyor, sonra 2 saniye düz tutuyor"><canvas id="figArm"></canvas>
@@ -385,10 +412,10 @@
           <li data-t>Telefonu önünde, ekranı yukarı bakacak şekilde tut.</li>
           <li data-t>Öne eğ, sonra 2 saniye düz tut: motorlar açılır (ARM). Yeşil ARM düğmesi de olur.</li>
           <li data-t>Yükselmek için elini hızlıca yukarı çek, ilerlemek için eğ.</li></ol></div></div>
-      <div class="anlat"><div class="figur" role="img" data-t-aria="Telefonu sağ yanında tutan kişi: arka kamera aydınlık ve düz zemini görüyor"><canvas id="figKamera"></canvas></div>
+      <div class="anlat" id="anlatKamera"><div class="figur" role="img" data-t-aria="Telefonu sağ yanında tutan kişi: arka kamera aydınlık ve düz zemini görüyor"><canvas id="figKamera"></canvas></div>
         <div><h3 data-t>Kamerayla: gazı elinin yüksekliği verir</h3>
           <p data-t>Telefonu sağ yanına al, arka kamera yere baksın. Aydınlık bir yerde dur, zemin düz ve boş olsun. Telefonu kaldırınca drone yükselir.</p>
-          <p class="not" data-t>Yalnızca Büyük ekran modunda, destekleyen Android telefonlarda. ARM yine elle yapılır.</p></div></div>
+          <p class="not" data-t>İsteğe bağlı, destekleyen Android telefonlarda. ARM yine elle yapılır.</p></div></div>
     </div>
     <div data-icin="joystick" class="anlat genis"><svg viewBox="0 0 380 170" role="img" data-t-aria="Sol kol: yukarı yüksel, aşağı alçal, yanlara dön. Sağ kol: ileri, geri, sola, sağa git"><g font-size="15" font-weight="700" fill="#111315" text-anchor="middle"><text x="96" y="20" data-t>SOL KOL</text><text x="284" y="20" data-t>SAĞ KOL</text></g><circle cx="96" cy="92" r="42" fill="#111315"/><g class="figCizgi" stroke="#fff" stroke-width="3"><path d="M91 64l5-6 5 6M91 120l5 6 5-6M68 87l-6 5 6 5M124 87l6 5-6 5"/></g><circle cx="96" cy="92" r="15" fill="#fff"/><g font-size="13" font-weight="600" fill="#111315" text-anchor="middle"><text x="96" y="42" data-t>yüksel</text><text x="96" y="150" data-t>alçal</text><text x="50" y="96" text-anchor="end" data-t>dön</text><text x="142" y="96" text-anchor="start" data-t>dön</text></g><circle cx="284" cy="92" r="42" fill="#111315"/><g class="figCizgi" stroke="#fff" stroke-width="3"><path d="M279 64l5-6 5 6M279 120l5 6 5-6M256 87l-6 5 6 5M312 87l6 5-6 5"/></g><circle cx="284" cy="92" r="15" fill="#fff"/><g font-size="13" font-weight="600" fill="#111315" text-anchor="middle"><text x="284" y="42" data-t>ileri</text><text x="284" y="150" data-t>geri</text><text x="238" y="96" text-anchor="end" data-t>sola</text><text x="330" y="96" text-anchor="start" data-t>sağa</text></g></svg>
       <div><ol>
@@ -397,7 +424,7 @@
         <li data-t>Sağ kolla gitmek istediğin yöne it.</li>
         <li data-t>Durdurmak için ortadaki kırmızı DURDUR düğmesine bas.</li></ol></div>
     </div>
-    <button id="tanitimEgitim" data-t>Eğitim uçuşuna başla</button>
+    <button id="tanitimEgitim" class="anaDugme"></button>
     <div class="tanitimIki"><button id="tanitimGeri" data-t>Geri</button><button id="tanitimBitir" data-t>Eğitimsiz devam et</button></div>
   </div>
 </div></div>
@@ -416,9 +443,7 @@
 
 <div class="panel" id="ikinci" role="dialog" aria-modal="true" aria-labelledby="ikinciBaslik"><div class="panelKutu">
   <div class="panelBas"><h2 id="ikinciBaslik" data-t>Büyük ekranda oyna</h2><button class="yuvarlak kapat" data-t-aria="Kapat"><svg class="i" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-  <p data-t>Pist bilgisayarda görünür, telefonun kumanda olur. 4 kişiye kadar. Bilgisayarda bu adresi aç:</p>
-  <span id="ekranAdresi"></span>
-  <p data-t>Sonra ekrandaki QR kodu telefonla okut ya da 5 karakterli kodu yaz:</p>
+  <p data-t>Oyun bir bilgisayarda zaten açıksa oradaki 5 karakterli kodu yaz ya da QR kodu telefonun kamerasıyla okut. Bir ekrana 4 kişi bağlanabilir.</p>
   <div id="kodSira">
     <input id="kodGir" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"
            data-t-aria="Bilgisayardaki eşleşme kodu" data-t-ph="KOD">
@@ -586,6 +611,7 @@ let menude = true;                       // menü açıkken motor açılmaz, pis
 // --- İki cihaz modu: adreste ?ekran=KOD varsa pist bilgisayarda, telefon yalnızca kumanda ---
 const adresParam = new URLSearchParams(location.search);
 const ekranKodu = kodTemizle(adresParam.get('oda') || adresParam.get('ekran'));   // 'ekran' eski bağlantılar için
+const ekranBekle = !!ekranKodu && adresParam.has('bekle');       // kodu bu telefon üretti: bilgisayarın açılmasını bekliyor
 let gonder = null, bagli = false, sira = 0, sonEkran = -Infinity, uzakYaris = null, dolu = false;
 // Bu sekmenin oyuncu kimliği. Bilgisayar yeniden bağlanan telefonu bununla tanır,
 // kendi drone'unu geri verir. Sayfa yenilense de sekme açık kaldıkça aynı kalır.
@@ -596,7 +622,7 @@ if (!oyuncuKimlik) {
   try { sessionStorage.setItem('oyuncuKimlik', oyuncuKimlik); } catch {}
 }
 if (ekranKodu) {
-  $('eslesBilgi').hidden = $('navAyril').hidden = false;
+  $(ekranBekle ? 'bekleBilgi' : 'eslesBilgi').hidden = $('navAyril').hidden = false;
   $('eslesKod').textContent = ekranKodu;
   $('haritaBolum').hidden = $('noktalar').hidden = true;        // harita bilgisayarda seçilir
   $('kayan').style.overflow = 'hidden';
@@ -609,7 +635,44 @@ if (ekranKodu) {
   kumanda.armEngeli = () => menude ? 'menü açık' : !bagli ? 'bilgisayara bağlı değil' : dolu ? 'ekran dolu' : null;
 } else kumanda.armEngeli = () => menude ? 'menü açık' : null;
 $('navAyril').onclick = () => { location.href = location.pathname; };
-$('ekranAdresi').textContent = new URL('ekran.html', location.href.split('?')[0]).href;
+// --- Bilgisayarı bağlama: kodu telefon üretir, bilgisayara yalnızca kısa adres yazılır ---
+// Kod telefonda saklanır: adres hep aynı kalır, bilgisayarın tarayıcısı ikinci sefer kendisi tamamlar.
+function buyukEkranaGec(){
+  let kod = null;
+  try { kod = kodTemizle(localStorage.getItem('ekranKodum')); } catch {}
+  if (!kod) kod = yeniKod();
+  try { localStorage.setItem('ekranKodum', kod); } catch {}
+  location.href = location.pathname + '?oda=' + kod + '&bekle=1';
+}
+$('navEkran').onclick = $('ekranOneri').onclick = buyukEkranaGec;
+function ekranaBaglan(){
+  gonder = kumandaBagla({kod: ekranKodu, kimlik: oyuncuKimlik, mesaj: ekranMesaji, durum: (yazi, var_mi) => {
+    if (var_mi && !bagli) { sonEkran = saniye(); if (menude) titret(60); }   // ilk "buradayım" gelene kadar süre tanı
+    bagli = var_mi;
+    bekleYaz();
+    if (dolu) return;                    // "ekran dolu" yazısı kalsın
+    $('uzakBaglanti').textContent = t(yazi);
+  }});
+}
+function bekleYaz(){
+  if (!ekranBekle) return;
+  $('bekleDurum').classList.toggle('tamam', bagli && !dolu);
+  $('bekleDurum').textContent = t(dolu ? 'Ekran dolu: en çok 4 telefon oynayabilir. Biri çıkınca otomatik katılırsın.'
+    : bagli ? 'Bağlandı! Haritayı bilgisayarda seç, sonra UÇ\'a bas.' : 'Sayfa açılınca telefon kendiliğinden bağlanır');
+  if (!menude) return;
+  $('basla').disabled = !bagli || dolu;
+  $('basla').textContent = t(bagli ? 'UÇ' : 'Bilgisayar bekleniyor');
+}
+if (ekranBekle) {
+  const adres = ekranAdresi(ekranKodu), i = adres.lastIndexOf(ekranKodu), b = document.createElement('b');
+  b.textContent = ekranKodu;
+  $('bekleAdres').append(adres.slice(0, i), document.createElement('wbr'), b);
+  $('bekleGonder').onclick = async () => {
+    const url = (ozelAlan() ? 'https://' : '') + adres;
+    if (navigator.share) { try { await navigator.share({title: 'AirWrist', url}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(url); $('bekleGonder').textContent = t('Kopyalandı'); } catch {}
+  };
+}
 $('kodBagla').onclick = () => {
   const kod = kodTemizle($('kodGir').value);
   if (!kod) { $('kodDurum').textContent = t('Kod 5 karakter olmalı (bilgisayar ekranındaki gibi).'); return; }
@@ -679,6 +742,7 @@ function dilYenile(){
   for (const b of $('dilSecenek').children) b.setAttribute('aria-pressed', b.dataset.dil === dilNe());
   haritaYaz();
   if ($('basla').disabled === false) $('basla').textContent = t(ekranKodu ? 'Bağlan' : 'UÇ');
+  bekleYaz();
   modGoster();
   droneSecimiYaz();
   kameraDugmeYaz();
@@ -889,6 +953,7 @@ function kumandaUygula(){
   const j = joystick();
   $('oyun').classList.toggle('joystick', j);
   $('kalibreAyar').hidden = j;
+  $('ekranOneri').hidden = j || !!ekranKodu || !!yarisOda;
   $('kameraMod').hidden = j || !arVar;
   if (j && ar) ar.end();
   // Kollarda "telefonu düz tut" diye bir şey yok: motor yalnızca düğmeyle açılır.
@@ -1065,13 +1130,14 @@ function ekranMesaji(d){
   // Bilgisayarda yer yok (en çok 4 telefon): bağlantı kapanır, telefon arada bir yeniden dener.
   if (d && d.tip === 'dolu') {
     dolu = true;
+    bekleYaz();
     $('uzakBaglanti').textContent = t('Ekran dolu: en çok 4 telefon oynayabilir. Biri çıkınca otomatik katılırsın.');
     $('uzak').classList.remove('renkli');
     $('oyuncuBilgi').hidden = true;
     return;
   }
   if (!d || d.tip !== 'ekran') return;
-  dolu = false;
+  if (dolu) { dolu = false; bekleYaz(); }
   sonEkran = saniye();
   // Hangi drone'un benim olduğu: numara ve renk (ekrandaki kartla aynı).
   if (Number.isInteger(d.oyuncu) && /^#[0-9a-f]{6}$/i.test(d.renk || '')) {
@@ -1458,6 +1524,7 @@ function odaDegisti(){
   $('giris').classList.toggle('kilitli', haritaKilidi());
   $('odaYok').hidden = !!yarisOda;
   $('odaVar').hidden = $('odaIs').hidden = $('odaSerit').hidden = !yarisOda;
+  $('ekranOneri').hidden = joystick() || !!ekranKodu || !!yarisOda;
   $('odaKisiler').replaceChildren(); $('odaDurum').textContent = $('odaSatir').textContent = ''; $('odaDurum').classList.remove('hata');
   yaz($('ustSagAd'), t(yarisOda ? 'yerin' : 'en iyi')); yaz($('eniyi'), '-');
   oyunAyariUygula(); modYaz(); droneUygula();
@@ -1610,7 +1677,7 @@ navigator.serviceWorker?.register('sw.js').catch(() => {});
 async function ekraniAcikTut(){ try { await navigator.wakeLock.request('screen'); } catch {} }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) kumanda.durdur('Sayfa arka plana alındı');
-  else if (oyunda) ekraniAcikTut();
+  else if (oyunda || ekranBekle) ekraniAcikTut();
 });
 
 // Telefonu yatırınca sayfa yan dönmesin. Kilit yalnızca tam ekranda çalışır.
@@ -1667,12 +1734,7 @@ $('basla').onclick = async () => {
     // Pist bilgisayarda: telefonda çizmeyiz (pil ve ısı).
     $('sahne').style.display = 'none';
     $('uzak').style.display = 'flex';
-    gonder = kumandaBagla({kod: ekranKodu, kimlik: oyuncuKimlik, mesaj: ekranMesaji, durum: (yazi, var_mi) => {
-      if (var_mi && !bagli) sonEkran = saniye();   // ilk "buradayım" gelene kadar süre tanı
-      bagli = var_mi;
-      if (dolu) return;                    // "ekran dolu" yazısı kalsın
-      $('uzakBaglanti').textContent = t(yazi);
-    }});
+    if (!gonder) ekranaBaglan();         // bekleme ekranında zaten bağlandı
   } else {
     pist = pistKur({kap: $('sahne'), olay: pistOlayi, pikselSiniri: 1.5, harita: ayar.harita, kalite: ayar.kalite});
     oyunAyariUygula();
@@ -1719,13 +1781,19 @@ addEventListener('popstate', () => {
 if (history.state?.oyun) history.replaceState(null, '');         // sayfa oyundayken yenilendi
 
 // --- İlk açılış tanıtımı: kumanda seçimi, nasıl tutulur, eğitim uçuşu. Her adımda atlanabilir. ---
-function tanitimAdim(anlat){
-  $('tanitimSec').hidden = anlat; $('tanitimAnlat').hidden = !anlat;
-  $('tanitimBaslik').textContent = t(!anlat ? 'Nasıl uçmak istersin?' : joystick() ? 'Kolları tanı' : 'Telefonu nasıl tutmalısın?');
+// Adımlar: sec (eğim mi joystick mi) -> oneri (eğim: bilgisayar ekranı öner) -> anlat (nasıl tutulur).
+let buyuk = false;                       // öneride bilgisayarı seçti
+function tanitimAdim(adim){
+  const anlat = adim === 'anlat';
+  for (const [id, ad] of [['tanitimSec', 'sec'], ['tanitimOneri', 'oneri'], ['tanitimAnlat', 'anlat']]) $(id).hidden = ad !== adim;
+  $('tanitimBaslik').textContent = t(adim === 'oneri' ? 'Bilgisayar ekranında oyna' : !anlat ? 'Nasıl uçmak istersin?' : joystick() ? 'Kolları tanı' : 'Telefonu nasıl tutmalısın?');
   for (const e of $('tanitimAnlat').querySelectorAll('[data-icin]')) e.hidden = e.dataset.icin !== ayar.kumanda;
   // Bilgisayara ya da bir yarış odasına bağlanan kişinin haritasını başkası seçer: eğitim uçuşu yok.
-  const egitimYok = !!ekranKodu || !!yarisOda;
+  const egitimYok = !!ekranKodu || !!yarisOda, bagla = buyuk && !egitimYok;
+  $('anlatKamera').hidden = !(bagla || ekranKodu);       // kamerayla gaz yalnızca büyük ekranda var
   $('tanitimEgitim').hidden = egitimYok;
+  $('tanitimEgitim').textContent = t(bagla ? 'Bilgisayarı bağla' : 'Eğitim uçuşuna başla');
+  $('tanitimBitir').hidden = bagla;
   $('tanitimBitir').textContent = t(egitimYok ? 'Tamam' : 'Eğitimsiz devam et');
   $('tanitim').querySelector('.panelKutu').scrollTop = 0;
 }
@@ -1744,21 +1812,33 @@ async function figurAc(){
 }
 function tanitimGoster(){
   panelKapat();
-  tanitimAdim(false);
+  buyuk = false;
+  tanitimAdim('sec');
   panelAc('tanitim');
   figurAc();
   try { localStorage.setItem('tanitim', '1'); } catch {}           // bir kez kendiliğinden açılır
 }
-for (const b of $('tanitimSec').children) b.onclick = () => { kumandaSec(b.dataset.kumanda); tanitimAdim(true); };
-$('tanitimGeri').onclick = () => tanitimAdim(false);
+for (const b of $('tanitimSec').children) b.onclick = () => { kumandaSec(b.dataset.kumanda); buyuk = false; tanitimAdim(oneriVar() ? 'oneri' : 'anlat'); };
+const oneriVar = () => !joystick() && !ekranKodu && !yarisOda;
+$('oneriEkran').onclick = () => { buyuk = true; tanitimAdim('anlat'); };
+$('oneriTelefon').onclick = () => { buyuk = false; tanitimAdim('anlat'); };
+$('oneriJoystick').onclick = () => { kumandaSec('joystick'); tanitimAdim('anlat'); };
+$('tanitimGeri').onclick = () => tanitimAdim(oneriVar() ? 'oneri' : 'sec');
 $('tanitimBitir').onclick = panelKapat;
 $('tanitimAc').onclick = tanitimGoster;
 $('tanitimEgitim').onclick = () => {
+  if (buyuk) return buyukEkranaGec();
   panelKapat();
   haritaSec('egitim'); kapagaGit();
   $('basla').click();                    // aynı dokunuş: sensör izni ve tam ekran istenebilsin
 };
 
+if (ekranBekle) {
+  ekranaBaglan();
+  ekraniAcikTut();                       // bilgisayara adres yazılırken telefon uyumasın
+  // Menüdeyken komut gitmez; bilgisayar telefonu "gitti" sanmasın.
+  setInterval(() => { if (!oyunda) gonder({tip: 'bekle'}); }, 500);
+}
 // Kod yüklenmeden basılan düğme hiçbir şey yapmazdı: hazır olunca aç.
 $('basla').disabled = false;
 dilYenile();

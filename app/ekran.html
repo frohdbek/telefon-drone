@@ -194,8 +194,9 @@ if (!HARITALAR[ayar.harita]) ayar.harita = 'yaris';
 function ayarSakla(){ try { localStorage.setItem('ekranAyar', JSON.stringify(ayar)); } catch {} }
 
 // --- Eşleşme kodu: sayfa yenilense de aynı kalsın, telefon yeniden bağlanabilsin ---
-let kod = null;
-try { kod = kodTemizle(sessionStorage.getItem('ekranKodu')); } catch {}
+// ?kod=: kodu telefon üretti ve bekliyor; bu sayfa o kodla açılınca telefon kendiliğinden bağlanır.
+let kod = kodTemizle(new URLSearchParams(location.search).get('kod'));
+if (!kod) try { kod = kodTemizle(sessionStorage.getItem('ekranKodu')); } catch {}
 if (!kod) kod = yeniKod();
 function koduGoster(yeni){
   kod = yeni;
@@ -211,8 +212,7 @@ function koduGoster(yeni){
   $('qr').appendChild(resim);
   $('kod').textContent = kod;
   // Kendi alan adında (Pages 404.html yönlendirmesi var) yazılan adres kısa olsun: alanadi/KOD.
-  const ozel = !/^(localhost|127\.|\d+\.\d+\.\d+\.\d+$)|github\.io$/.test(location.hostname);
-  $('oda').textContent = ozel ? location.host + '/' + kod : adres;
+  $('oda').textContent = ozelAlan() ? location.host + '/' + kod : adres;
   $('kodKucuk').textContent = kod;
   uyariYaz();
 }
@@ -272,7 +272,7 @@ $('pisteDon').onclick = () => kartGoster(false);
 addEventListener('keydown', e => { if (e.key === 'Escape' && oyuncular.bagliSayisi) kartGoster(false); });
 
 // Yuvalarla pistteki drone'ları eşitle: yeni yuvaya drone, boşalan yuvanın drone'u silinir.
-let kartDegisti = true, oncekiBagli = 0;
+let kartDegisti = true;
 function esitle(){
   for (const o of oyuncular.temizle(saniye())) { pist.oyuncuCikar(o.drone); kartDegisti = true; }
   for (const o of oyuncular.liste) if (!o.drone) {
@@ -285,14 +285,20 @@ function esitle(){
 }
 const gonder = ekranAc({
   kod, oyuncular,
-  mesaj: (o, d) => { if (o && d && d.tip === 'komut') o.alici.al(d, saniye()); },
+  mesaj: (o, d) => {
+    if (!o || !d || d.tip !== 'komut') return;            // 'bekle': telefon bağlı ama henüz menüde
+    o.alici.al(d, saniye());
+    if (o.basladi) return;
+    // Salon, telefon UÇ'a basınca kapanır: o zamana kadar bilgisayarda harita seçilebilsin.
+    const ilk = !oyuncular.liste.some(x => x.basladi);
+    o.basladi = true;
+    if (ilk || (kartAcik && !kartElle)) kartGoster(false);
+  },
   degisti: () => {
     esitle();
     kartDegisti = true;
-    const n = oyuncular.bagliSayisi;
-    if (n === 0) kartGoster(true);                       // herkes gitti: kodu yeniden göster
-    else if (oncekiBagli === 0 || (kartAcik && !kartElle)) kartGoster(false);
-    oncekiBagli = n;
+    for (const o of oyuncular.liste) if (!o.bagli) o.basladi = false;
+    if (oyuncular.bagliSayisi === 0) kartGoster(true);   // herkes gitti: kodu yeniden göster
   },
   kodDegisti: koduGoster,
   durum: yazi => { sunucuYazi = yazi; },
