@@ -1,21 +1,24 @@
-MIT License
+Copyright (c) 2026 frohdbek. Tüm hakları saklıdır. / All rights reserved.
 
-Copyright (c) 2026 frohdbek
+TÜRKÇE
+Bu depodaki kod, tasarım, görsel ve belgeler yalnızca incelenmek üzere herkese
+açıktır. Yazılı izin olmadan kopyalanamaz, değiştirilemez, dağıtılamaz,
+yayınlanamaz, satılamaz ve başka bir üründe kullanılamaz. Uygulamayı resmî
+adresinden oynamak serbesttir.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+ENGLISH
+The code, design, artwork and documents in this repository are public for viewing
+only. You may not copy, modify, distribute, publish, sell or use them in another
+product without written permission. Playing the app at its official address is
+allowed.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Yazılım "olduğu gibi" sunulur; hiçbir garanti verilmez ve kullanımından doğan
+zararlardan sorumluluk kabul edilmez.
+The software is provided "as is", without warranty of any kind, and the author is
+not liable for any damages arising from its use.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+İSTİSNALAR / EXCEPTIONS
+- Üçüncü taraf kütüphaneleri kendi lisanslarıyla kalır: app/kutuphane/KAYNAKLAR.md
+  Third-party libraries keep their own licenses: see app/kutuphane/KAYNAKLAR.md
+- Bu dosyanın değiştiği sürümden önce MIT lisansıyla yayınlanan sürümler MIT kalır.
+  Versions published under the MIT License before this change remain under MIT.

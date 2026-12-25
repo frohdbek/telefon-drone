@@ -102,7 +102,7 @@ test_*      testler (bkz. docs/kurulum.md)
 
 ## Lisans
 
-MIT, bkz. [LICENSE](LICENSE). Dışarıdan alınan kütüphaneler (Three.js, PeerJS, qrcode-generator; hepsi MIT) ve kaynakları: [app/kutuphane/KAYNAKLAR.md](app/kutuphane/KAYNAKLAR.md). Eldiven firmware'i derlenirken Adafruit SSD1306 ve GFX kütüphanelerini (BSD) indirir.
+Tüm hakları saklıdır, bkz. [LICENSE](LICENSE): kod incelenebilir, izinsiz kopyalanamaz ve kullanılamaz. Dışarıdan alınan kütüphaneler (Three.js, PeerJS, qrcode-generator; hepsi MIT) ve kaynakları: [app/kutuphane/KAYNAKLAR.md](app/kutuphane/KAYNAKLAR.md). Eldiven firmware'i derlenirken Adafruit SSD1306 ve GFX kütüphanelerini (BSD) indirir.
 
 ---
 
@@ -127,4 +127,4 @@ A drone controlled by phone or glove motion.
 - No data collection, cookies or analytics.
 - In two-device mode, sensor data goes peer-to-peer. The signalling and STUN servers only see connection metadata.
 
-Licensed under MIT.
+All rights reserved: the code is public for viewing only, see [LICENSE](LICENSE).
